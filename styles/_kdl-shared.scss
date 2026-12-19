@@ -1,0 +1,319 @@
+// Shared base-style rules for the React and Angular packages.
+//
+// Both packages ship a plain global stylesheet under the same `kdl-` class prefix, and for a long time each kept its own copy of
+// every rule. Most of those rules never differed; a few did, and the two files drifted. This partial holds ONLY the rule
+// blocks that were byte-for-byte identical in both, as mixins, so a fix to one of them is made once.
+//
+// Each package's `src/styles/index.scss` `@use`s this file and `@include`s each mixin at the position the block used to occupy,
+// so the cascade order, and therefore the compiled CSS, is unchanged.
+//
+// Deliberately NOT shared, because the two packages genuinely differ (each stays in its own `index.scss`):
+//   - `.kdl-grid-layout` base rule and the item base rule: Angular adds `display: block`, which an unknown custom element needs.
+//   - The transition custom properties: React reads `--kdl-transition-duration/-timing`, Angular `--grid-transition-duration/-timing`.
+//   - The grid-lines toggle class: React `.kdl-grid-layout--grid-lines`, Angular `.kdl-grid-lines`.
+//   - The close button (React holds an inline "x" character; Angular draws it with a separate icon span) and the maximize
+//     button (React: blue, `::before` glyph and a `--close-button-inset` property; Angular: grey, with a separate icon span).
+//   - Resize-handle glyphs: React gates them on `.kdl-grid-item--show-resize-handles`; Angular on `--kdl-resize-handle-color`.
+//   - React only: `[data-kdl-settling]` and `.kdl-grid-outside-drop-placeholder`.
+//   - Angular only: `.kdl-grid-item-inner` and `.kdl-grid-item-content`.
+//
+// Keep this file free of anything that would change the output of one package but not the other.
+
+// Keyboard-instructions span (`aria-describedby`): clips to a 1x1 box instead of `display: none`, which would also hide it from
+// screen readers and defeat the purpose.
+@mixin visually-hidden {
+  .kdl-visually-hidden {
+    border: 0;
+    clip-path: inset(50%);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+}
+
+// allowCrossGridDrag: the dragged item stays a DOM child of its source grid the whole time, including while the pointer is over
+// a sibling grid. `isolation: isolate` makes every `.kdl-grid-layout` its own stacking context, so without this the dragged item
+// could never paint above that sibling. Raising the SOURCE grid's z-index only while a drag is active is enough, and has no
+// effect once the drag ends and the class is removed.
+@mixin grid-layout-active-drag {
+  .kdl-grid-layout--active-drag {
+    z-index: 1;
+  }
+}
+
+// Item interaction states: draggable, dragging, resizing, keyboard focus, static and selected.
+@mixin grid-item-states {
+  .kdl-grid-item--draggable {
+    cursor: move;
+  }
+
+  .kdl-grid-item--dragging {
+    transition: none;
+
+    // Safari/WebKit still only honours the prefixed form, so without it a dragged item could select the text it passes over there.
+    /* stylelint-disable-next-line property-no-vendor-prefix */
+    -webkit-user-select: none;
+    user-select: none;
+    z-index: 3;
+  }
+
+  .kdl-grid-item--resizing {
+    opacity: 0.9;
+    transition: none;
+    z-index: 3;
+  }
+
+  .kdl-grid-item:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+
+  .kdl-grid-item--static {
+    z-index: -1;
+  }
+
+  .kdl-grid-item--selected {
+    box-shadow: 0 0 0 2px rgb(37 99 235 / 80%);
+  }
+}
+
+// Header/body layout, applied only when an item actually has a header, so the no-header layout is unaffected. The header shrinks
+// to its own content; the body takes the remaining space and scrolls internally rather than pushing the item's fixed pixel
+// height, which the grid's layout math depends on staying accurate.
+@mixin grid-item-header-body {
+  .kdl-grid-item--has-header {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .kdl-grid-item-header {
+    flex-shrink: 0;
+  }
+
+  .kdl-grid-item-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+}
+
+// autoHeight: `height: auto` (not a fixed or inherited height) lets the wrapper grow to its real content size, which the
+// ResizeObserver watching it needs in order to ever detect growing content.
+@mixin grid-item-auto-height-wrapper {
+  .kdl-grid-item-auto-height-wrapper {
+    height: auto;
+    width: 100%;
+  }
+}
+
+// The invisible resize hit zones on the edges and corners of an item.
+@mixin resize-hints {
+  .kdl-resize-hint {
+    position: absolute;
+    z-index: 15;
+  }
+
+  .kdl-resize-hint--n,
+  .kdl-resize-hint--s {
+    cursor: ns-resize;
+    height: 10px;
+    left: 10px;
+    right: 10px;
+  }
+
+  .kdl-resize-hint--n {
+    top: 0;
+  }
+
+  .kdl-resize-hint--s {
+    bottom: 0;
+  }
+
+  .kdl-resize-hint--e,
+  .kdl-resize-hint--w {
+    bottom: 10px;
+    cursor: ew-resize;
+    top: 10px;
+    width: 10px;
+  }
+
+  .kdl-resize-hint--e {
+    right: 0;
+  }
+
+  .kdl-resize-hint--w {
+    left: 0;
+  }
+
+  .kdl-resize-hint--ne,
+  .kdl-resize-hint--sw {
+    cursor: nesw-resize;
+    height: 10px;
+    width: 10px;
+  }
+
+  .kdl-resize-hint--ne {
+    right: 0;
+    top: 0;
+  }
+
+  .kdl-resize-hint--sw {
+    bottom: 0;
+    left: 0;
+  }
+
+  .kdl-resize-hint--nw,
+  .kdl-resize-hint--se {
+    cursor: nwse-resize;
+    height: 10px;
+    width: 10px;
+  }
+
+  .kdl-resize-hint--nw {
+    left: 0;
+    top: 0;
+  }
+
+  .kdl-resize-hint--se {
+    bottom: 0;
+    right: 0;
+  }
+}
+
+// isMirrored (RTL): `setTransformRtl`/`setTopRight` in core compute a right-anchored transform, which is only correct if the
+// item's pre-transform static position is already anchored to the container's right edge. Nothing else establishes that anchor;
+// an RTL item would otherwise default to the same left-anchored (0, 0) baseline an LTR item uses and render far off-screen.
+@mixin rtl-anchor {
+  .kdl-grid-item--rtl {
+    left: auto;
+    right: 0;
+  }
+}
+
+// showAlignmentGuides / showSpacingGuides. The guide lines sit above the item drag/resize states (z-index 3). The spacing badge
+// is one layer above the guide lines so a label is not cut through by a line crossing the same point; `translate(-50%, -50%)`
+// centres the badge on its own left/top point (the gap's midpoint) instead of treating that point as its top-left corner.
+@mixin guides {
+  .kdl-grid-alignment-guide {
+    background: rgb(37 99 235 / 60%);
+    pointer-events: none;
+    position: absolute;
+    z-index: 16;
+  }
+
+  .kdl-grid-spacing-indicator {
+    background: rgb(37 99 235 / 90%);
+    border-radius: 3px;
+    color: #fff;
+    font-size: 11px;
+    line-height: 1;
+    padding: 2px 6px;
+    pointer-events: none;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    z-index: 17;
+  }
+}
+
+// The in-grid drag/resize placeholder (`.kdl-grid-placeholder`, or the wrapper around a custom placeholder template): where the
+// dragged or resized item will land. Without a rule its inline left/top are ignored and it sits in normal flow instead of on the
+// cell it describes. `border-box` keeps the dashed border inside the computed pixel size so the box matches the cell exactly.
+// Above ordinary items, below an item being dragged or resized (3), and `pointer-events: none` so it never intercepts the drag
+// or a cross-grid drop.
+@mixin placeholder {
+  .kdl-grid-placeholder,
+  .kdl-grid-placeholder-wrapper {
+    pointer-events: none;
+    position: absolute;
+    z-index: 2;
+  }
+
+  .kdl-grid-placeholder {
+    background: rgb(37 99 235 / 15%);
+    border: 2px dashed rgb(37 99 235 / 60%);
+    border-radius: 4px;
+    box-sizing: border-box;
+  }
+}
+
+// Standalone utility components a consumer opts into and places inside their own item content (the drag handle and the custom
+// close button). They are not used by the grid or item internally.
+//
+// Deliberately no `position: relative` on `.kdl-drag-element-text`: that would create a new positioning context confining the
+// 20x20px handle to this small wrapper, instead of letting it position against the real grid-item host (which already
+// establishes one), as it does in the Vue package. Getting this wrong neither fails to compile nor throws; the handle silently
+// renders nowhere near its visible button.
+//
+// `.kdl-draggable-handle` is the real draggable hit area, not the visible button beside it: an empty, absolutely positioned
+// span with a circle-icon background, placed at 14px (not flush against a corner) so it does not overlap the resize engine's
+// own ~10px edge-proximity margin.
+@mixin standalone-controls {
+  .kdl-drag-element-text {
+    align-items: center;
+    display: inline-flex;
+  }
+
+  .kdl-draggable-handle {
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10'><circle cx='5' cy='5' r='5' fill='%23999999'/></svg>") no-repeat bottom right;
+    background-origin: content-box;
+    box-sizing: border-box;
+    cursor: pointer;
+    height: 20px;
+    left: 14px;
+    padding: 0 8px 8px 0;
+    position: absolute;
+    top: 14px;
+    width: 20px;
+  }
+
+  // Same visual language as the built-in close button, minus its absolute corner positioning: this is placed wherever the
+  // consumer likes, for example inside a custom header.
+  .kdl-custom-close-button {
+    align-items: center;
+    background: rgb(0 0 0 / 10%);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: inline-flex;
+    height: 24px;
+    justify-content: center;
+    padding: 0;
+    width: 24px;
+  }
+
+  .kdl-custom-close-button:hover {
+    background: rgb(0 0 0 / 20%);
+  }
+
+  .kdl-custom-close-button-icon {
+    display: block;
+    height: 12px;
+    position: relative;
+    width: 12px;
+  }
+
+  .kdl-custom-close-button-icon::before,
+  .kdl-custom-close-button-icon::after {
+    background: currentcolor;
+    color: #1f2937;
+    content: '';
+    height: 2px;
+    left: 50%;
+    position: absolute;
+    top: 50%;
+    width: 12px;
+  }
+
+  .kdl-custom-close-button-icon::before {
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  .kdl-custom-close-button-icon::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
+  }
+}

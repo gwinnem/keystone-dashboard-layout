@@ -118,6 +118,8 @@ pnpm dev
 │   └── angular/           # Angular port (full feature parity with Vue)
 ├── astro-docs/            # documentation site (Astro + Starlight) — standalone, own workspace
 ├── angular-examples-app/  # Angular's own live examples — standalone, own workspace
+├── scripts/               # repo-level scripts, including the checks the packages share
+├── styles/                # SCSS partial shared by the React and Angular packages
 ├── pnpm-workspace.yaml    # covers packages/* only
 ├── turbo.json
 └── tsconfig.base.json

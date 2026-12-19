@@ -8,20 +8,14 @@
  *
  * Import this once, wherever you import `GridLayout`/`GridItem` from —
  * `import '@keystone-dashboard-layout/react/style.css';`.
+ *
+ * Rule blocks that are identical in the Angular package live once in
+ * `styles/_kdl-shared.scss` at the repo root and are included below at
+ * the position they always occupied, so the cascade order is unchanged.
+ * Only what is specific to React stays in this file.
  */
-
-/** Phase 9's own keyboard-instructions span (`aria-describedby`) — clips to a 1x1 box instead of `display: none`, which would also hide it from screen readers, defeating the purpose. Same standard "visually hidden" pattern as the Vue package's own `.visually-hidden`. */
-.kdl-visually-hidden {
-  border: 0;
-  clip-path: inset(50%);
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  padding: 0;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
-}
+@use '../../../../styles/kdl-shared' as kdl;
+@include kdl.visually-hidden;
 
 /**
  * `isolation: isolate` — keeps every item's own z-index (dragging/
@@ -60,31 +54,9 @@
   transition: none;
 }
 
-/*
- * allowCrossGridDrag — confirmed gap via a fresh e2e run: the dragged
- * item stays a DOM child of its own *source* grid the entire time it's
- * being dragged, including while the pointer is visually hovering over
- * a completely different, sibling grid. `isolation: isolate` above
- * means every `.kdl-grid-layout` is its own stacking context, so
- * without this, the dragged item could never actually paint above a
- * sibling grid it's currently being dragged over: two sibling stacking
- * contexts with no z-index of their own stack purely by DOM order, and
- * the source grid (rendered first, in the common two-grids-side-by-
- * side layout every cross-grid example uses) loses to a target grid
- * that comes later in the DOM — confirmed directly via a real
- * `elementFromPoint` check, not assumed: the dragged item visually
- * disappeared behind the target grid's own background the moment it
- * crossed into that grid's own bounds. Bumping the *source* grid's own
- * z-index only while it has an active drag in progress
- * (`isAnyItemDragging`, `GridLayout.tsx`) is enough: raising this one
- * stacking context above its siblings carries the dragged item up with
- * it, with no effect once the drag ends and this class is removed
- * again. Matches the Vue package's own `.vue-grid-layout--active-drag`
- * fix exactly.
- */
-.kdl-grid-layout--active-drag {
-  z-index: 1;
-}
+// Raises the source grid while a drag is active (`isAnyItemDragging`, `GridLayout.tsx`); matches the Vue package's own
+// `.vue-grid-layout--active-drag`.
+@include kdl.grid-layout-active-drag;
 
 .kdl-grid-item {
   box-sizing: border-box;
@@ -96,130 +68,14 @@
     height var(--kdl-transition-duration, 200ms) var(--kdl-transition-timing, ease);
 }
 
-.kdl-grid-item--draggable {
-  cursor: move;
-}
+@include kdl.grid-item-states;
 
-.kdl-grid-item--dragging {
-  transition: none;
-  /* Safari/WebKit still only honours the prefixed form, so without it a dragged item could select the text it passes over there. */
-  /* stylelint-disable-next-line property-no-vendor-prefix */
-  -webkit-user-select: none;
-  user-select: none;
-  z-index: 3;
-}
+// header prop — only applied when provided (the `kdl-grid-item--has-header` class binding in `GridItem.tsx`).
+@include kdl.grid-item-header-body;
 
-.kdl-grid-item--resizing {
-  opacity: 0.9;
-  transition: none;
-  z-index: 3;
-}
-
-.kdl-grid-item:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
-}
-
-.kdl-grid-item--static {
-  z-index: -1;
-}
-
-.kdl-grid-item--selected {
-  box-shadow: 0 0 0 2px rgb(37 99 235 / 80%);
-}
-
-/* header prop — only applied when actually provided (see the `kdl-grid-item--has-header` class binding in GridItem.tsx), so the no-header case's layout is completely unaffected. header shrinks to fit its own content; body takes the remaining space and scrolls internally if its content overflows, rather than pushing the item's own fixed pixel height (which the grid's own layout math depends on staying accurate). */
-.kdl-grid-item--has-header {
-  display: flex;
-  flex-direction: column;
-}
-
-.kdl-grid-item-header {
-  flex-shrink: 0;
-}
-
-.kdl-grid-item-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: auto;
-}
-
-/* autoHeight — only rendered when the item's own resolved autoHeight is on (see GridItem.tsx's own conditional wrapper), so the no-autoHeight case is completely unaffected. `height: auto` (not a fixed/inherited height) is the whole point — it lets this wrapper grow to its actual content size instead of being capped at the item's own current, fixed height, which is what the ResizeObserver watching it needs in order to ever detect a *growing* content size at all. */
-.kdl-grid-item-auto-height-wrapper {
-  height: auto;
-  width: 100%;
-}
-
-.kdl-resize-hint {
-  position: absolute;
-  z-index: 15;
-}
-
-.kdl-resize-hint--n,
-.kdl-resize-hint--s {
-  cursor: ns-resize;
-  height: 10px;
-  left: 10px;
-  right: 10px;
-}
-
-.kdl-resize-hint--n {
-  top: 0;
-}
-
-.kdl-resize-hint--s {
-  bottom: 0;
-}
-
-.kdl-resize-hint--e,
-.kdl-resize-hint--w {
-  bottom: 10px;
-  cursor: ew-resize;
-  top: 10px;
-  width: 10px;
-}
-
-.kdl-resize-hint--e {
-  right: 0;
-}
-
-.kdl-resize-hint--w {
-  left: 0;
-}
-
-.kdl-resize-hint--ne,
-.kdl-resize-hint--sw {
-  cursor: nesw-resize;
-  height: 10px;
-  width: 10px;
-}
-
-.kdl-resize-hint--ne {
-  right: 0;
-  top: 0;
-}
-
-.kdl-resize-hint--sw {
-  bottom: 0;
-  left: 0;
-}
-
-.kdl-resize-hint--nw,
-.kdl-resize-hint--se {
-  cursor: nwse-resize;
-  height: 10px;
-  width: 10px;
-}
-
-.kdl-resize-hint--nw {
-  left: 0;
-  top: 0;
-}
-
-.kdl-resize-hint--se {
-  bottom: 0;
-  right: 0;
-}
+// autoHeight — only rendered when the item's own resolved autoHeight is on (`GridItem.tsx`'s conditional wrapper).
+@include kdl.grid-item-auto-height-wrapper;
+@include kdl.resize-hints;
 
 /* showGridLines — sized via --kdl-grid-line-column-size/--kdl-grid-line-row-size, computed in GridLayout.tsx from the actual colNum/rowHeight/margin, not a fixed pattern. */
 .kdl-grid-layout--grid-lines::before {
@@ -307,77 +163,21 @@
   right: auto;
 }
 
-/*
- * isMirrored (RTL) — confirmed gap via a fresh e2e run: `setTransformRtl`
- * (`@keystone-dashboard-layout/core`) computes `translate3d(-right, ...)`,
- * which is only correct if the item's own *pre-transform* static
- * position is already anchored to the container's right edge. Nothing
- * previously established that anchor — an RTL item's static position
- * defaulted to the same left-anchored (0,0) baseline an LTR item uses,
- * since `position: absolute` with no explicit `left`/`right` set falls
- * back to the browser's own "static position" algorithm regardless of
- * direction. The observable result: any RTL item positioned more than a
- * few pixels from the container's own right edge rendered far off-
- * screen to the left (confirmed directly — an item at grid-columns 4-6
- * of 12 measured a bounding-box x of roughly -407px, matching
- * `-(rightDistance)` computed from a real, wide container almost
- * exactly). `right: 0; left: auto;` here gives the transform the
- * right-anchored baseline it was always assuming existed.
- */
-.kdl-grid-item--rtl {
-  left: auto;
-  right: 0;
-}
+// isMirrored (RTL) item anchor; see the shared partial for why it is needed.
+@include kdl.rtl-anchor;
 
-/* showAlignmentGuides — above item drag/resize interaction states (z-index 3), but below the close button/resize handles (20/15), matching the Vue package's own layering. */
-.kdl-grid-alignment-guide {
-  background: rgb(37 99 235 / 60%);
-  pointer-events: none;
-  position: absolute;
-  z-index: 16;
-}
+// Alignment guides and spacing badges, layered above item drag/resize states, as in the Vue package.
+@include kdl.guides;
 
-/* showSpacingGuides — one above the alignment guide lines so a label isn't visually cut through by a guide line crossing the same point. `translate(-50%, -50%)` centers the badge on its own left/top point (the gap's own midpoint), rather than that point being the badge's own top-left corner. */
-.kdl-grid-spacing-indicator {
-  background: rgb(37 99 235 / 90%);
-  border-radius: 3px;
-  color: #fff;
-  font-size: 11px;
-  line-height: 1;
-  padding: 2px 6px;
-  pointer-events: none;
-  position: absolute;
-  transform: translate(-50%, -50%);
-  white-space: nowrap;
-  z-index: 17;
-}
-
-/*
- * The in-grid drag/resize placeholder (`.kdl-grid-placeholder`, or the wrapper around a custom `renderPlaceholder`) — where the
- * dragged/resized item will land. It had no rule at all, so it rendered as a static block: its inline left/top were ignored
- * and it sat in the normal flow instead of on the grid cell it describes. `border-box` keeps the dashed border inside the
- * computed pixel size, so the box matches the cell exactly. Above ordinary items (z-index auto), below an item that is
- * being dragged or resized (3), and `pointer-events: none` so it never intercepts the drag itself or a cross-grid drop.
- */
-.kdl-grid-placeholder,
-.kdl-grid-placeholder-wrapper {
-  pointer-events: none;
-  position: absolute;
-  z-index: 2;
-}
-
-.kdl-grid-placeholder {
-  background: rgb(37 99 235 / 15%);
-  border: 2px dashed rgb(37 99 235 / 60%);
-  border-radius: 4px;
-  box-sizing: border-box;
-}
+// In-grid drag/resize placeholder, and the wrapper around a custom `renderPlaceholder`.
+@include kdl.placeholder;
 
 /* allowOutsideDrop — the live drop-position preview, tracking the pointer while a native HTML5 drag is over the grid. */
 .kdl-grid-outside-drop-placeholder {
   background: rgb(37 99 235 / 15%);
   border: 2px dashed rgb(37 99 235 / 60%);
   border-radius: 4px;
+
   /* border-box, so the dashed border sits inside the computed pixel size: without it the preview was 4px wider and taller than the cell the drop would land in. */
   box-sizing: border-box;
   pointer-events: none;
@@ -435,95 +235,6 @@
   width: 6px;
 }
 
-/*
- * GridItemDragHandle/GridItemCloseButton — standalone utility
- * components ported from Vue's own CustomDragElement.vue/
- * CustomCloseButton.vue (confirmed via a direct source read). Not used
- * internally by GridLayout/GridItem themselves; a consumer opts in
- * explicitly and places these wherever they like inside their own
- * children.
- *
- * Deliberately no `position: relative` on `.kdl-drag-element-text` —
- * confirmed via live browser testing on this same feature's Angular
- * port that adding it (matching Vue's own `.text` span, which also has
- * no `position` of its own) creates an unwanted new positioning
- * context that confines the 20×20px handle below to this small
- * wrapper's own tightly-fitted bounds, instead of letting it position
- * relative to the real `.kdl-grid-item` host (which already
- * establishes one for its own grid positioning) the way Vue's own
- * version does. Getting this wrong doesn't fail to compile or throw at
- * runtime — it silently renders a handle nowhere near its own visible
- * button, so this is worth getting right the first time here rather
- * than rediscovering the same bug independently.
- */
-.kdl-drag-element-text {
-  align-items: center;
-  display: inline-flex;
-}
-
-/*
- * The actual draggable hit-area — a real, confirmed structural detail
- * from Vue's own source, not the visible <button> beside it: an empty,
- * absolutely-positioned span with a circle-icon background. Positioned
- * at 14px (not flush against a corner) so it doesn't overlap the native
- * resize engine's own ~10px edge-proximity margin — matching Vue's own
- * identical positioning and its own documented rationale for that
- * specific offset.
- */
-.kdl-draggable-handle {
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10'><circle cx='5' cy='5' r='5' fill='%23999999'/></svg>") no-repeat bottom right;
-  background-origin: content-box;
-  box-sizing: border-box;
-  cursor: pointer;
-  height: 20px;
-  left: 14px;
-  padding: 0 8px 8px 0;
-  position: absolute;
-  top: 14px;
-  width: 20px;
-}
-
-/* Same visual language as .kdl-grid-item-close-button above, minus the absolute corner positioning (this is a standalone component a consumer places wherever they like, e.g. inside a custom header, not necessarily pinned to an item's corner). */
-.kdl-custom-close-button {
-  align-items: center;
-  background: rgb(0 0 0 / 10%);
-  border: none;
-  border-radius: 50%;
-  cursor: pointer;
-  display: inline-flex;
-  height: 24px;
-  justify-content: center;
-  padding: 0;
-  width: 24px;
-}
-
-.kdl-custom-close-button:hover {
-  background: rgb(0 0 0 / 20%);
-}
-
-.kdl-custom-close-button-icon {
-  display: block;
-  height: 12px;
-  position: relative;
-  width: 12px;
-}
-
-.kdl-custom-close-button-icon::before,
-.kdl-custom-close-button-icon::after {
-  background: currentcolor;
-  color: #1f2937;
-  content: '';
-  height: 2px;
-  left: 50%;
-  position: absolute;
-  top: 50%;
-  width: 12px;
-}
-
-.kdl-custom-close-button-icon::before {
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-
-.kdl-custom-close-button-icon::after {
-  transform: translate(-50%, -50%) rotate(-45deg);
-}
+// GridItemDragHandle/GridItemCloseButton — standalone utility components ported from Vue's CustomDragElement.vue/
+// CustomCloseButton.vue. A consumer opts in and places them inside their own children.
+@include kdl.standalone-controls;
