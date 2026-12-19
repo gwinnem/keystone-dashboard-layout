@@ -1,0 +1,70 @@
+{
+  "t": "Persistence, export and standalone controls",
+  "ms": "M3",
+  "labels": ["framework:svelte", "area:components", "parity"],
+  "dep": ["S02"],
+  "d": "Saving and restoring layouts, presets, SVG export and the standalone drag handle and close button. The serialization and the SVG output come from keystone-dashboard-layout-core; the Svelte package adds the reactive wrappers and the two small components.",
+  "ac": [
+    "A layout saved by another framework package loads in Svelte and the reverse",
+    "Storage works in the browser and is safe during server rendering",
+    "SVG output is identical to what core produces for the same layout"
+  ],
+  "features": [
+    {
+      "t": "Layout persistence",
+      "d": "Reactive storage helpers.",
+      "ac": ["Nothing touches window or localStorage at import time"],
+      "stories": [
+        {
+          "t": "Layout storage helper",
+          "s": "As a Svelte developer, I want a storage helper that keeps a layout in localStorage or an async store, so that users keep their arrangement.",
+          "ac": ["A reactive helper in the style of the Vue useLayoutStorage reads and writes through the core storage helpers", "Synchronous and asynchronous adapters are supported", "Corrupt or missing stored data falls back to the default layout", "Server rendering does not throw"],
+          "ref": ["packages/core/src/index.ts"],
+          "tasks": "logic"
+        },
+        {
+          "t": "Serialization and presets",
+          "s": "As a Svelte developer, I want to serialize a layout and manage named presets, so that users can switch between saved arrangements.",
+          "ac": ["serializeLayout and deserializeLayout are re-exported or wrapped without changing the JSON shape", "A presets helper lists, saves, applies and deletes presets", "Applying an unknown preset is reported"],
+          "ref": ["packages/core/src/index.ts"],
+          "tasks": "logic"
+        }
+      ]
+    },
+    {
+      "t": "SVG export",
+      "d": "Exporting a layout as an image.",
+      "ac": ["Uses the core exporter"],
+      "stories": [
+        {
+          "t": "Export a layout as SVG",
+          "s": "As a Svelte developer, I want to export the current layout as SVG, so that I can use it in reports.",
+          "ac": ["exportLayoutAsSvg is available from the package entry point", "An empty layout produces a valid empty SVG", "The output equals core's for the same input"],
+          "ref": ["packages/core/src/index.ts"],
+          "tasks": "logic"
+        }
+      ]
+    },
+    {
+      "t": "Standalone controls",
+      "d": "Components a consumer places inside their own item content.",
+      "ac": ["They are optional and not used by GridLayout or GridItem internally"],
+      "stories": [
+        {
+          "t": "Drag handle component",
+          "s": "As a Svelte developer, I want a drag handle component, so that dragging can start only from a chosen element.",
+          "ac": ["The handle's hit area is positioned against the grid item, not its own wrapper", "It works with dragAllowFrom", "It has an accessible name"],
+          "ref": ["styles/_kdl-shared.scss"],
+          "tasks": "component"
+        },
+        {
+          "t": "Close button component",
+          "s": "As a Svelte developer, I want a close button component, so that I can place a close control in a custom header.",
+          "ac": ["It renders the shared close-button styles without absolute positioning", "A callback fires on click", "The label comes from the ARIA labels"],
+          "ref": ["styles/_kdl-shared.scss"],
+          "tasks": "component"
+        }
+      ]
+    }
+  ]
+}

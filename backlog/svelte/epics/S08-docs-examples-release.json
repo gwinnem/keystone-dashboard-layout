@@ -1,0 +1,72 @@
+{
+  "t": "Documentation, examples and release",
+  "ms": "M4",
+  "labels": ["framework:svelte", "area:docs"],
+  "dep": ["S07"],
+  "d": "The package README and changelog, the Svelte section of the documentation site, a standalone examples app and the 1.0 release. Releases are manual: the maintainer publishes to npm and creates the GitHub release by hand, so nothing here adds a publish step to CI.",
+  "ac": [
+    "A new user can install the package and render a grid from the docs alone",
+    "Every feature has an example",
+    "The root and package README files are current and stay generic",
+    "The package is published and a GitHub release exists"
+  ],
+  "features": [
+    {
+      "t": "Documentation",
+      "d": "Package and site documentation.",
+      "ac": ["The Starlight site documents Svelte next to Vue, React and Angular"],
+      "stories": [
+        {
+          "t": "Package README and changelog",
+          "s": "As a consumer, I want a README and a changelog for the package, so that I know what it is and what changed.",
+          "ac": ["The README states only the package's purpose and generic version details", "The changelog is generated through changesets", "Links to the docs site are correct"],
+          "tasks": "docs"
+        },
+        {
+          "t": "Starlight documentation section",
+          "s": "As a consumer, I want a Svelte section on the documentation site, so that I can find the guide, the API and the parity table.",
+          "ac": ["Getting started, props, events, methods, snippets and styling are documented", "The parity table from the quality epic is published", "The site builds with the section included"],
+          "tasks": "docs"
+        }
+      ]
+    },
+    {
+      "t": "Examples",
+      "d": "Runnable examples.",
+      "ac": ["The examples are installed from the packed package, not from source aliases"],
+      "stories": [
+        {
+          "t": "Svelte examples app",
+          "s": "As a consumer, I want a standalone Svelte examples app, so that I can see each feature working.",
+          "ac": ["A standalone app with its own workspace, like the Angular examples app", "It installs the package from a tarball and builds", "Every feature of the parity matrix has an example"],
+          "tasks": "component"
+        },
+        {
+          "t": "Embed Svelte examples in the docs",
+          "s": "As a consumer, I want the examples visible from the documentation, so that I do not have to leave the site.",
+          "ac": ["Each guide page links to its example", "The examples app is deployable by manual upload of its build output"],
+          "tasks": "docs"
+        }
+      ]
+    },
+    {
+      "t": "Release",
+      "d": "Getting 1.0 out.",
+      "ac": ["Nothing is published by CI"],
+      "stories": [
+        {
+          "t": "Update the repository documentation",
+          "s": "As a maintainer, I want the root README and tooling docs to include the Svelte package, so that the repository describes itself correctly.",
+          "ac": ["The package table and repository layout list packages/svelte", "CONTRIBUTING and the changeset guidance mention the package", "README text stays generic"],
+          "tasks": "docs"
+        },
+        {
+          "t": "1.0 release checklist",
+          "s": "As a maintainer, I want a release checklist, so that I publish 1.0 without missing a gate.",
+          "ac": ["Build, pack-and-install, bundle-size and the full test and mutation runs have passed on the release commit", "The maintainer publishes to npm manually and creates the GitHub release by hand", "The parity matrix and docs reflect the released version"],
+          "tasks": "quality"
+        }
+      ]
+    }
+  ]
+}

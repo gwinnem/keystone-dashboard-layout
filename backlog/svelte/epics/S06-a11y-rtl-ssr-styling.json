@@ -1,0 +1,90 @@
+{
+  "t": "Accessibility, RTL, server rendering and styling",
+  "ms": "M3",
+  "labels": ["framework:svelte", "area:a11y", "parity"],
+  "dep": ["S03"],
+  "d": "Keyboard operation and ARIA, right-to-left layout, SvelteKit server rendering and the published stylesheet.",
+  "ac": [
+    "The grid is operable without a pointer",
+    "axe finds no violations on any example page",
+    "RTL layouts mirror positions and handles as in the other frameworks",
+    "A server-rendered page hydrates without a layout jump"
+  ],
+  "features": [
+    {
+      "t": "Accessibility",
+      "d": "Keyboard and assistive technology support.",
+      "ac": ["Everything a pointer can do has a keyboard equivalent"],
+      "stories": [
+        {
+          "t": "Keyboard move and resize",
+          "s": "As a keyboard user, I want to move and resize items with arrow keys, so that I can use the dashboard without a mouse.",
+          "ac": ["Arrow keys move and shift plus arrows resize the focused item", "Focus is visible and kept on the item after a move", "Keyboard operation respects bounds, static items and collisions"],
+          "ref": ["packages/core/src/index.ts"],
+          "tasks": "logic"
+        },
+        {
+          "t": "ARIA labels with three-layer merge",
+          "s": "As a Svelte developer, I want localizable ARIA strings, so that I can translate the UI for assistive technology.",
+          "ac": ["Defaults come from DEFAULT_ARIA_LABELS", "Resolution merges defaults, grid labels, then item labels, each overriding only the keys it sets", "Inputs are not mutated", "A visually hidden instructions element is linked with aria-describedby"],
+          "ref": ["packages/core/src/index.ts", "styles/_kdl-shared.scss"],
+          "tasks": "component"
+        },
+        {
+          "t": "Axe checks on every example",
+          "s": "As a maintainer, I want automated axe checks, so that accessibility regressions fail a test.",
+          "ac": ["A Playwright axe scenario covers every example page and the fixture app", "Violations fail the run and the report names the example"],
+          "tasks": "quality"
+        }
+      ]
+    },
+    {
+      "t": "Right-to-left layout",
+      "d": "Mirrored grids.",
+      "ac": ["isMirrored defaults to true when unset, as in core"],
+      "stories": [
+        {
+          "t": "Mirrored positioning and handles",
+          "s": "As a Svelte developer, I want right-to-left grids, so that Arabic and Hebrew interfaces mirror correctly.",
+          "ac": ["Items anchor to the container's right edge before the transform is applied", "Close, maximize and resize controls move to the leading corner", "Keyboard arrows follow the visual direction"],
+          "ref": ["styles/_kdl-shared.scss"],
+          "tasks": "component"
+        }
+      ]
+    },
+    {
+      "t": "Server rendering",
+      "d": "SvelteKit and other SSR hosts.",
+      "ac": ["No browser global is touched during server rendering"],
+      "stories": [
+        {
+          "t": "SSR-safe rendering and first-paint settling",
+          "s": "As a Svelte developer, I want server-rendered grids that do not jump on hydration, so that first paint looks right.",
+          "ac": ["Items render at a seed width on the server and are measured after mount", "Transitions are suppressed until the first measured paint", "The SSR window listener helpers from core are used"],
+          "ref": ["packages/core/src/index.ts"],
+          "tasks": "component"
+        },
+        {
+          "t": "SvelteKit compatibility",
+          "s": "As a Svelte developer, I want the package to work in a SvelteKit app, so that I can use it in a real project.",
+          "ac": ["A SvelteKit fixture builds and hydrates with the package installed from a packed tarball", "Prerendering a page that contains a grid succeeds", "The package works in a plain Vite Svelte app as well"],
+          "tasks": "quality"
+        }
+      ]
+    },
+    {
+      "t": "Styling",
+      "d": "The published stylesheet and its customization points.",
+      "ac": ["All class names use the kdl- prefix"],
+      "stories": [
+        {
+          "t": "Global stylesheet and CSS custom properties",
+          "s": "As a Svelte developer, I want one stylesheet and documented custom properties, so that I can theme the grid.",
+          "ac": ["style.css is exported and built from the shared partial", "Transition, resize-handle and grid-line custom properties are documented", "No Svelte scoped styles leak or conflict with the global sheet"],
+          "ref": ["styles/_kdl-shared.scss"],
+          "tasks": "infra"
+        }
+      ]
+    }
+  ]
+}

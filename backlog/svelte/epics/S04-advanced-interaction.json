@@ -1,0 +1,91 @@
+{
+  "t": "Advanced interaction",
+  "ms": "M3",
+  "labels": ["framework:svelte", "area:interaction", "parity"],
+  "dep": ["S03"],
+  "d": "Selection and group operations, align and distribute, undo and redo, alignment and spacing guides, maximize, cross-grid drag and outside drop. Each feature is built on the corresponding keystone-dashboard-layout-core helper and is off by default wherever it is off in the Vue package.",
+  "ac": [
+    "Each feature matches the corresponding Vue behavior",
+    "Each feature is off by default where it is off in Vue",
+    "Features can be combined without interfering with each other"
+  ],
+  "features": [
+    {
+      "t": "Selection and arrangement",
+      "d": "Selecting several items and arranging them.",
+      "ac": ["Selection state is exposed to the consumer and cleared when the layout is replaced"],
+      "stories": [
+        {
+          "t": "Multi-select, group move and group resize",
+          "s": "As an end user, I want to select several items and move or resize them together, so that I can restructure a dashboard quickly.",
+          "ac": ["Click with the modifier key and range selection work through the core selection helpers", "A group move and a group resize keep relative positions and respect bounds", "The selected state class is applied", "Selection is bindable"],
+          "ref": ["packages/core/src/index.ts"],
+          "tasks": "logic"
+        },
+        {
+          "t": "Align and distribute",
+          "s": "As an end user, I want to align and distribute the selected items, so that the dashboard looks tidy.",
+          "ac": ["Left, right, top, bottom and center alignment work on a selection", "Horizontal and vertical distribution work on three or more items", "A selection of fewer than two items is a no-op"],
+          "ref": ["packages/core/src/index.ts"],
+          "tasks": "logic"
+        }
+      ]
+    },
+    {
+      "t": "History",
+      "d": "Undo and redo of layout changes.",
+      "ac": ["Off unless enableUndoRedo is set"],
+      "stories": [
+        {
+          "t": "Undo and redo",
+          "s": "As an end user, I want to undo and redo layout changes, so that a mistake costs nothing.",
+          "ac": ["Drag, resize, duplicate and compact each create one undo point", "Externally driven layout changes are tracked as well, not only gestures", "undo and redo are exposed as methods and as keyboard shortcuts", "The history is bounded and clears on a new layout"],
+          "ref": ["packages/core/src/index.ts"],
+          "tasks": "logic"
+        }
+      ]
+    },
+    {
+      "t": "Guides and maximize",
+      "d": "Visual aids while moving, and the maximized state.",
+      "ac": ["Guides never intercept pointer events"],
+      "stories": [
+        {
+          "t": "Alignment and spacing guides with snapping",
+          "s": "As an end user, I want guides and snapping while I drag, so that items line up with their neighbors.",
+          "ac": ["showAlignmentGuides and showSpacingGuides render the shared guide classes", "Snap-to-grid and snap-to-item follow the core alignment helper", "Guides disappear when the gesture ends"],
+          "ref": ["styles/_kdl-shared.scss"],
+          "tasks": "component"
+        },
+        {
+          "t": "Maximize and restore",
+          "s": "As an end user, I want to maximize an item and restore it, so that I can focus on one panel.",
+          "ac": ["A maximize button toggles the maximized state and restores the previous size and position", "Maximize state is bindable", "Other items are not displaced permanently", "The button label comes from the ARIA labels"],
+          "ref": ["packages/core/src/index.ts"],
+          "tasks": "component"
+        }
+      ]
+    },
+    {
+      "t": "Cross-grid drag and outside drop",
+      "d": "Moving items between grids and dropping external elements in.",
+      "ac": ["Both use the shared cross-grid registry so one instance serves all grids on a page"],
+      "stories": [
+        {
+          "t": "Cross-grid drag",
+          "s": "As an end user, I want to drag an item from one grid into another, so that I can reorganize across panels.",
+          "ac": ["allowCrossGridDrag registers the grid with the registry published on its own subpath of core", "The source grid is raised while a drag is active so the item paints above the target", "A rejected drop returns the item and reports why", "Unregistering on destroy leaves no stale entry"],
+          "ref": ["packages/core/src/index.ts"],
+          "tasks": "logic"
+        },
+        {
+          "t": "Outside drop",
+          "s": "As a Svelte developer, I want to drop elements from outside the grid into it, so that users can add panels from a palette.",
+          "ac": ["allowOutsideDrop shows a live preview while a native HTML5 drag is over the grid", "The drop payload is parsed with the core readOutsideDropPayload helper", "An invalid or missing payload is ignored without an error", "A callback receives the new layout item"],
+          "ref": ["packages/core/src/index.ts"],
+          "tasks": "logic"
+        }
+      ]
+    }
+  ]
+}

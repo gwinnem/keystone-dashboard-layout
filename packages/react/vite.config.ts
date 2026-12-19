@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import dts from 'vite-plugin-dts';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fixDeclarationExtensions } from '../../scripts/dts-extensions.mjs';
 
 // See packages/core/vite.config.ts's matching comment for why this isn't
 // just `import.meta.dirname` directly — Node 18 (still supported per this
@@ -40,6 +41,9 @@ export default defineConfig({
   plugins: [
     react(),
     dts({
+      // This package is `"type": "module"`, so under `moduleResolution: node16`/`nodenext` its declarations need explicit
+      // `.js` extensions on relative specifiers. See scripts/dts-extensions.mjs (GitHub issue #10).
+      afterBuild: fixDeclarationExtensions,
       entryRoot: 'src',
       outDir: 'dist/types',
       // Uses the dedicated build-types config, not the plain

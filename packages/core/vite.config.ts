@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
 import dts from 'vite-plugin-dts';
+import { fixDeclarationExtensions } from '../../scripts/dts-extensions.mjs';
 
 // `import.meta.dirname` (Node >=20.11/21.2) is what Vite's newer
 // `configLoader: 'native'` mode requires instead of the CJS-only
@@ -65,6 +66,9 @@ export default defineConfig({
   define: { 'process.env': {} },
   plugins: [
     dts({
+      // This package is `"type": "module"`, so under `moduleResolution: node16`/`nodenext` its declarations need explicit
+      // `.js` extensions on relative specifiers. See scripts/dts-extensions.mjs (GitHub issue #10).
+      afterBuild: fixDeclarationExtensions,
       entryRoot: 'src',
       outDir: 'dist/types',
       // Bug fix: the plain `./tsconfig.json` (used here previously) has

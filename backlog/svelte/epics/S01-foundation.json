@@ -1,0 +1,70 @@
+{
+  "t": "Svelte package foundation",
+  "ms": "M1",
+  "labels": ["framework:svelte", "area:infra"],
+  "d": "Add packages/svelte (keystone-dashboard-layout-svelte) to the monorepo: Svelte 5 with TypeScript, the build, lint, test and release plumbing, and the shared tooling the other packages already use. Svelte 5 only (runes); there is no Svelte 4 support. The package depends on keystone-dashboard-layout-core and contains no layout algorithms of its own.",
+  "ac": [
+    "packages/svelte builds, typechecks, lints and tests green from a clean install",
+    "The package reuses the shared scripts and the shared SCSS partial instead of copying them",
+    "A changeset and turbo tasks exist for the package",
+    "No algorithm from core is reimplemented in the package"
+  ],
+  "features": [
+    {
+      "t": "Package skeleton and toolchain",
+      "d": "The workspace package and the commands every package in this repo exposes.",
+      "ac": ["The package is part of the pnpm workspace and turbo pipeline", "build, typecheck, lint, lint:style, test, test:coverage, test:mutation and test:e2e scripts exist"],
+      "stories": [
+        {
+          "t": "Create the packages/svelte workspace package",
+          "s": "As a maintainer, I want a packages/svelte package with the same layout as the other framework packages, so that it builds and releases like them.",
+          "ac": ["package.json declares svelte ^5 as a peer dependency and keystone-dashboard-layout-core as workspace:*", "exports include the main entry and ./style.css", "sideEffects, files, engines and repository fields match the other packages", "The package is picked up by pnpm-workspace.yaml, turbo.json and the root scripts"],
+          "ref": ["packages/react/package.json", "pnpm-workspace.yaml", "turbo.json"],
+          "tasks": "infra"
+        },
+        {
+          "t": "Build, typecheck and lint toolchain",
+          "s": "As a maintainer, I want the library built with svelte-package and checked with svelte-check, ESLint and Stylelint, so that published output and types are verified.",
+          "ac": ["pnpm build produces ESM output and .d.ts files that resolve under moduleResolution bundler, node16 and nodenext", "svelte-check, ESLint and Stylelint pass with no warnings", "Strict TypeScript is on and the shared tsconfig.base.json is extended"],
+          "ref": ["tsconfig.base.json", "eslint.config.js"],
+          "tasks": "infra"
+        },
+        {
+          "t": "Test runners and Playwright fixture",
+          "s": "As a maintainer, I want Vitest, Testing Library and a Playwright fixture app wired for the package, so that every later story can ship unit and e2e tests.",
+          "ac": ["Vitest runs in jsdom with the coverage provider and the same thresholds as the other packages", "A Playwright fixture app serves the components and runs with at most 4 workers", "Stryker is configured with 4 test runners and a 100% gate"],
+          "ref": ["packages/react/stryker.conf.json", "packages/react/vitest.config.ts"],
+          "tasks": "infra"
+        }
+      ]
+    },
+    {
+      "t": "Shared tooling integration",
+      "d": "Use what the repo already shares rather than copying it.",
+      "ac": ["No script or stylesheet block is duplicated into packages/svelte"],
+      "stories": [
+        {
+          "t": "Bundle-size and package-install checks",
+          "s": "As a maintainer, I want the Svelte package checked by the shared bundle-size and pack-and-install scripts, so that a broken or bloated release is caught before publishing.",
+          "ac": ["scripts/check-bundle-size.js and scripts/check-package-install.js are thin wrappers over the shared .mjs scripts", "The install check lists the expected named exports and installs svelte@^5 as the peer", "The size budget is set from a real build, not a guess"],
+          "ref": ["scripts/check-bundle-size.mjs", "scripts/check-package-install.mjs"],
+          "tasks": "infra"
+        },
+        {
+          "t": "Shared styles partial",
+          "s": "As a maintainer, I want the Svelte stylesheet built from styles/_kdl-shared.scss, so that the rule blocks identical in every framework live once.",
+          "ac": ["The package stylesheet includes the shared mixins at the same positions as React and Angular", "Rules that differ for Svelte stay in the package's own file, with the reason documented in the partial's header", "lint:style passes and the compiled CSS is checked against the React output for the shared blocks"],
+          "ref": ["styles/_kdl-shared.scss", "packages/react/src/styles/index.scss"],
+          "tasks": "infra"
+        },
+        {
+          "t": "Changeset and release plumbing",
+          "s": "As a maintainer, I want the package covered by check:changeset and the mutation report script, so that it follows the same release hygiene as the others.",
+          "ac": ["scripts/check-changeset.mjs requires a changeset for packages/svelte/src changes", "scripts/filter-mutation-report.mjs works on the package's report", "Publishing stays manual and no publish step is added to CI"],
+          "ref": ["scripts/check-changeset.mjs", "scripts/filter-mutation-report.mjs"],
+          "tasks": "infra"
+        }
+      ]
+    }
+  ]
+}
