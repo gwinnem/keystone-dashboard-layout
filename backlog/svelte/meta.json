@@ -1,0 +1,49 @@
+{
+  "repo": "gwinnem/keystone-dashboard-layout",
+  "assignee": "gwinnem",
+  "labels": [
+    { "name": "type:epic", "color": "5319E7", "description": "Epic: a large body of work spanning several features" },
+    { "name": "type:feature", "color": "1D76DB", "description": "Feature: a deliverable capability inside an epic" },
+    { "name": "type:story", "color": "0E8A16", "description": "User story: a testable slice of a feature" },
+    { "name": "type:task", "color": "BFD4F2", "description": "Task: a concrete unit of work for a story" },
+    { "name": "framework:svelte", "color": "FF3E00", "description": "Svelte 5 package (keystone-dashboard-layout-svelte)" },
+    { "name": "area:components", "color": "0052CC", "description": "Svelte components" },
+    { "name": "area:interaction", "color": "D93F0B", "description": "Drag, resize, responsive and layout behavior" },
+    { "name": "area:a11y", "color": "C2E0C6", "description": "Accessibility, RTL and styling" },
+    { "name": "area:testing", "color": "F9D0C4", "description": "Tests, parity and quality gates" },
+    { "name": "area:docs", "color": "0075CA", "description": "Documentation and examples" },
+    { "name": "area:infra", "color": "E4E669", "description": "Repository, build and release" },
+    { "name": "parity", "color": "B60205", "description": "Must match the Vue, React and Angular packages" }
+  ],
+  "milestones": [
+    { "key": "M1", "title": "Svelte M1 - Foundation", "description": "packages/svelte workspace package, toolchain and shared tooling." },
+    { "key": "M2", "title": "Svelte M2 - Base components", "description": "GridLayout and GridItem with drag, resize, responsive and compaction." },
+    { "key": "M3", "title": "Svelte M3 - Advanced features", "description": "Selection, undo/redo, guides, maximize, cross-grid, outside drop, persistence, export, accessibility, RTL, SSR and styling." },
+    { "key": "M4", "title": "Svelte M4 - Quality, docs and 1.0", "description": "Parity verification, 100% mutation score, documentation, examples and the 1.0 release." }
+  ],
+  "taskTemplates": {
+    "component": [
+      "Implement {story} as a Svelte 5 component (runes, typed props, snippets) with TSDoc on every export",
+      "Write unit tests for {story}: rendering, props, events and edge cases",
+      "Add or extend the Playwright e2e scenario for {story}",
+      "Document {story} in the feature guide"
+    ],
+    "logic": [
+      "Implement {story} in TypeScript on top of keystone-dashboard-layout-core, with TSDoc on every export",
+      "Write unit tests for {story}: every branch and edge case",
+      "Add or extend the Playwright e2e scenario for {story}"
+    ],
+    "infra": [
+      "Implement {story}",
+      "Document {story} in the repository docs"
+    ],
+    "docs": [
+      "Write {story}",
+      "Check {story} against the implemented behavior"
+    ],
+    "quality": [
+      "Implement {story}",
+      "Record the result of {story} and close any gaps it finds"
+    ]
+  }
+}

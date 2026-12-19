@@ -1,0 +1,92 @@
+{
+  "t": "GridLayout and GridItem components",
+  "ms": "M2",
+  "labels": ["framework:svelte", "area:components", "parity"],
+  "dep": ["S01"],
+  "d": "The two Svelte 5 components every consumer uses: GridLayout and GridItem. Prop names, defaults and event names follow the Vue reference implementation, adapted to Svelte idioms: $bindable props, callback props and snippets instead of slots and emits.",
+  "ac": [
+    "A consumer can render a grid with bind:layout and GridItem children",
+    "Prop names and defaults match the Vue package, with every deliberate deviation documented",
+    "The consumer's layout array is never mutated in place",
+    "Every export has TSDoc and every new file has unit and e2e tests with edge cases"
+  ],
+  "features": [
+    {
+      "t": "GridLayout component",
+      "d": "The container: layout state, sizing and configuration.",
+      "ac": ["bind:layout works in both directions", "All configuration props exist with the Vue defaults"],
+      "stories": [
+        {
+          "t": "GridLayout rendering and bindable layout",
+          "s": "As a Svelte developer, I want a GridLayout I can bind a layout array to, so that moving items updates my state.",
+          "ac": ["layout is a $bindable prop and updates after every drag, resize and compaction", "The grid height follows the layout and the rowHeight, margin and containerPadding props", "An empty layout renders an empty grid without errors", "A layout containing invalid items is rejected with the core validator's message"],
+          "ref": ["packages/core/src/index.ts"],
+          "tasks": "component"
+        },
+        {
+          "t": "GridLayout props and defaults",
+          "s": "As a Svelte developer, I want the same configuration props as the other frameworks, so that I can move between them without relearning.",
+          "ac": ["colNum, rowHeight, margin, containerPadding, isDraggable, isResizable, verticalCompact, useCssTransforms and the other Vue props exist with identical defaults", "A prop-by-prop parity table is added to the docs", "Changing a prop at runtime updates the grid without remounting"],
+          "ref": ["packages/vue"],
+          "tasks": "component"
+        },
+        {
+          "t": "GridLayout callbacks and events",
+          "s": "As a Svelte developer, I want callback props for layout events, so that I can react to moves, resizes and updates.",
+          "ac": ["Callback props exist for layout updates, item move, item resize, item moved and item resized, with the Vue event payloads", "Event names map one-to-one to the core EGridLayoutEvent and EGridItemEvent values", "Callbacks are optional and never throw when omitted"],
+          "ref": ["packages/core/src/index.ts"],
+          "tasks": "component"
+        }
+      ]
+    },
+    {
+      "t": "GridItem component",
+      "d": "The item: positioning, state classes and content.",
+      "ac": ["Items position from the layout with transforms or top/left", "Header and content are supplied through snippets"],
+      "stories": [
+        {
+          "t": "GridItem rendering and positioning",
+          "s": "As a Svelte developer, I want GridItem to place itself from its x, y, w, h and i, so that I only describe the layout.",
+          "ac": ["Position and size are computed with the core calculate helpers", "useCssTransforms switches between transform and top/left output", "An item with an unknown id in the layout is reported, not silently ignored", "Items outside the container are clamped by the core rules"],
+          "ref": ["packages/core/src/index.ts"],
+          "tasks": "component"
+        },
+        {
+          "t": "GridItem header and content snippets",
+          "s": "As a Svelte developer, I want snippets for the header and the content, so that I can render my own markup.",
+          "ac": ["A header snippet renders a header and the body scrolls internally when it overflows", "The default content snippet receives the item and its current state", "With no header the layout is unaffected", "Snippet arguments are typed"],
+          "ref": ["styles/_kdl-shared.scss"],
+          "tasks": "component"
+        },
+        {
+          "t": "GridItem props, states and events",
+          "s": "As a Svelte developer, I want per-item overrides and state classes, so that I can style dragging, resizing, static and selected items.",
+          "ac": ["Per-item isDraggable, isResizable, static, minW, maxW, minH, maxH and resizeHandles override the grid's values", "State classes match the shared stylesheet", "Item callbacks fire with the Vue payloads"],
+          "ref": ["styles/_kdl-shared.scss"],
+          "tasks": "component"
+        }
+      ]
+    },
+    {
+      "t": "Imperative API and shared context",
+      "d": "How the grid and its items talk to each other and to the consumer.",
+      "ac": ["Items reach the grid only through a typed context, never through parent lookups"],
+      "stories": [
+        {
+          "t": "Layout context between grid and items",
+          "s": "As a maintainer, I want a typed Svelte context shared by GridLayout and GridItem, so that items do not depend on their parent structure.",
+          "ac": ["The context is created with setContext in GridLayout and read with getContext in GridItem", "An item rendered outside a grid throws a clear error", "Nested grids each get their own context"],
+          "ref": ["packages/core/src/index.ts"],
+          "tasks": "logic"
+        },
+        {
+          "t": "Imperative methods on GridLayout",
+          "s": "As a Svelte developer, I want exported methods such as compactNow and duplicateItem, so that I can drive the grid from code.",
+          "ac": ["The methods available in the Vue package exist on the bound component instance with the same names", "Each method returns the new layout and updates the bound value", "Calling a method before mount or after destroy is safe"],
+          "ref": ["packages/vue"],
+          "tasks": "component"
+        }
+      ]
+    }
+  ]
+}

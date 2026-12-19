@@ -1,0 +1,91 @@
+{
+  "t": "Interaction, responsive layout and compaction",
+  "ms": "M2",
+  "labels": ["framework:svelte", "area:interaction", "parity"],
+  "dep": ["S02"],
+  "d": "Drag, resize, the placeholder, responsive breakpoints, compaction and collision options. All decisions come from keystone-dashboard-layout-core, including its native Pointer Events drag and resize engine; the Svelte package only wires it to component lifecycle.",
+  "ac": [
+    "Items can be dragged and resized with mouse, touch and pen",
+    "Behavior matches the other frameworks for the same layout and input",
+    "The engine is attached on mount and fully released on destroy, with no leaked listeners"
+  ],
+  "features": [
+    {
+      "t": "Drag and resize",
+      "d": "Pointer interaction on items.",
+      "ac": ["Drag and resize use the core native engine", "isDraggable and isResizable are honored globally and per item"],
+      "stories": [
+        {
+          "t": "Pointer drag",
+          "s": "As an end user, I want to drag an item with a pointer, so that I can rearrange the dashboard.",
+          "ac": ["Dragging moves the item and updates the bound layout on release", "dragAllowFrom and dragIgnoreFrom selectors are honored", "The per-pointer-type activation distance rule from core applies", "Dragging a static item is a no-op", "Listeners are removed on destroy"],
+          "ref": ["packages/core/src/index.ts"],
+          "tasks": "logic"
+        },
+        {
+          "t": "Pointer resize with eight handles",
+          "s": "As an end user, I want to resize an item from its edges and corners, so that I can fit content.",
+          "ac": ["All eight handles work and resizeHandles limits them", "minW, maxW, minH and maxH are respected", "Resizing from the left or top edge moves the item correctly", "showResizeHandles gates the visible glyphs through the shared stylesheet"],
+          "ref": ["styles/_kdl-shared.scss"],
+          "tasks": "logic"
+        },
+        {
+          "t": "Drag and resize placeholder",
+          "s": "As an end user, I want to see where an item will land, so that I can place it precisely.",
+          "ac": ["The placeholder shows during drag and resize at the target cell", "A custom placeholder snippet is supported", "The placeholder never intercepts pointer events"],
+          "ref": ["styles/_kdl-shared.scss"],
+          "tasks": "component"
+        }
+      ]
+    },
+    {
+      "t": "Responsive layout",
+      "d": "Breakpoints and per-breakpoint layouts.",
+      "ac": ["Breakpoints and column counts use the core defaults"],
+      "stories": [
+        {
+          "t": "Container width measurement and breakpoint resolution",
+          "s": "As a Svelte developer, I want the grid to follow its container width, so that it switches columns at the right breakpoint.",
+          "ac": ["A ResizeObserver measures the container and is disconnected on destroy", "The active breakpoint is resolved with the core helper", "Defaults: xxl 1600, xl 1400, lg 1200, md 996, sm 768, xs 480, xxs 0", "Zero or negative widths are handled"],
+          "ref": ["packages/core/src/index.ts"],
+          "tasks": "logic"
+        },
+        {
+          "t": "Per-breakpoint layouts",
+          "s": "As a Svelte developer, I want a layout per breakpoint and a bindable current breakpoint, so that I can design for each screen size.",
+          "ac": ["layouts is a $bindable prop keyed by breakpoint", "A missing breakpoint layout is generated from the nearest larger one", "The current breakpoint is exposed and a callback fires on change"],
+          "ref": ["packages/core/src/index.ts"],
+          "tasks": "logic"
+        }
+      ]
+    },
+    {
+      "t": "Compaction, collision and sizing options",
+      "d": "How items settle after a move.",
+      "ac": ["Every option exists with the Vue default and is off where Vue has it off"],
+      "stories": [
+        {
+          "t": "Compaction and collision modes",
+          "s": "As a Svelte developer, I want to choose how items compact and collide, so that the grid behaves the way my product needs.",
+          "ac": ["verticalCompactor, noCompactor and the other core compactors can be selected", "preventCollision and the collision modes work as in Vue", "Switching mode at runtime re-lays out once"],
+          "ref": ["packages/core/src/index.ts"],
+          "tasks": "logic"
+        },
+        {
+          "t": "Static items and bounds",
+          "s": "As a Svelte developer, I want static items and bounded layouts, so that some items never move and nothing leaves the grid.",
+          "ac": ["Static items are never displaced and others flow around them", "Items are kept inside colNum and the optional maxRows", "Conflicting static items are reported"],
+          "ref": ["packages/core/src/index.ts"],
+          "tasks": "logic"
+        },
+        {
+          "t": "Auto height items",
+          "s": "As a Svelte developer, I want items that grow with their content, so that I do not have to guess row counts.",
+          "ac": ["autoHeight observes the item's content wrapper and updates h", "A shrinking and a growing content size are both handled", "Observers are disconnected on destroy"],
+          "ref": ["styles/_kdl-shared.scss"],
+          "tasks": "component"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "t": "Quality and parity",
+  "ms": "M4",
+  "labels": ["framework:svelte", "area:testing", "parity"],
+  "dep": ["S04", "S05", "S06"],
+  "d": "Prove the Svelte package behaves like the other frameworks and meets the repo's quality gates: coverage, end-to-end tests, visual checks and mutation testing with no surviving mutants. Everything is run locally by the maintainer; none of it is added to CI.",
+  "ac": [
+    "A parity matrix against the Vue reference is complete, with every deviation documented",
+    "Mutation testing reports no survived mutants for the package",
+    "Coverage meets the same thresholds as the other packages",
+    "The public API surface is covered by a test"
+  ],
+  "features": [
+    {
+      "t": "Parity verification",
+      "d": "Evidence that the behavior matches.",
+      "ac": ["Every Vue feature is either covered or listed as a documented deviation"],
+      "stories": [
+        {
+          "t": "Behavior parity matrix against the Vue reference",
+          "s": "As a maintainer, I want a feature-by-feature parity matrix, so that I know exactly where Svelte differs.",
+          "ac": ["Each prop, event, method and style hook of the Vue package has a row", "Each row points to a Svelte test that proves it, or to a documented deviation", "The matrix is checked again before the release"],
+          "ref": ["packages/vue"],
+          "tasks": "quality"
+        },
+        {
+          "t": "Public API surface test",
+          "s": "As a maintainer, I want a test that pins the package's exports, so that an accidental removal or addition fails loudly.",
+          "ac": ["A spec lists every runtime export and key type export", "The package-install check lists the same names", "Re-exports from core keep their exact string enum values"],
+          "ref": ["packages/core/tests/public-api.spec.ts"],
+          "tasks": "quality"
+        }
+      ]
+    },
+    {
+      "t": "Test suites and gates",
+      "d": "Unit, end-to-end, visual and mutation testing.",
+      "ac": ["Each suite has one documented command run from the repo root"],
+      "stories": [
+        {
+          "t": "Unit and component coverage gate",
+          "s": "As a maintainer, I want the coverage gate enforced, so that untested code cannot land.",
+          "ac": ["Thresholds equal the other packages", "Every uncovered line is either tested or removed", "Test files are documented"],
+          "tasks": "quality"
+        },
+        {
+          "t": "End-to-end suite",
+          "s": "As a maintainer, I want Playwright scenarios for every feature, so that real browser behavior is proven.",
+          "ac": ["One scenario group per feature epic", "The run uses at most 4 workers", "Flaky scenarios are fixed, not retried into passing"],
+          "tasks": "quality"
+        },
+        {
+          "t": "Visual regression suite",
+          "s": "As a maintainer, I want screenshot comparisons of the key states, so that styling regressions are caught.",
+          "ac": ["Baselines exist for idle, dragging, resizing, selected, static, maximized and RTL states", "Update and compare commands are documented", "The suite is opt-in through an environment variable, as in the other packages"],
+          "tasks": "quality"
+        },
+        {
+          "t": "Mutation testing with no survivors",
+          "s": "As a maintainer, I want mutation testing at a 100% gate, so that tests are proven to check behavior.",
+          "ac": ["Stryker runs with 4 test runners from the repo root", "Zero survived mutants and zero NoCoverage for the package's files", "Equivalent mutants are removed by restructuring the code, not by disable comments"],
+          "ref": ["scripts/filter-mutation-report.mjs"],
+          "tasks": "quality"
+        }
+      ]
+    }
+  ]
+}

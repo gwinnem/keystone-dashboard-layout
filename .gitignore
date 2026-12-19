@@ -40,6 +40,11 @@ astro-docs/.astro/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+# test, build and commit output the maintainer pipes to a file (Tee-Object) for review
+test-*.log
+
+# resume state of the GitHub backlog script
+scripts/.svelte-backlog-state.json
 
 # Editor directories and files
 .idea
