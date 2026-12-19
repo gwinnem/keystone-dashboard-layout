@@ -3,6 +3,7 @@ import * as path from 'path';
 import { fileURLToPath } from 'url';
 import vue from '@vitejs/plugin-vue';
 import dts from 'vite-plugin-dts';
+import { fixDeclarationExtensions } from '../../scripts/dts-extensions.mjs';
 
 // See vitest.config.js's matching comment for why this isn't just
 // `import.meta.dirname` directly — Node 18 (still supported per this
@@ -52,6 +53,9 @@ export default defineConfig({
     // `vite-plugin-dts` was already a devDependency but wasn't wired up
     // anywhere before this.
     dts({
+      // This package is `"type": "module"`, so under `moduleResolution: node16`/`nodenext` its declarations need explicit
+      // `.js` extensions on relative specifiers. See scripts/dts-extensions.mjs (GitHub issue #10).
+      afterBuild: fixDeclarationExtensions,
       entryRoot: `src`,
       outDir: `dist/types`,
       tsconfigPath: `./tsconfig.build-types.json`,

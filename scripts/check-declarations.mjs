@@ -15,6 +15,12 @@
  *   2. Every bare specifier starting with `keystone-dashboard-layout-core`
  *      resolves against the installed core package's `exports` map (covers
  *      the `./types/*` subpath).
+ *   3. In a package with `"type": "module"`, every relative specifier names its
+ *      runtime extension (`./x.js`, never `./x`). TypeScript reads such
+ *      declarations as ES modules, and under `moduleResolution` node16/nodenext
+ *      an extensionless relative specifier does not resolve: the exports fall
+ *      back to `any`, or `tsc --skipLibCheck false` fails (GitHub issue #10).
+ *      Check 1 alone cannot see this, because it tries `.d.ts` itself.
  *
  * Usage (from a package's check-package-install.js):
  *   checkDeclarations({ installedRoot, scratchDir, log });
@@ -26,6 +32,9 @@ import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync, statSync }
 import path from 'path';
 
 const CORE_PACKAGE = 'keystone-dashboard-layout-core';
+
+// A relative specifier that already names a runtime file; valid in an ES module declaration as written.
+const RUNTIME_EXTENSION_RE = /\.(?:[cm]?js|json)$/;
 
 // `from '...'`, `import '...'`, `import('...')`, `export * from '...'`.
 const SPECIFIER_RE = /(?:\bfrom\s*|\bimport\s*\(?\s*)(['"])([^'"\n]+)\1/g;
@@ -96,6 +105,10 @@ export function checkDeclarations({ installedRoot, scratchDir, log = () => {} })
   const files = walkDts(installedRoot);
   log(`Checking declarations: ${files.length} .d.ts file(s)`);
 
+  // Declarations of a `"type": "module"` package are ES modules for TypeScript, which is what makes the extension rule apply.
+  const installedPkgPath = path.join(installedRoot, 'package.json');
+  const isEsmPackage = existsSync(installedPkgPath) && JSON.parse(readFileSync(installedPkgPath, 'utf-8')).type === 'module';
+
   const coreRoot = path.join(scratchDir, 'node_modules', CORE_PACKAGE);
   let coreExports = null;
   const corePkgPath = path.join(coreRoot, 'package.json');
@@ -107,10 +120,15 @@ export function checkDeclarations({ installedRoot, scratchDir, log = () => {} })
     const rel = path.relative(installedRoot, file);
     const text = readFileSync(file, 'utf-8');
     const specifiers = [];
+    // `/// <reference path>` names a file, not a module, so the ES-module extension rule does not apply to it.
+    const referencePaths = new Set();
     for (const re of [SPECIFIER_RE, REFERENCE_RE]) {
       re.lastIndex = 0;
       let m;
-      while ((m = re.exec(text)) !== null) specifiers.push(m[2]);
+      while ((m = re.exec(text)) !== null) {
+        specifiers.push(m[2]);
+        if (re === REFERENCE_RE) referencePaths.add(m[2]);
+      }
     }
 
     for (const specifier of new Set(specifiers)) {
@@ -126,6 +144,8 @@ export function checkDeclarations({ installedRoot, scratchDir, log = () => {} })
           problems.push(`${rel}: "${specifier}" does not resolve to a file in the package`);
         } else if (!isInside(installedRoot, hit)) {
           problems.push(`${rel}: "${specifier}" resolves outside the package (${path.relative(installedRoot, hit)})`);
+        } else if (isEsmPackage && !referencePaths.has(specifier) && !RUNTIME_EXTENSION_RE.test(specifier)) {
+          problems.push(`${rel}: "${specifier}" needs an explicit .js extension (the package is "type": "module", so node16/nodenext resolution rejects it)`);
         }
         continue;
       }

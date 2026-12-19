@@ -176,6 +176,20 @@ export function checkPackageInstall({
     }
     log('  OK: all .d.ts specifiers resolve');
 
+    // Core is the package GitHub issue #10 was reported against and has no pack-and-install smoke test of its own, so the core
+    // tarball installed next to this package gets the same declaration check.
+    if(installLocalCore) {
+      const coreProblems = checkDeclarations({
+        installedRoot: path.join(scratchDir, 'node_modules', 'keystone-dashboard-layout-core'),
+        scratchDir,
+        log,
+      });
+      if(coreProblems.length > 0) {
+        fail(`Published keystone-dashboard-layout-core .d.ts files are broken (${coreProblems.length}):\n  - ${coreProblems.join('\n  - ')}`);
+      }
+      log('  OK: all core .d.ts specifiers resolve');
+    }
+
     log('All checks passed — the published package resolves and imports correctly.');
   } catch(err) {
     fail(err.message || String(err));
