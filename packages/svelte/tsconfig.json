@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // svelte-check / svelte2tsx require these two.
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "declarationDir": "dist",
+    "types": ["node", "vite/client", "vitest/globals"]
+  },
+  "include": ["src/**/*.ts", "src/**/*.svelte", "tests/**/*.ts"],
+  "exclude": ["dist", "node_modules", "reports", ".stryker-tmp"]
+}

@@ -70,6 +70,42 @@ function resolvableSubpaths(exportsMap) {
 }
 
 /**
+ * Lists the names a built ES module exports, by reading its source text. Used for a package whose entry cannot be imported by plain
+ * Node (Svelte's imports `.svelte` files, which only a bundler understands). Handles `export { a, b as c } from '...'` and
+ * `export const|let|var|function|class name`; `export *` is not followed, so such a package must list its names explicitly.
+ * @param {string} source The text of the built entry file.
+ * @returns {Set<string>} The exported names.
+ */
+export function listStaticExports(source) {
+  const names = new Set();
+  for(const match of source.matchAll(/export\s*\{([^}]*)\}/g)) {
+    for(const part of match[1].split(',')) {
+      const name = part.trim().split(/\s+as\s+/).pop()?.trim();
+      if(name) {
+        names.add(name);
+      }
+    }
+  }
+  for(const match of source.matchAll(/export\s+(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)/g)) {
+    names.add(match[1]);
+  }
+  return names;
+}
+
+/**
+ * Picks the file the `.` subpath of an `exports` map points at: a plain string, else the `import`, `default` or `svelte` condition.
+ * @param {Record<string, unknown>} exportsMap The package's `exports` field.
+ * @returns {string | undefined} The relative path, or undefined when the entry has no file.
+ */
+function mainEntryPath(exportsMap) {
+  const entry = exportsMap['.'];
+  if(typeof entry === 'string') {
+    return entry;
+  }
+  return ['import', 'default', 'svelte'].map(condition => entry?.[condition]).find(value => typeof value === 'string');
+}
+
+/**
  * Packs, installs and inspects one package as a consumer would.
  *
  * @param {object} options
@@ -84,6 +120,8 @@ function resolvableSubpaths(exportsMap) {
  * @param {string} [options.buildOutput] Path, relative to the package, that must exist after a build. Defaults to `dist`.
  * @param {boolean} [options.installLocalCore] Whether to install this repo's own core next to the package. True for every
  *   framework package; false for core itself, which has no dependency on it.
+ * @param {boolean} [options.staticExportCheck] Check the named exports by reading the built entry's text instead of importing it.
+ *   For a package whose entry plain Node cannot load (Svelte: it imports `.svelte` files). Defaults to false.
  * @returns {void}
  */
 export function checkPackageInstall({
@@ -93,6 +131,7 @@ export function checkPackageInstall({
   importFirst = [],
   buildOutput = 'dist',
   installLocalCore = true,
+  staticExportCheck = false,
 }) {
   if(!existsSync(path.join(packageRoot, buildOutput))) {
     fail(`Expected build output not found at ${buildOutput}/. Run \`pnpm build\` first.`);
@@ -145,28 +184,43 @@ export function checkPackageInstall({
       }
     }
 
-    // Beyond resolution: the named exports must be present after a real import, not just the file existing.
-    log('Checking named exports on the main entry...');
-    const preImports = importFirst.map(moduleName => `import(${JSON.stringify(moduleName)})`);
-    const importChain = [...preImports, `import(${JSON.stringify(pkg.name)})`].reduce(
-      (chain, step, index) => (index === 0 ? step : `${chain}.then(() => ${step})`),
-      '',
-    );
-    const checkScript = `
-      ${importChain}.then((mod) => {
-        const expected = ${JSON.stringify(expectedNamedExports)};
-        const missing = expected.filter((name) => !(name in mod));
-        if (missing.length > 0) {
-          console.error('Missing named exports: ' + missing.join(', '));
+    if(staticExportCheck) {
+      // The entry cannot be imported by plain Node, so read the built file's export statements instead.
+      log('Checking named exports on the main entry (static, the entry is not importable by plain Node)...');
+      const entryRelative = mainEntryPath(pkg.exports || {});
+      if(!entryRelative) {
+        fail('The "." subpath of "exports" has no file to read.');
+      }
+      const exported = listStaticExports(readFileSync(path.join(installedRoot, entryRelative), 'utf-8'));
+      const absent = expectedNamedExports.filter(name => !exported.has(name));
+      if(absent.length > 0) {
+        fail(`Missing named exports in ${entryRelative}: ${absent.join(', ')}`);
+      }
+      log(`  OK: all expected named exports present: ${expectedNamedExports.join(', ')}`);
+    } else {
+      // Beyond resolution: the named exports must be present after a real import, not just the file existing.
+      log('Checking named exports on the main entry...');
+      const preImports = importFirst.map(moduleName => `import(${JSON.stringify(moduleName)})`);
+      const importChain = [...preImports, `import(${JSON.stringify(pkg.name)})`].reduce(
+        (chain, step, index) => (index === 0 ? step : `${chain}.then(() => ${step})`),
+        '',
+      );
+      const checkScript = `
+        ${importChain}.then((mod) => {
+          const expected = ${JSON.stringify(expectedNamedExports)};
+          const missing = expected.filter((name) => !(name in mod));
+          if (missing.length > 0) {
+            console.error('Missing named exports: ' + missing.join(', '));
+            process.exit(1);
+          }
+          console.log('All expected named exports present: ' + expected.join(', '));
+        }).catch((err) => {
+          console.error('Import failed: ' + err.message);
           process.exit(1);
-        }
-        console.log('All expected named exports present: ' + expected.join(', '));
-      }).catch((err) => {
-        console.error('Import failed: ' + err.message);
-        process.exit(1);
-      });
-    `;
-    execFileSync('node', ['--input-type=module', '-e', checkScript], { cwd: scratchDir, encoding: 'utf-8', stdio: 'inherit' });
+        });
+      `;
+      execFileSync('node', ['--input-type=module', '-e', checkScript], { cwd: scratchDir, encoding: 'utf-8', stdio: 'inherit' });
+    }
 
     // Declarations: every relative specifier must stay inside the package, and every keystone-dashboard-layout-core/...
     // specifier must resolve against the installed core.

@@ -19,14 +19,14 @@
         {
           "t": "GridLayout rendering and bindable layout",
           "s": "As a Svelte developer, I want a GridLayout I can bind a layout array to, so that moving items updates my state.",
-          "ac": ["layout is a $bindable prop and updates after every drag, resize and compaction", "The grid height follows the layout and the rowHeight, margin and containerPadding props", "An empty layout renders an empty grid without errors", "A layout containing invalid items is rejected with the core validator's message"],
+          "ac": ["layout is a $bindable prop and updates after every drag, resize and compaction", "The grid height follows the layout and the rowHeight and margin props (the Vue and React packages have no containerPadding prop, so none is added)", "On first paint the items do not animate from the unmeasured seed width to the measured one (data-kdl-settling switches the item transitions off until the grid has painted at its measured width)", "An empty layout renders an empty grid without errors", "A layout containing invalid items is rejected with the core validator's message"],
           "ref": ["packages/core/src/index.ts"],
           "tasks": "component"
         },
         {
           "t": "GridLayout props and defaults",
           "s": "As a Svelte developer, I want the same configuration props as the other frameworks, so that I can move between them without relearning.",
-          "ac": ["colNum, rowHeight, margin, containerPadding, isDraggable, isResizable, verticalCompact, useCssTransforms and the other Vue props exist with identical defaults", "A prop-by-prop parity table is added to the docs", "Changing a prop at runtime updates the grid without remounting"],
+          "ac": ["colNum, rowHeight, margin, isDraggable, isResizable, preventCollision, enableEditMode, autoSize, useCssTransforms, positionStrategy, compactType, compactor, resizeHandles, showResizeHandles, resizeHandleColor, isMirrored, borderRadiusPx, useBorderRadius, transitionDurationMs, transitionTimingFunction, ariaLabels and class exist with the Vue defaults (verticalCompact is the compactType enum in core; props that belong to drag, resize, responsive and controls stories are listed as planned in the parity table and delivered by S03 to S05)", "A prop-by-prop parity table is added to the docs, with every deviation and every planned prop marked", "Changing a prop at runtime updates the grid without remounting"],
           "ref": ["packages/vue"],
           "tasks": "component"
         },
@@ -61,7 +61,7 @@
         {
           "t": "GridItem props, states and events",
           "s": "As a Svelte developer, I want per-item overrides and state classes, so that I can style dragging, resizing, static and selected items.",
-          "ac": ["Per-item isDraggable, isResizable, static, minW, maxW, minH, maxH and resizeHandles override the grid's values", "State classes match the shared stylesheet", "Item callbacks fire with the Vue payloads"],
+          "ac": ["Per-item isDraggable, isResizable, isStatic, selected, minW, maxW, minH, maxH and resizeHandles override the grid's values", "State classes match the shared stylesheet", "Item callbacks fire with the Vue payloads"],
           "ref": ["styles/_kdl-shared.scss"],
           "tasks": "component"
         }
@@ -75,14 +75,14 @@
         {
           "t": "Layout context between grid and items",
           "s": "As a maintainer, I want a typed Svelte context shared by GridLayout and GridItem, so that items do not depend on their parent structure.",
-          "ac": ["The context is created with setContext in GridLayout and read with getContext in GridItem", "An item rendered outside a grid throws a clear error", "Nested grids each get their own context"],
+          "ac": ["The context is created with setContext in GridLayout and read with getContext in GridItem", "An item rendered outside a grid throws a clear error", "Nested grids each get their own context", "An item registers with the grid under the id it was created with, so consumers key their items by id (documented)"],
           "ref": ["packages/core/src/index.ts"],
           "tasks": "logic"
         },
         {
           "t": "Imperative methods on GridLayout",
           "s": "As a Svelte developer, I want exported methods such as compactNow and duplicateItem, so that I can drive the grid from code.",
-          "ac": ["The methods available in the Vue package exist on the bound component instance with the same names", "Each method returns the new layout and updates the bound value", "Calling a method before mount or after destroy is safe"],
+          "ac": ["compactNow, rearrange and duplicateItem exist on the bound component instance with the Vue names (the Vue methods that belong to later stories, such as selection, undo and alignment, are listed as planned in the parity table and delivered by S05 and later)", "Each method updates the bound value and calls onLayoutUpdated; compactNow and rearrange return the new layout and duplicateItem returns the id of the copy, as in Vue", "Calling a method before mount or after destroy is safe"],
           "ref": ["packages/vue"],
           "tasks": "component"
         }

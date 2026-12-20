@@ -25,7 +25,7 @@
         {
           "t": "Build, typecheck and lint toolchain",
           "s": "As a maintainer, I want the library built with svelte-package and checked with svelte-check, ESLint and Stylelint, so that published output and types are verified.",
-          "ac": ["pnpm build produces ESM output and .d.ts files that resolve under moduleResolution bundler, node16 and nodenext", "svelte-check, ESLint and Stylelint pass with no warnings", "Strict TypeScript is on and the shared tsconfig.base.json is extended"],
+          "ac": ["pnpm build produces ESM output and .d.ts files that resolve under moduleResolution bundler, node16 and nodenext (svelte-package keeps extensionless specifiers, so the build adds the explicit .js extensions after it, with the shared rewrite from scripts/dts-extensions.mjs)", "svelte-check, ESLint and Stylelint pass with no warnings", "Strict TypeScript is on and the shared tsconfig.base.json is extended"],
           "ref": ["tsconfig.base.json", "eslint.config.js"],
           "tasks": "infra"
         },
@@ -46,7 +46,7 @@
         {
           "t": "Bundle-size and package-install checks",
           "s": "As a maintainer, I want the Svelte package checked by the shared bundle-size and pack-and-install scripts, so that a broken or bloated release is caught before publishing.",
-          "ac": ["scripts/check-bundle-size.js and scripts/check-package-install.js are thin wrappers over the shared .mjs scripts", "The install check lists the expected named exports and installs svelte@^5 as the peer", "The size budget is set from a real build, not a guess"],
+          "ac": ["scripts/check-bundle-size.js and scripts/check-package-install.js are thin wrappers over the shared .mjs scripts", "The install check lists the expected named exports and installs svelte@^5 as the peer; because plain Node cannot import .svelte files, the named exports are read from the built entry's text (staticExportCheck), and the declaration check still runs", "The size budget is set from a real build, not a guess (measured 0.33 KB gzip, budget 1 KB)"],
           "ref": ["scripts/check-bundle-size.mjs", "scripts/check-package-install.mjs"],
           "tasks": "infra"
         },

@@ -1,0 +1,33 @@
+/* Minimal styling for the e2e fixture only, not a demo stylesheet: just enough for items to have a visible bounding box. */
+
+body {
+  font-family: sans-serif;
+  margin: 0;
+}
+
+.fixture-main {
+  padding: 16px;
+}
+
+/* A fixed stage width makes the pixel maths deterministic: (1210 - 13 * 10) / 12 = 90 per column. */
+.fixture-stage {
+  width: 1210px;
+}
+
+.fixture-item-content {
+  align-items: center;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  box-sizing: border-box;
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  width: 100%;
+}
+
+.fixture-log {
+  font-size: 12px;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}

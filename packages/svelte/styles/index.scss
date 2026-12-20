@@ -1,0 +1,46 @@
+/**
+ * Base styles for `keystone-dashboard-layout-svelte`.
+ *
+ * Svelte-specific rules, for anyone changing this file:
+ * - This is a plain global stylesheet under the `kdl-` prefix, the same class names the React package uses. It deliberately does
+ *   NOT use Svelte's scoped `<style>` blocks: scoped styles are hashed per component, which would make the shared mixins
+ *   impossible to reuse and would stop a consumer from overriding them with an ordinary selector.
+ * - The file lives outside `src/` so `svelte-package` does not copy it into `dist/`; `sass` builds it to `dist/style.css`.
+ * - Rule blocks shared with the other packages live once in `styles/_kdl-shared.scss` at the repo root; only what is specific to
+ *   this package stays here.
+ *
+ * Import it once, wherever `GridLayout`/`GridItem` are imported from:
+ * `import 'keystone-dashboard-layout-svelte/style.css';`.
+ */
+@use '../../../styles/kdl-shared' as kdl;
+@include kdl.visually-hidden;
+
+.kdl-grid-layout {
+  isolation: isolate;
+  position: relative;
+}
+
+@include kdl.grid-layout-active-drag;
+
+.kdl-grid-item {
+  box-sizing: border-box;
+  transition:
+    left var(--kdl-transition-duration, 200ms) var(--kdl-transition-timing, ease),
+    top var(--kdl-transition-duration, 200ms) var(--kdl-transition-timing, ease),
+    transform var(--kdl-transition-duration, 200ms) var(--kdl-transition-timing, ease),
+    width var(--kdl-transition-duration, 200ms) var(--kdl-transition-timing, ease),
+    height var(--kdl-transition-duration, 200ms) var(--kdl-transition-timing, ease);
+}
+
+// `GridLayout` sets `data-kdl-settling` until it has measured its width and painted the items at their measured positions. The
+// items are first drawn against a seed width; without this rule they would animate from those positions to the real ones.
+.kdl-grid-layout[data-kdl-settling] > .kdl-grid-item {
+  transition: none;
+}
+
+@include kdl.grid-item-states;
+
+// Applied only when the item has a header snippet (`kdl-grid-item--has-header`).
+@include kdl.grid-item-header-body;
+@include kdl.resize-hints;
+@include kdl.rtl-anchor;

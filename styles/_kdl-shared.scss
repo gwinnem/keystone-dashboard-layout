@@ -17,6 +17,12 @@
 //   - React only: `[data-kdl-settling]` and `.kdl-grid-outside-drop-placeholder`.
 //   - Angular only: `.kdl-grid-item-inner` and `.kdl-grid-item-content`.
 //
+// The Svelte package also `@use`s this file. Its Svelte-specific rules stay in `packages/svelte/styles/index.scss`:
+//   - `.kdl-grid-layout` and `.kdl-grid-item` base rules (the Svelte root is a plain block `div`, like React's).
+//   - It reads the React-style transition custom properties `--kdl-transition-duration/-timing`.
+//   - The Svelte item state classes `--dragging`, `--resizing` and `--selected` are set by the component, not by a wrapper.
+// The Svelte package has a unit test that compiles the shared mixins and compares the output with the React package's.
+//
 // Keep this file free of anything that would change the output of one package but not the other.
 
 // Keyboard-instructions span (`aria-describedby`): clips to a 1x1 box instead of `display: none`, which would also hide it from

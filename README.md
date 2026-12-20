@@ -18,6 +18,7 @@ independent, idiomatic framework packages.
 | [`packages/vue`](./packages/vue) | Vue 3 | Reference implementation, feature-complete | [CHANGELOG.md](./packages/vue/CHANGELOG.md) |
 | [`packages/react`](./packages/react) | React 18/19 | Full feature parity with Vue | [CHANGELOG.md](./packages/react/CHANGELOG.md) |
 | [`packages/angular`](./packages/angular) | Angular 17–19 | Full feature parity with Vue | [CHANGELOG.md](./packages/angular/CHANGELOG.md) |
+| [`packages/svelte`](./packages/svelte) | Svelte 5 | In progress: foundation, `GridLayout` and `GridItem` | n/a, not yet released |
 
 `keystone-dashboard-layout-core` holds the framework-agnostic algorithms
 — bin-packing, collision detection, compaction, responsive breakpoints,
@@ -115,7 +116,8 @@ pnpm dev
 │   ├── core/              # framework-agnostic algorithms, shared by all three below
 │   ├── vue/               # reference implementation (Vue 3)
 │   ├── react/             # React port (full feature parity with Vue)
-│   └── angular/           # Angular port (full feature parity with Vue)
+│   ├── angular/           # Angular port (full feature parity with Vue)
+│   └── svelte/            # Svelte 5 port (in progress)
 ├── astro-docs/            # documentation site (Astro + Starlight) — standalone, own workspace
 ├── angular-examples-app/  # Angular's own live examples — standalone, own workspace
 ├── scripts/               # repo-level scripts, including the checks the packages share

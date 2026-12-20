@@ -1,0 +1,90 @@
+import type { ECompactType, ICompactor, ILayoutItem, TLayout } from 'keystone-dashboard-layout-core';
+/** The container width used until the grid has been measured (the React package seeds the same value). */
+export declare const SEED_CONTAINER_WIDTH = 100;
+/**
+ * Throws the core validator's own error when the layout is not valid, so every framework package reports the identical message.
+ * An empty layout is valid.
+ *
+ * @param layout The layout to check.
+ * @throws {Error} `EErrorMessage.INVALID_LAYOUT_VALIDATED` for an invalid layout.
+ */
+export declare function assertValidLayout(layout: TLayout): void;
+/**
+ * The container height in pixels for a layout: every occupied row plus the vertical margins, the same formula as the Vue
+ * package. An empty layout gives one margin, so the container is never taller than it needs to be.
+ */
+export declare function calcContainerHeight(layout: TLayout, rowHeight: number, margin: [number, number]): number;
+/** The inline style of the grid's root element: the auto-size height, when on, and the transition custom properties. */
+export declare function buildRootStyle(autoSize: boolean, containerHeight: number, transitionDurationMs: number, transitionTimingFunction: string): string;
+/** The class list of the grid's root element. */
+export declare function buildRootClass(extraClass: string | undefined): string;
+/** Picks the compactor: a custom one wins, otherwise the built-in one for `compactType`. */
+export declare function resolveCompactor(compactType: ECompactType, compactor: ICompactor | null | undefined): ICompactor;
+/**
+ * Returns a new, bounds-corrected and compacted copy of a layout. The input and its items are never mutated.
+ */
+export declare function compactToLayout(layout: TLayout, cols: number, compactType: ECompactType, compactor: ICompactor | null | undefined): TLayout;
+/** Whether two layouts place every item identically (same order, ids, positions and sizes). */
+export declare function layoutsEqual(a: TLayout, b: TLayout): boolean;
+/** Settings a move or a resize needs from the grid. */
+export interface IGridOperationSettings {
+    colNum: number;
+    rowHeight: number;
+    margin: [number, number];
+    containerWidth: number;
+    preventCollision: boolean;
+    compactType: ECompactType;
+    compactor: ICompactor | null | undefined;
+}
+/** The result of a move or resize: the new layout and the changed item as it now stands. */
+export interface IGridOperationResult {
+    layout: TLayout;
+    item: ILayoutItem;
+}
+/**
+ * Per-item settings a `GridItem` prop supplies, which win over the same fields on the layout entry. Any field left out defers to
+ * the entry.
+ */
+export interface IItemOperationOverrides {
+    isStatic?: boolean;
+    minW?: number;
+    maxW?: number;
+    minH?: number;
+    maxH?: number;
+}
+/**
+ * Moves one item to a grid position and returns the new, compacted layout, or `null` when the id is unknown or the item is
+ * static. The target is clamped so the item stays inside the columns and never goes above row 0. Nothing is mutated.
+ *
+ * An `isStatic: false` override makes a layout entry that is marked static movable for this call. The core `moveElement` refuses
+ * to move any entry marked static, so the copy is un-marked while it moves and marked again afterwards; the entry therefore stays
+ * static in the returned layout and the compaction after the move still treats it as an anchor.
+ */
+export declare function applyMove(layout: TLayout, id: string | number, x: number, y: number, settings: IGridOperationSettings, overrides?: IItemOperationOverrides): IGridOperationResult | null;
+/**
+ * Resizes one item to a size in grid units and returns the new, compacted layout, or `null` when the id is unknown or the item is
+ * static. The size respects the item's `minW`/`maxW`/`minH`/`maxH`, a minimum of one cell, and the columns to the right of it.
+ * Nothing is mutated.
+ */
+export declare function applyResize(layout: TLayout, id: string | number, w: number, h: number, settings: IGridOperationSettings, overrides?: IItemOperationOverrides): IGridOperationResult | null;
+/**
+ * Compacts a layout on request (the `compactNow` method). A manual tidy-up always tidies: `ECompactType.NONE` only switches off
+ * the automatic compaction during drag and resize, so it falls back to vertical compaction here; every other direction is kept.
+ * A custom compactor still wins. Nothing is mutated.
+ */
+export declare function forceCompact(layout: TLayout, cols: number, compactType: ECompactType, compactor: ICompactor | null | undefined): TLayout;
+/** The result of duplicating an item: the layout including the copy, and the copy's id. */
+export interface IDuplicateResult {
+    layout: TLayout;
+    id: string | number;
+}
+/**
+ * Adds a copy of an item directly below it and returns the new layout (not yet compacted) with the copy's id, or `null` when the
+ * id is unknown. The copy's id is `<id>-copy`, then `<id>-copy-2`, `<id>-copy-3` and so on, the first one no item uses yet (the
+ * Vue package picks ids the same way). The `moved` flag is not copied. Nothing is mutated.
+ */
+export declare function duplicateLayoutItem(layout: TLayout, id: string | number): IDuplicateResult | null;
+/** An item's size in pixels, for the resize callbacks: `[height, width]`. */
+export declare function calcItemPixelSize(item: ILayoutItem, settings: Pick<IGridOperationSettings, 'rowHeight' | 'margin'> & {
+    colWidth: number;
+}): [number, number];

@@ -1,0 +1,55 @@
+// @vitest-environment node
+// Sass compiles files from disk, so this spec runs in plain Node: jsdom replaces `URL` and other globals the compiler relies on.
+import { describe, expect, it } from 'vitest';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { compile, compileString } from 'sass';
+
+/** The folder of this file (`packages/svelte/tests/unit/`). */
+const here = import.meta.dirname ?? dirname(fileURLToPath(import.meta.url));
+
+/** Absolute path of a file relative to the repo root. */
+const fromRoot = (relative: string): string => resolve(here, '../../../..', relative);
+
+/** Collapses whitespace so two compilations are compared by content, not by formatting. */
+const squash = (css: string): string => css.replace(/\s+/g, ' ').trim();
+
+/** The mixins `styles/_kdl-shared.scss` shares between the packages. */
+const SHARED_MIXINS = ['visually-hidden', 'grid-layout-active-drag', 'grid-item-states', 'grid-item-header-body', 'resize-hints', 'rtl-anchor'] as const;
+
+/** Compiles one shared mixin on its own. */
+function compileMixin(name: string): string {
+  return squash(compileString(`@use 'kdl-shared' as kdl; @include kdl.${name};`, { loadPaths: [fromRoot('styles')] }).css);
+}
+
+const svelteCss = squash(compile(fromRoot('packages/svelte/styles/index.scss'), { loadPaths: [fromRoot('styles')] }).css);
+const reactCss = squash(compile(fromRoot('packages/react/src/styles/index.scss'), { loadPaths: [fromRoot('styles')] }).css);
+
+describe('styles: shared blocks match the React package', () => {
+  it.each(SHARED_MIXINS)('compiles %s to the same CSS in both packages', name => {
+    const block = compileMixin(name);
+    expect(block.length).toBeGreaterThan(0);
+    expect(svelteCss).toContain(block);
+    expect(reactCss).toContain(block);
+  });
+});
+
+describe('styles: Svelte-specific rules', () => {
+  it('styles the root and the item under the shared kdl- prefix', () => {
+    expect(svelteCss).toContain('.kdl-grid-layout {');
+    expect(svelteCss).toContain('.kdl-grid-item {');
+  });
+
+  it('reads the React-style transition custom properties', () => {
+    expect(svelteCss).toContain('--kdl-transition-duration');
+    expect(svelteCss).toContain('--kdl-transition-timing');
+  });
+
+  it('switches the item transitions off while the grid is settling', () => {
+    expect(svelteCss).toContain('.kdl-grid-layout[data-kdl-settling] > .kdl-grid-item { transition: none; }');
+  });
+
+  it('uses no scoped (hashed) class names', () => {
+    expect(svelteCss).not.toMatch(/\.svelte-[a-z0-9]+/);
+  });
+});

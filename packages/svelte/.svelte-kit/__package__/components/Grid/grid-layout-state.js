@@ -1,0 +1,139 @@
+import { ECompactType as CompactType, EErrorMessage, clamp, cloneLayout, correctBounds, getBottomYCoordinate, getCompactor, getLayoutItem, layoutValidator, moveElement, } from 'keystone-dashboard-layout-core';
+import { calcSpanPx } from './grid-item-position';
+/** The container width used until the grid has been measured (the React package seeds the same value). */
+export const SEED_CONTAINER_WIDTH = 100;
+/**
+ * Throws the core validator's own error when the layout is not valid, so every framework package reports the identical message.
+ * An empty layout is valid.
+ *
+ * @param layout The layout to check.
+ * @throws {Error} `EErrorMessage.INVALID_LAYOUT_VALIDATED` for an invalid layout.
+ */
+export function assertValidLayout(layout) {
+    if (!layoutValidator(layout)) {
+        throw new Error(EErrorMessage.INVALID_LAYOUT_VALIDATED);
+    }
+}
+/**
+ * The container height in pixels for a layout: every occupied row plus the vertical margins, the same formula as the Vue
+ * package. An empty layout gives one margin, so the container is never taller than it needs to be.
+ */
+export function calcContainerHeight(layout, rowHeight, margin) {
+    return Math.round(getBottomYCoordinate(layout) * (rowHeight + margin[1]) + margin[1]);
+}
+/** The inline style of the grid's root element: the auto-size height, when on, and the transition custom properties. */
+export function buildRootStyle(autoSize, containerHeight, transitionDurationMs, transitionTimingFunction) {
+    return [
+        autoSize ? `height:${containerHeight}px` : '',
+        `--kdl-transition-duration:${transitionDurationMs}ms`,
+        `--kdl-transition-timing:${transitionTimingFunction}`,
+    ]
+        .filter(part => part !== '')
+        .join(';');
+}
+/** The class list of the grid's root element. */
+export function buildRootClass(extraClass) {
+    return ['kdl-grid-layout', extraClass ?? ''].filter(part => part !== '').join(' ');
+}
+/** Picks the compactor: a custom one wins, otherwise the built-in one for `compactType`. */
+export function resolveCompactor(compactType, compactor) {
+    return compactor ?? getCompactor(compactType);
+}
+/**
+ * Returns a new, bounds-corrected and compacted copy of a layout. The input and its items are never mutated.
+ */
+export function compactToLayout(layout, cols, compactType, compactor) {
+    const copy = correctBounds(cloneLayout(layout), { cols }, false);
+    return resolveCompactor(compactType, compactor).compact(copy, cols, { compactType });
+}
+/** Whether two layouts place every item identically (same order, ids, positions and sizes). */
+export function layoutsEqual(a, b) {
+    if (a.length !== b.length) {
+        return false;
+    }
+    return a.every((item, index) => {
+        const other = b[index];
+        return item.i === other.i && item.x === other.x && item.y === other.y && item.w === other.w && item.h === other.h;
+    });
+}
+/**
+ * Moves one item to a grid position and returns the new, compacted layout, or `null` when the id is unknown or the item is
+ * static. The target is clamped so the item stays inside the columns and never goes above row 0. Nothing is mutated.
+ *
+ * An `isStatic: false` override makes a layout entry that is marked static movable for this call. The core `moveElement` refuses
+ * to move any entry marked static, so the copy is un-marked while it moves and marked again afterwards; the entry therefore stays
+ * static in the returned layout and the compaction after the move still treats it as an anchor.
+ */
+export function applyMove(layout, id, x, y, settings, overrides = {}) {
+    const copy = cloneLayout(layout);
+    const item = getLayoutItem(copy, id);
+    // Read before the guard below, which would otherwise narrow `item.isStatic` to a type that can no longer be `true`.
+    const entryIsStatic = item?.isStatic === true;
+    if (!item || (overrides.isStatic ?? entryIsStatic)) {
+        return null;
+    }
+    const targetX = clamp(x, 0, Math.max(0, settings.colNum - item.w));
+    const targetY = Math.max(0, y);
+    if (entryIsStatic) {
+        item.isStatic = false;
+    }
+    const moved = moveElement(copy, item, targetX, targetY, true, false, settings.preventCollision);
+    if (entryIsStatic) {
+        item.isStatic = true;
+    }
+    const compacted = resolveCompactor(settings.compactType, settings.compactor).compact(moved, settings.colNum, { compactType: settings.compactType });
+    return { layout: compacted, item: getLayoutItem(compacted, id) };
+}
+/**
+ * Resizes one item to a size in grid units and returns the new, compacted layout, or `null` when the id is unknown or the item is
+ * static. The size respects the item's `minW`/`maxW`/`minH`/`maxH`, a minimum of one cell, and the columns to the right of it.
+ * Nothing is mutated.
+ */
+export function applyResize(layout, id, w, h, settings, overrides = {}) {
+    const copy = cloneLayout(layout);
+    const item = getLayoutItem(copy, id);
+    if (!item || (overrides.isStatic ?? item.isStatic)) {
+        return null;
+    }
+    const minW = overrides.minW ?? item.minW ?? 1;
+    const minH = overrides.minH ?? item.minH ?? 1;
+    const maxW = Math.min(overrides.maxW ?? item.maxW ?? Infinity, settings.colNum - item.x);
+    item.w = clamp(w, minW, Math.max(minW, maxW));
+    item.h = clamp(h, minH, Math.max(minH, overrides.maxH ?? item.maxH ?? Infinity));
+    const compacted = resolveCompactor(settings.compactType, settings.compactor).compact(copy, settings.colNum, { compactType: settings.compactType });
+    return { layout: compacted, item: getLayoutItem(compacted, id) };
+}
+/**
+ * Compacts a layout on request (the `compactNow` method). A manual tidy-up always tidies: `ECompactType.NONE` only switches off
+ * the automatic compaction during drag and resize, so it falls back to vertical compaction here; every other direction is kept.
+ * A custom compactor still wins. Nothing is mutated.
+ */
+export function forceCompact(layout, cols, compactType, compactor) {
+    const type = compactType === CompactType.NONE ? CompactType.VERTICAL : compactType;
+    return compactToLayout(layout, cols, type, compactor);
+}
+/**
+ * Adds a copy of an item directly below it and returns the new layout (not yet compacted) with the copy's id, or `null` when the
+ * id is unknown. The copy's id is `<id>-copy`, then `<id>-copy-2`, `<id>-copy-3` and so on, the first one no item uses yet (the
+ * Vue package picks ids the same way). The `moved` flag is not copied. Nothing is mutated.
+ */
+export function duplicateLayoutItem(layout, id) {
+    const source = getLayoutItem(layout, id);
+    if (!source) {
+        return null;
+    }
+    const existingIds = new Set(layout.map(item => String(item.i)));
+    let suffix = 1;
+    let newId = `${id}-copy`;
+    while (existingIds.has(newId)) {
+        suffix += 1;
+        newId = `${id}-copy-${suffix}`;
+    }
+    const { i: _unusedId, moved: _unusedMoved, ...rest } = source;
+    const copy = { ...rest, i: newId, y: source.y + source.h };
+    return { layout: [...cloneLayout(layout), copy], id: newId };
+}
+/** An item's size in pixels, for the resize callbacks: `[height, width]`. */
+export function calcItemPixelSize(item, settings) {
+    return [calcSpanPx(item.h, settings.rowHeight, settings.margin[1]), calcSpanPx(item.w, settings.colWidth, settings.margin[0])];
+}

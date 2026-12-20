@@ -1,0 +1,101 @@
+{
+  "name": "keystone-dashboard-layout-svelte",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Svelte 5 port of the responsive & dynamic grid / dashboard layout with drag, drop and resizable actions.",
+  "author": "Geirr Winnem <geirr@winnem.tech>",
+  "license": "MIT",
+  "homepage": "https://kdl.winnem.tech/svelte/",
+  "keywords": [
+    "svelte",
+    "svelte5",
+    "svelte-component",
+    "typescript",
+    "grid",
+    "grid-layout",
+    "responsive-grid-layout",
+    "dynamic-grid-layout",
+    "dashboard",
+    "dashboard-layout",
+    "drag",
+    "drop",
+    "draggable",
+    "resizable",
+    "responsive",
+    "compaction",
+    "a11y",
+    "aria"
+  ],
+  "svelte": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "svelte": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gwinnem/keystone-dashboard-layout.git",
+    "directory": "packages/svelte"
+  },
+  "bugs": {
+    "url": "https://github.com/gwinnem/keystone-dashboard-layout/issues"
+  },
+  "scripts": {
+    "dev": "vite --config e2e-fixture/vite.config.ts",
+    "build": "svelte-package --input src --output dist && node scripts/fix-declaration-extensions.js && sass --no-source-map styles/index.scss dist/style.css",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --threshold error",
+    "lint": "eslint --color",
+    "lint:fix": "eslint --fix --color",
+    "lint:style": "stylelint styles/**/*.scss --no-fix --color",
+    "lint:style-fix": "stylelint styles/**/*.scss --fix --color",
+    "test": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:mutation": "cd ../.. && stryker run packages/svelte/stryker.conf.json",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:report": "playwright show-report",
+    "check:bundle-size": "node scripts/check-bundle-size.js",
+    "check:package-install": "node scripts/check-package-install.js",
+    "changeset": "node ../../scripts/changeset.mjs"
+  },
+  "dependencies": {
+    "keystone-dashboard-layout-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.61.1",
+    "@stryker-mutator/core": "^9.6.1",
+    "@stryker-mutator/vitest-runner": "^9.6.1",
+    "@sveltejs/package": "^2.3.0",
+    "@sveltejs/vite-plugin-svelte": "^7.1.2",
+    "@testing-library/svelte": "^5.2.0",
+    "@vitest/coverage-v8": "^4.1.10",
+    "eslint-plugin-svelte": "^3.0.0",
+    "jsdom": "^29.1.1",
+    "sass": "^1.87.0",
+    "stylelint": "^17.14.1",
+    "stylelint-config-standard-scss": "^17.0.0",
+    "svelte": "^5.0.0",
+    "svelte-check": "^4.7.0",
+    "svelte-eslint-parser": "^1.0.0",
+    "vite": "^8.1.5",
+    "vitest": "^4.1.10"
+  },
+  "peerDependencies": {
+    "svelte": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

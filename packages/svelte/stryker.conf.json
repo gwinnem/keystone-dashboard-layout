@@ -1,0 +1,56 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker-js/master/packages/api/schema/stryker-schema.json",
+  "root_comment": "Runs with the monorepo root as its cwd (see this package's `test:mutation` script), so every path below is root-relative. The Vue package needs the same: the '@/core' alias in vitest.config.ts reaches into the sibling packages/core, and Stryker's sandbox only copies what falls under its cwd. Run from packages/svelte the sandbox had no core at all, so every spec failed to import and Stryker reported 'No tests were executed' (see packages/vue/stryker.conf.json for the longer history).",
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "vitest": {
+    "configFile": "packages/svelte/vitest.stryker.config.ts",
+    "dir": "packages/svelte",
+    "related": false
+  },
+  "reporters": ["clear-text", "progress", "html", "json"],
+  "clearTextReporter": {
+    "allowColor": true,
+    "allowEmojis": true,
+    "logTests": false,
+    "maxTestsToLog": 3,
+    "reportTests": true,
+    "reportMutants": true,
+    "reportScoreTable": true,
+    "skipFull": false
+  },
+  "htmlReporter": { "fileName": "packages/svelte/reports/mutation/index.html" },
+  "jsonReporter": { "fileName": "packages/svelte/reports/mutation/mutation.json" },
+  "coverageAnalysis": "perTest",
+  "timeoutMS": 15000,
+  "concurrency": 4,
+  "dryRunTimeoutMinutes": 20,
+  "thresholds": { "high": 100, "low": 100, "break": 100 },
+  "mutate": [
+    "packages/svelte/src/components/Grid/*.ts",
+    "!packages/svelte/src/components/Grid/*.interface.ts"
+  ],
+  "ignorePatterns": [
+    "tsconfig.json",
+    "packages/react",
+    "packages/vue",
+    "packages/angular",
+    "astro-docs",
+    "angular-examples-app",
+    "mcp-server",
+    "backlog",
+    "_cleanup",
+    "packages/svelte/e2e",
+    "packages/svelte/e2e-fixture",
+    "packages/svelte/docs",
+    "packages/svelte/dist",
+    "packages/svelte/coverage",
+    "packages/svelte/test-results",
+    "packages/svelte/.stryker-tmp",
+    "packages/svelte/reports",
+    "packages/core/dist",
+    "dist",
+    "public"
+  ]
+}
