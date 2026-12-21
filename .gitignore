@@ -29,6 +29,10 @@ pnpm-debug.log*
 **/reports/mutation/
 StrykerTrapper.log
 
+# svelte-kit (svelte-package output, rebuilt on every build)
+.svelte-kit/
+**/.svelte-kit/
+
 # astro (generated content cache and types, rebuilt on every dev/build run)
 astro-docs/.astro/
 
