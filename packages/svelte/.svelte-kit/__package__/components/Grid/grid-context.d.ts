@@ -1,4 +1,4 @@
-import type { TLayout } from 'keystone-dashboard-layout-core';
+import type { TDragActivationDistance, TLayout } from 'keystone-dashboard-layout-core';
 import type { IItemGridSettings } from './grid-item-position';
 import type { IGridItemRegistration } from './grid-item-props.interface';
 /** The gesture in progress, if any: which item, and whether it is being dragged or resized. */
@@ -16,15 +16,32 @@ export interface IActiveGesture {
 export interface IGridContext extends IItemGridSettings {
     /** The grid's working layout. */
     readonly layout: TLayout;
-    /** The gesture in progress, or `null`. Set by a non-final `moveItem`/`resizeItem`, cleared by the final one. */
+    /** The gesture in progress, or `null`. Set by `beginGesture` or a non-final `moveItem`/`resizeItem`, cleared by the final one or `endGesture`. */
     readonly activeGesture: IActiveGesture | null;
+    /** The most rows the grid may hold (`Infinity` for no limit). */
+    readonly maxRows: number;
+    /** Grid-wide pointer distance a drag must travel before it starts; see the core `TDragActivationDistance`. `undefined` keeps the core default. */
+    readonly dragActivationDistance: TDragActivationDistance | undefined;
+    /**
+     * Marks a drag or resize as started, so the item's dragging/resizing state and the placeholder show at once, before the pointer
+     * has crossed into another cell. A drag also captures the swap state `collisionMode: 'swap'` needs.
+     */
+    beginGesture: (id: string | number, kind: IActiveGesture['kind']) => void;
+    /** Ends a gesture that never produced a move or resize (the pointer went down and up on the same cell). */
+    endGesture: (id: string | number) => void;
     /**
      * Moves an item to a grid position. Compacts, writes the result back to the bound `layout`, and fires `onItemMove` (and, when
      * `final`, `onItemMoved` and `onLayoutUpdated`) on the grid and on the item. The drag handling calls this.
      */
     moveItem: (id: string | number, x: number, y: number, final?: boolean) => void;
-    /** Resizes an item to a size in grid units. Same write-back and callback behaviour as {@link IGridContext.moveItem}. */
-    resizeItem: (id: string | number, w: number, h: number, final?: boolean) => void;
+    /**
+     * Resizes an item to a size in grid units. Same write-back and callback behaviour as {@link IGridContext.moveItem}. A resize from
+     * the left or top edge also passes the item's new `position`.
+     */
+    resizeItem: (id: string | number, w: number, h: number, final?: boolean, position?: {
+        x: number;
+        y: number;
+    }) => void;
     /** Registers an item's callbacks and per-item settings so the grid can use them; returns the function that unregisters them. */
     registerItem: (id: string | number, registration: () => IGridItemRegistration) => () => void;
 }

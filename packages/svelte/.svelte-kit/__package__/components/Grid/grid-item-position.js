@@ -1,4 +1,13 @@
 import { calcColWidth, clamp, getLayoutItem, resolveAriaLabels } from 'keystone-dashboard-layout-core';
+/**
+ * Converts a live drag/resize rectangle to the pixel box the position strategy takes. Width and height never go below 0, since a
+ * pointer dragged past the opposite edge would otherwise give a negative size.
+ */
+export function liveRectToPixelBox(rect, rtl) {
+    const width = Math.max(0, rect.width);
+    const height = Math.max(0, rect.height);
+    return rtl ? { top: rect.top, right: rect.horizontal, width, height } : { top: rect.top, left: rect.horizontal, width, height };
+}
 /** The warning logged when a `GridItem`'s id matches nothing in the layout. */
 export function unknownItemMessage(id) {
     return `GridItem "${id}" has no matching entry in the grid's layout and is not rendered.`;
@@ -74,7 +83,7 @@ export function resolveItemState(item, overrides, grid) {
     const radius = (item.useBorderRadius ?? grid.useBorderRadius) ? (item.borderRadiusPx ?? grid.borderRadiusPx) : undefined;
     const ariaLabels = resolveAriaLabels(grid.ariaLabels, item.ariaLabels);
     const style = [
-        styleToString(grid.positionStrategy.getStyle({ ...calcItemPixelBox(box, grid, rtl), rtl })),
+        styleToString(grid.positionStrategy.getStyle({ ...(overrides.liveRect ? liveRectToPixelBox(overrides.liveRect, rtl) : calcItemPixelBox(box, grid, rtl)), rtl })),
         item.zIndex === undefined || item.zIndex === null ? '' : `z-index:${item.zIndex}`,
         radius === undefined ? '' : `border-radius:${radius}px`,
         showHandles ? `--kdl-resize-handle-color:${handleColor}` : '',

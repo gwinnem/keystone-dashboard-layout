@@ -5,6 +5,8 @@
    *   ?transforms=0     position with top/left instead of transforms
    *   ?mirrored=1       mirror the grid right-to-left
    *   ?compact=none     turn automatic compaction off (the tidy-up button still compacts)
+   *   ?responsive=1     turn responsive layouts on; breakpoint changes are logged as `breakpoint <name>`
+   *   ?collision=swap   swap colliding items instead of pushing them
    * Two buttons drive the imperative methods: `tidy` calls `compactNow()` and `duplicate` calls `duplicateItem('a')`.
    */
   import type { TLayout } from 'keystone-dashboard-layout-core';
@@ -43,6 +45,9 @@
       compactType={params.get('compact') === 'none' ? ECompactType.NONE : ECompactType.VERTICAL}
       useCssTransforms={params.get('transforms') !== '0'}
       isMirrored={params.get('mirrored') === '1'}
+      responsive={params.get('responsive') === '1'}
+      collisionMode={params.get('collision') === 'swap' ? 'swap' : 'push'}
+      onBreakpointChanged={(name) => record(`breakpoint ${name}`)}
       onLayoutUpdated={() => record('updated')}
       onItemMove={(i, x, y) => record(`move ${i} ${x} ${y}`)}
       onItemMoved={(i, x, y) => record(`moved ${i} ${x} ${y}`)}

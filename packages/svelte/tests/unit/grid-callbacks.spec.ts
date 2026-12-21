@@ -15,6 +15,7 @@ describe('callback to event mapping', () => {
       onItemMoved: EGridItemEvent.MOVED,
       onItemResize: EGridItemEvent.RESIZE,
       onItemResized: EGridItemEvent.RESIZED,
+      onBreakpointChanged: EGridLayoutEvent.BREAKPOINT_CHANGED,
     });
   });
 
@@ -33,10 +34,11 @@ describe('callback to event mapping', () => {
     expect(GRID_LAYOUT_CALLBACK_EVENTS.onItemMoved).toBe('item-moved');
     expect(GRID_LAYOUT_CALLBACK_EVENTS.onItemResize).toBe('resize');
     expect(GRID_LAYOUT_CALLBACK_EVENTS.onItemResized).toBe('resized');
+    expect(GRID_LAYOUT_CALLBACK_EVENTS.onBreakpointChanged).toBe(EGridLayoutEvent.BREAKPOINT_CHANGED);
   });
 
   it('maps each callback to a distinct event', () => {
-    expect(new Set(Object.values(GRID_LAYOUT_CALLBACK_EVENTS)).size).toBe(5);
+    expect(new Set(Object.values(GRID_LAYOUT_CALLBACK_EVENTS)).size).toBe(6);
   });
 });
 

@@ -58,6 +58,22 @@ export interface IItemOverrides {
   isResizing?: boolean;
   /** Whether the item is marked as selected. */
   isSelected?: boolean;
+  /**
+   * The pixel rectangle to draw the item at instead of the one its grid box gives. Set while a drag or resize is in progress, so
+   * the item follows the pointer freely while the layout (and the placeholder) snaps to cells. `horizontal` is the `left` offset,
+   * or the `right` offset for a mirrored item.
+   */
+  liveRect?: { horizontal: number; top: number; width: number; height: number };
+}
+
+/**
+ * Converts a live drag/resize rectangle to the pixel box the position strategy takes. Width and height never go below 0, since a
+ * pointer dragged past the opposite edge would otherwise give a negative size.
+ */
+export function liveRectToPixelBox(rect: { horizontal: number; top: number; width: number; height: number }, rtl: boolean): IItemPixelBox {
+  const width = Math.max(0, rect.width);
+  const height = Math.max(0, rect.height);
+  return rtl ? { top: rect.top, right: rect.horizontal, width, height } : { top: rect.top, left: rect.horizontal, width, height };
 }
 
 /** The fully resolved state of one item: what it may do, how it is laid out, and what its element looks like. */
@@ -165,7 +181,7 @@ export function resolveItemState(item: ILayoutItem, overrides: IItemOverrides, g
   const ariaLabels = resolveAriaLabels(grid.ariaLabels, item.ariaLabels);
 
   const style = [
-    styleToString(grid.positionStrategy.getStyle({ ...calcItemPixelBox(box, grid, rtl), rtl })),
+    styleToString(grid.positionStrategy.getStyle({ ...(overrides.liveRect ? liveRectToPixelBox(overrides.liveRect, rtl) : calcItemPixelBox(box, grid, rtl)), rtl })),
     item.zIndex === undefined || item.zIndex === null ? '' : `z-index:${item.zIndex}`,
     radius === undefined ? '' : `border-radius:${radius}px`,
     showHandles ? `--kdl-resize-handle-color:${handleColor}` : '',

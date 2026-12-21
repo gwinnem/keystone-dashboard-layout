@@ -9,8 +9,9 @@ import {
   getLayoutItem,
   layoutValidator,
   moveElement,
+  swapElement,
 } from 'keystone-dashboard-layout-core';
-import type { ECompactType, ICompactor, ILayoutItem, TLayout } from 'keystone-dashboard-layout-core';
+import type { ECompactType, ICompactor, ILayoutItem, ISwapDragState, TCollisionMode, TLayout } from 'keystone-dashboard-layout-core';
 import { calcSpanPx } from './grid-item-position';
 
 /** The container width used until the grid has been measured (the React package seeds the same value). */
@@ -86,6 +87,10 @@ export interface IGridOperationSettings {
   preventCollision: boolean;
   compactType: ECompactType;
   compactor: ICompactor | null | undefined;
+  /** The most rows the grid may hold; items are kept inside it. Left out, there is no limit. */
+  maxRows?: number;
+  /** How a dragged item resolves a collision: push the other item away (default) or swap places with it. */
+  collisionMode?: TCollisionMode;
 }
 
 /** The result of a move or resize: the new layout and the changed item as it now stands. */
@@ -121,6 +126,7 @@ export function applyMove(
   y: number,
   settings: IGridOperationSettings,
   overrides: IItemOperationOverrides = {},
+  swapState?: ISwapDragState,
 ): IGridOperationResult | null {
   const copy = cloneLayout(layout);
   const item = getLayoutItem(copy, id);
@@ -130,11 +136,13 @@ export function applyMove(
     return null;
   }
   const targetX = clamp(x, 0, Math.max(0, settings.colNum - item.w));
-  const targetY = Math.max(0, y);
+  const targetY = clamp(y, 0, Math.max(0, (settings.maxRows ?? Infinity) - item.h));
   if(entryIsStatic) {
     item.isStatic = false;
   }
-  const moved = moveElement(copy, item, targetX, targetY, true, false, settings.preventCollision);
+  // With `collisionMode` 'swap', a move onto exactly one other movable item swaps the two; anything else falls back to the push.
+  const swapped = settings.collisionMode === 'swap' && swapState !== undefined && swapElement(copy, item, targetX, targetY, settings.colNum, swapState);
+  const moved = swapped ? copy : moveElement(copy, item, targetX, targetY, true, false, settings.preventCollision);
   if(entryIsStatic) {
     item.isStatic = true;
   }
@@ -154,6 +162,7 @@ export function applyResize(
   h: number,
   settings: IGridOperationSettings,
   overrides: IItemOperationOverrides = {},
+  position?: { x: number; y: number },
 ): IGridOperationResult | null {
   const copy = cloneLayout(layout);
   const item = getLayoutItem(copy, id);
@@ -162,9 +171,15 @@ export function applyResize(
   }
   const minW = overrides.minW ?? item.minW ?? 1;
   const minH = overrides.minH ?? item.minH ?? 1;
-  const maxW = Math.min(overrides.maxW ?? item.maxW ?? Infinity, settings.colNum - item.x);
+  // A resize from the left or top edge also moves the item (`position`), so the limits are measured from where it will be.
+  const targetX = position ? Math.max(0, position.x) : item.x;
+  const targetY = position ? Math.max(0, position.y) : item.y;
+  const maxW = Math.min(overrides.maxW ?? item.maxW ?? Infinity, settings.colNum - targetX);
+  const maxH = Math.min(overrides.maxH ?? item.maxH ?? Infinity, (settings.maxRows ?? Infinity) - targetY);
   item.w = clamp(w, minW, Math.max(minW, maxW));
-  item.h = clamp(h, minH, Math.max(minH, overrides.maxH ?? item.maxH ?? Infinity));
+  item.h = clamp(h, minH, Math.max(minH, maxH));
+  item.x = clamp(targetX, 0, Math.max(0, settings.colNum - item.w));
+  item.y = targetY;
   const compacted = resolveCompactor(settings.compactType, settings.compactor).compact(copy, settings.colNum, { compactType: settings.compactType });
   return { layout: compacted, item: getLayoutItem(compacted, id) as ILayoutItem };
 }

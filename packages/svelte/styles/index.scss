@@ -42,5 +42,54 @@
 
 // Applied only when the item has a header snippet (`kdl-grid-item--has-header`).
 @include kdl.grid-item-header-body;
+
+// Applied only when the item has `autoHeight` on: the wrapper `GridItem` puts around its content and observes.
+@include kdl.grid-item-auto-height-wrapper;
 @include kdl.resize-hints;
 @include kdl.rtl-anchor;
+
+// The drag/resize placeholder, and the wrapper around a custom `placeholder` snippet. `pointer-events: none` is part of the shared
+// rule: the placeholder must never intercept the pointer of the gesture it describes.
+@include kdl.placeholder;
+
+// showResizeHandles: a visible resize-handle affordance on top of the always-present, invisible `.kdl-resize-hint` hit zones, drawn
+// with a `::after` so the grabbable area is the same either way. Nothing renders unless the item also carries
+// `kdl-grid-item--show-resize-handles`. Same look as the React package: edges get a short centred bar, corners a small square,
+// in `--kdl-resize-handle-color` (set on the item from `resizeHandleColor`).
+.kdl-grid-item--show-resize-handles .kdl-resize-hint::after {
+  background: var(--kdl-resize-handle-color, rgb(94 94 94 / 45%));
+  content: '';
+  position: absolute;
+}
+
+.kdl-grid-item--show-resize-handles .kdl-resize-hint--n::after,
+.kdl-grid-item--show-resize-handles .kdl-resize-hint--s::after {
+  border-radius: 2px;
+  height: 4px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 24px;
+}
+
+.kdl-grid-item--show-resize-handles .kdl-resize-hint--e::after,
+.kdl-grid-item--show-resize-handles .kdl-resize-hint--w::after {
+  border-radius: 2px;
+  height: 24px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 4px;
+}
+
+.kdl-grid-item--show-resize-handles .kdl-resize-hint--ne::after,
+.kdl-grid-item--show-resize-handles .kdl-resize-hint--nw::after,
+.kdl-grid-item--show-resize-handles .kdl-resize-hint--se::after,
+.kdl-grid-item--show-resize-handles .kdl-resize-hint--sw::after {
+  border-radius: 2px;
+  height: 6px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 6px;
+}

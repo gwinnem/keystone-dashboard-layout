@@ -15,7 +15,16 @@ const fromRoot = (relative: string): string => resolve(here, '../../../..', rela
 const squash = (css: string): string => css.replace(/\s+/g, ' ').trim();
 
 /** The mixins `styles/_kdl-shared.scss` shares between the packages. */
-const SHARED_MIXINS = ['visually-hidden', 'grid-layout-active-drag', 'grid-item-states', 'grid-item-header-body', 'resize-hints', 'rtl-anchor'] as const;
+const SHARED_MIXINS = [
+  'visually-hidden',
+  'grid-layout-active-drag',
+  'grid-item-states',
+  'grid-item-header-body',
+  'grid-item-auto-height-wrapper',
+  'resize-hints',
+  'rtl-anchor',
+  'placeholder',
+] as const;
 
 /** Compiles one shared mixin on its own. */
 function compileMixin(name: string): string {
@@ -47,6 +56,22 @@ describe('styles: Svelte-specific rules', () => {
 
   it('switches the item transitions off while the grid is settling', () => {
     expect(svelteCss).toContain('.kdl-grid-layout[data-kdl-settling] > .kdl-grid-item { transition: none; }');
+  });
+
+  it('never lets the placeholder intercept pointer events', () => {
+    expect(svelteCss).toMatch(/\.kdl-grid-placeholder,\s*\.kdl-grid-placeholder-wrapper \{[^}]*pointer-events: none;/);
+  });
+
+  it('draws the resize-handle glyphs only for items that show them', () => {
+    expect(svelteCss).toContain('.kdl-grid-item--show-resize-handles .kdl-resize-hint::after {');
+    expect(svelteCss).not.toMatch(/(^|\})\s*\.kdl-resize-hint::after/);
+  });
+
+  it('draws a glyph for each of the eight handles in the handle colour', () => {
+    for(const handle of ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']) {
+      expect(svelteCss).toContain(`.kdl-grid-item--show-resize-handles .kdl-resize-hint--${handle}::after`);
+    }
+    expect(svelteCss).toContain('var(--kdl-resize-handle-color');
   });
 
   it('uses no scoped (hashed) class names', () => {

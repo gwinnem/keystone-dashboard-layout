@@ -11,6 +11,7 @@ export declare const GRID_LAYOUT_CALLBACK_EVENTS: {
     readonly onItemMoved: EGridItemEvent.MOVED;
     readonly onItemResize: EGridItemEvent.RESIZE;
     readonly onItemResized: EGridItemEvent.RESIZED;
+    readonly onBreakpointChanged: EGridLayoutEvent.BREAKPOINT_CHANGED;
 };
 /** Which core event each `GridItem` callback prop stands for. */
 export declare const GRID_ITEM_CALLBACK_EVENTS: {

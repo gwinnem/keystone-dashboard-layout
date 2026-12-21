@@ -1,4 +1,4 @@
-import type { ECompactType, ICompactor, ILayoutItem, TLayout } from 'keystone-dashboard-layout-core';
+import type { ECompactType, ICompactor, ILayoutItem, ISwapDragState, TCollisionMode, TLayout } from 'keystone-dashboard-layout-core';
 /** The container width used until the grid has been measured (the React package seeds the same value). */
 export declare const SEED_CONTAINER_WIDTH = 100;
 /**
@@ -35,6 +35,10 @@ export interface IGridOperationSettings {
     preventCollision: boolean;
     compactType: ECompactType;
     compactor: ICompactor | null | undefined;
+    /** The most rows the grid may hold; items are kept inside it. Left out, there is no limit. */
+    maxRows?: number;
+    /** How a dragged item resolves a collision: push the other item away (default) or swap places with it. */
+    collisionMode?: TCollisionMode;
 }
 /** The result of a move or resize: the new layout and the changed item as it now stands. */
 export interface IGridOperationResult {
@@ -60,13 +64,16 @@ export interface IItemOperationOverrides {
  * to move any entry marked static, so the copy is un-marked while it moves and marked again afterwards; the entry therefore stays
  * static in the returned layout and the compaction after the move still treats it as an anchor.
  */
-export declare function applyMove(layout: TLayout, id: string | number, x: number, y: number, settings: IGridOperationSettings, overrides?: IItemOperationOverrides): IGridOperationResult | null;
+export declare function applyMove(layout: TLayout, id: string | number, x: number, y: number, settings: IGridOperationSettings, overrides?: IItemOperationOverrides, swapState?: ISwapDragState): IGridOperationResult | null;
 /**
  * Resizes one item to a size in grid units and returns the new, compacted layout, or `null` when the id is unknown or the item is
  * static. The size respects the item's `minW`/`maxW`/`minH`/`maxH`, a minimum of one cell, and the columns to the right of it.
  * Nothing is mutated.
  */
-export declare function applyResize(layout: TLayout, id: string | number, w: number, h: number, settings: IGridOperationSettings, overrides?: IItemOperationOverrides): IGridOperationResult | null;
+export declare function applyResize(layout: TLayout, id: string | number, w: number, h: number, settings: IGridOperationSettings, overrides?: IItemOperationOverrides, position?: {
+    x: number;
+    y: number;
+}): IGridOperationResult | null;
 /**
  * Compacts a layout on request (the `compactNow` method). A manual tidy-up always tidies: `ECompactType.NONE` only switches off
  * the automatic compaction during drag and resize, so it falls back to vertical compaction here; every other direction is kept.

@@ -1,5 +1,5 @@
 import type { Snippet } from 'svelte';
-import type { ILayoutItem, TResizeHandle } from 'keystone-dashboard-layout-core';
+import type { ILayoutItem, TDragActivationDistance, TResizeHandle } from 'keystone-dashboard-layout-core';
 /**
  * The optional per-item callback props of `GridItem`. They replace the item events the Vue package emits and receive the same
  * payloads. They fire for this item only, whoever moved or resized it.
@@ -56,6 +56,19 @@ export interface IGridItemProps extends IGridItemCallbacks {
     resizeHandles?: TResizeHandle[];
     /** Marks the item as selected, which adds the `kdl-grid-item--selected` class. */
     selected?: boolean;
+    /** CSS selector; when set, a drag can only start from an element matching it (a drag handle). Default: anywhere on the item. */
+    dragAllowFrom?: string | null;
+    /** CSS selector of elements a drag must not start from. Ignored when `dragAllowFrom` is set. Default `'a, button'`. */
+    dragIgnoreFrom?: string | null;
+    /** Pointer distance, in pixels, before a drag starts: one number, or one per pointer type. Wins over the grid-wide value. */
+    dragActivationDistance?: TDragActivationDistance | null;
+    /** CSS selector of elements a resize must not start from, for interactive content placed inside a handle. Default none. */
+    resizeIgnoreFrom?: string | null;
+    /**
+     * Sizes the item's height to its content: the content is wrapped, observed, and `h` follows the wrapper's height, rounded up
+     * to whole rows and kept within `minH` and `maxH`. Default `false`.
+     */
+    autoHeight?: boolean;
     /** The item's header. Receives the item's layout entry and its state. When given, the body scrolls below it. */
     header?: Snippet<[ILayoutItem, IGridItemSnippetState]>;
     /** The item's body. Receives the item's layout entry and its state. */

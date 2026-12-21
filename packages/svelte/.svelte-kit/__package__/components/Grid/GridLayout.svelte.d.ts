@@ -4,6 +4,6 @@ declare const GridLayout: import("svelte").Component<IGridLayoutProps, {
     compactNow: () => TLayout;
     rearrange: () => TLayout;
     duplicateItem: (id: string | number) => string | number | null;
-}, "layout">;
+}, "layout" | "layouts">;
 type GridLayout = ReturnType<typeof GridLayout>;
 export default GridLayout;

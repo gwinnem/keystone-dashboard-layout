@@ -2,10 +2,29 @@
   /**
    * One cell of the grid. Reads the layout entry with the matching `i` from the enclosing `GridLayout`, positions itself with the
    * core calculation helpers, and renders the `header` and body snippets. Must be rendered inside a `GridLayout`.
+   *
+   * It also owns the pointer interaction of its own element: the core native Pointer Events engine (`createNativeDraggable`,
+   * `createNativeResizable`) is attached on mount and destroyed with the component. While a gesture runs the item follows the
+   * pointer freely (`liveRect`), and every change of grid cell is reported to the grid, which moves the other items and shows
+   * the placeholder.
    */
+  import { createNativeDraggable, createNativeResizable } from 'keystone-dashboard-layout-core';
+  import type { INativeDragEvent, INativeResizeEvent, TResizeHandle } from 'keystone-dashboard-layout-core';
   import { onDestroy, untrack } from 'svelte';
   import { useGridContext } from './grid-context';
+  import {
+    boxToAnchoredRect,
+    dragRect,
+    edgesOfHandle,
+    movesHorizontalAnchor,
+    pixelsToGridPosition,
+    pixelsToGridSize,
+    resizeRect,
+    rowsForContentHeight,
+  } from './grid-interaction';
+  import type { IAnchoredRect, IGridPosition, IGridSize, IGridUnitSettings } from './grid-interaction';
   import { findLayoutItem, instructionsId, resolveItemState, unknownItemMessage } from './grid-item-position';
+  import type { IItemGridBox } from './grid-item-position';
   import type { IGridItemProps, IGridItemSnippetState } from './grid-item-props.interface';
 
   let {
@@ -19,6 +38,11 @@
     maxH,
     resizeHandles,
     selected = false,
+    dragAllowFrom = null,
+    dragIgnoreFrom = 'a, button',
+    dragActivationDistance = null,
+    resizeIgnoreFrom = null,
+    autoHeight = false,
     header,
     children,
     class: className,
@@ -30,34 +54,242 @@
 
   const grid = useGridContext();
 
+  /** The item's root element; `null` until it is rendered, and again while the item has no layout entry. */
+  let element = $state<HTMLElement | null>(null);
+  /** The element wrapping the content when `autoHeight` is on; the one whose size is observed. */
+  let autoHeightWrapper = $state<HTMLElement | null>(null);
+  /** Where the item is drawn while a drag or resize is in progress; `null` otherwise, when the layout decides. */
+  let liveRect = $state<IAnchoredRect | null>(null);
+
   const item = $derived(findLayoutItem(grid.layout, i));
   const gesture = $derived(grid.activeGesture);
   const isDragging = $derived(gesture?.id === i && gesture.kind === 'drag');
   const isResizing = $derived(gesture?.id === i && gesture.kind === 'resize');
-  const state = $derived(
+  // Not called `state`: a variable of that name makes the compiler read every `$state` rune as a store subscription to it.
+  const view = $derived(
     item
       ? resolveItemState(
           item,
-          { isDraggable, isResizable, isStatic, resizeHandles, hasHeader: header !== undefined, extraClass: className, isDragging, isResizing, isSelected: selected },
+          {
+            isDraggable,
+            isResizable,
+            isStatic,
+            resizeHandles,
+            hasHeader: header !== undefined,
+            extraClass: className,
+            isDragging,
+            isResizing,
+            isSelected: selected,
+            liveRect: liveRect ?? undefined,
+          },
           grid,
         )
       : undefined,
   );
   /** What the snippets are told about the item's current state. */
   const snippetState = $derived<IGridItemSnippetState>({
-    isStatic: state?.isStatic ?? false,
-    isDraggable: state?.isDraggable ?? false,
-    isResizable: state?.isResizable ?? false,
+    isStatic: view?.isStatic ?? false,
+    isDraggable: view?.isDraggable ?? false,
+    isResizable: view?.isResizable ?? false,
     isDragging,
     isResizing,
     isSelected: selected,
   });
+  /**
+   * The resize handles this item renders, joined into one string. A string compares by value, so the effect that attaches the
+   * resize engine depends on this and not on `view`, which changes on every pointer move; otherwise the engine would be torn
+   * down in the middle of the gesture it is running.
+   */
+  const handleKey = $derived(view?.isResizable ? view.resizeHandles.join(',') : '');
 
   // Lets the grid call this item's own callbacks. The getter form means a callback that changes later is still the one called.
   // The id is read once, untracked: an item is registered under the id it was created with, so a consumer must key its items by
   // id (`{#each layout as entry (entry.i)}`), which makes a different id a different item.
   const unregister = grid.registerItem(untrack(() => i), () => ({ callbacks: { onMove, onMoved, onResize, onResized }, isStatic, minW, maxW, minH, maxH }));
-  onDestroy(unregister);
+
+  /** What the pixel to grid-unit conversions read, taken fresh each time so a changed container width or column count is used. */
+  function unitSettings(): IGridUnitSettings {
+    return { colNum: grid.colNum, rowHeight: grid.rowHeight, margin: grid.margin, containerWidth: grid.containerWidth, maxRows: grid.maxRows };
+  }
+
+  /** The state of a gesture in progress, kept in plain variables: nothing renders from it, `liveRect` is what the template reads. */
+  interface IGestureOrigin {
+    /** The item's rectangle when the gesture began. */
+    rect: IAnchoredRect;
+    /** Its grid box when the gesture began. */
+    box: IItemGridBox;
+    /** The pointer position when the gesture began. */
+    clientX: number;
+    clientY: number;
+    /** The last position and size reported to the grid. */
+    last: IGridPosition & IGridSize;
+    /** Whether the grid has been told about at least one change. */
+    committed: boolean;
+  }
+  let dragOrigin: IGestureOrigin | null = null;
+  let resizeOrigin: (IGestureOrigin & { edges: ReturnType<typeof edgesOfHandle> }) | null = null;
+
+  /** Whether another item has a gesture running; a second pointer on this item must not start a competing one. */
+  function otherGestureActive(): boolean {
+    return grid.activeGesture !== null && grid.activeGesture.id !== i;
+  }
+
+  /** Handles the three drag events of the core engine. */
+  function handleDrag(event: INativeDragEvent): void {
+    if(!view || !view.isDraggable || otherGestureActive()) {
+      return;
+    }
+    if(event.type === 'dragstart') {
+      const box = view.box;
+      dragOrigin = { rect: boxToAnchoredRect(box, grid, view.rtl), box, clientX: event.clientX, clientY: event.clientY, last: { x: box.x, y: box.y, w: box.w, h: box.h }, committed: false };
+      grid.beginGesture(i, 'drag');
+      liveRect = dragOrigin.rect;
+      return;
+    }
+    if(!dragOrigin) {
+      return;
+    }
+    const origin = dragOrigin;
+    const rect = dragRect(origin.rect, event.clientX - origin.clientX, event.clientY - origin.clientY, view.rtl);
+    const position = pixelsToGridPosition(rect.horizontal, rect.top, origin.box, unitSettings());
+    const changed = position.x !== origin.last.x || position.y !== origin.last.y;
+    if(event.type === 'dragmove') {
+      liveRect = rect;
+      if(changed) {
+        origin.last = { ...origin.last, ...position };
+        origin.committed = true;
+        grid.moveItem(i, position.x, position.y, false);
+      }
+      return;
+    }
+    // dragend: commit the final cell. A drag that ended on the cell it started from, without ever leaving it, is not a move.
+    dragOrigin = null;
+    liveRect = null;
+    if(changed || origin.committed) {
+      grid.moveItem(i, position.x, position.y, true);
+    } else {
+      grid.endGesture(i);
+    }
+  }
+
+  /** Handles the three resize events of the core engine. */
+  function handleResize(event: INativeResizeEvent): void {
+    if(!view || !view.isResizable || otherGestureActive()) {
+      return;
+    }
+    if(event.type === 'resizestart') {
+      const box = view.box;
+      resizeOrigin = {
+        rect: boxToAnchoredRect(box, grid, view.rtl),
+        box,
+        clientX: event.clientX,
+        clientY: event.clientY,
+        last: { x: box.x, y: box.y, w: box.w, h: box.h },
+        committed: false,
+        edges: event.edges,
+      };
+      grid.beginGesture(i, 'resize');
+      liveRect = resizeOrigin.rect;
+      return;
+    }
+    if(!resizeOrigin) {
+      return;
+    }
+    const origin = resizeOrigin;
+    const rect = resizeRect(origin.rect, origin.edges, event.clientX - origin.clientX, event.clientY - origin.clientY, view.rtl);
+    const size = pixelsToGridSize(rect.width, rect.height, unitSettings());
+    // Only the left/top edge moves the item; the other edges keep its cell.
+    const target = pixelsToGridPosition(rect.horizontal, rect.top, size, unitSettings());
+    const x = movesHorizontalAnchor(origin.edges, view.rtl) ? target.x : origin.box.x;
+    const y = origin.edges.top ? target.y : origin.box.y;
+    const changed = size.w !== origin.last.w || size.h !== origin.last.h || x !== origin.last.x || y !== origin.last.y;
+    if(event.type === 'resizemove') {
+      liveRect = rect;
+      if(changed) {
+        origin.last = { x, y, ...size };
+        origin.committed = true;
+        grid.resizeItem(i, size.w, size.h, false, { x, y });
+      }
+      return;
+    }
+    resizeOrigin = null;
+    liveRect = null;
+    if(changed || origin.committed) {
+      grid.resizeItem(i, size.w, size.h, true, { x, y });
+    } else {
+      grid.endGesture(i);
+    }
+  }
+
+  // Attach the drag engine once the element exists. The engine reads its options on every pointerdown, so a changed prop needs
+  // no re-attach; only the element itself is tracked here.
+  $effect(() => {
+    const root = element;
+    if(!root) {
+      return;
+    }
+    const engine = createNativeDraggable(
+      root,
+      () => ({
+        enabled: view?.isDraggable ?? false,
+        allowFrom: dragAllowFrom,
+        ignoreFrom: dragIgnoreFrom,
+        activationDistance: dragActivationDistance ?? grid.dragActivationDistance ?? null,
+      }),
+      handleDrag,
+    );
+    return () => engine.destroy();
+  });
+
+  // Attach the resize engine to the handle elements, which exist by the time an effect runs. Re-attached only when the set of
+  // handles changes (see `handleKey`).
+  $effect(() => {
+    const root = element;
+    const keys = handleKey;
+    if(!root || keys === '') {
+      return;
+    }
+    const handles: Partial<Record<TResizeHandle, HTMLElement>> = {};
+    for(const key of keys.split(',') as TResizeHandle[]) {
+      const node = root.querySelector<HTMLElement>(`:scope > [data-kdl-resize-handle="${key}"]`);
+      if(node) {
+        handles[key] = node;
+      }
+    }
+    const engine = createNativeResizable(root, handles, () => ({ enabled: view?.isResizable ?? false, ignoreFrom: resizeIgnoreFrom }), handleResize);
+    return () => engine.destroy();
+  });
+
+  /** Sets `h` to the rows the observed content needs. Only the height follows the content; the width is the user's to set. */
+  function applyAutoHeight(node: HTMLElement): void {
+    if(!item || view?.isStatic) {
+      return;
+    }
+    const rows = rowsForContentHeight(node.getBoundingClientRect().height, grid.rowHeight, grid.margin[1]);
+    if(rows !== item.h) {
+      grid.resizeItem(i, item.w, rows, true);
+    }
+  }
+
+  // Watch the content wrapper when `autoHeight` is on. Both a growing and a shrinking content size reach `applyAutoHeight`, and
+  // the observer is disconnected when `autoHeight` turns off or the item is destroyed.
+  $effect(() => {
+    const node = autoHeightWrapper;
+    if(!autoHeight || !node || typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    const observer = new ResizeObserver(() => applyAutoHeight(node));
+    observer.observe(node);
+    return () => observer.disconnect();
+  });
+
+  // The item can be destroyed in the middle of a gesture; end it so the grid is not left showing a placeholder for it.
+  onDestroy(() => {
+    unregister();
+    if(dragOrigin || resizeOrigin) {
+      grid.endGesture(untrack(() => i));
+    }
+  });
 
   // An id with no layout entry renders nothing; say so once per id rather than failing silently.
   $effect(() => {
@@ -67,22 +299,36 @@
   });
 </script>
 
-{#if item && state}
+{#snippet content(current: NonNullable<typeof item>)}
+  {#if autoHeight}
+    <div class="kdl-grid-item-auto-height-wrapper" bind:this={autoHeightWrapper}>{@render children?.(current, snippetState)}</div>
+  {:else}
+    {@render children?.(current, snippetState)}
+  {/if}
+{/snippet}
+
+{#if item && view}
   <div
-    class={state.classes}
-    style={state.style}
+    bind:this={element}
+    class={view.classes}
+    style={view.style}
     data-grid-item-id={i}
-    aria-roledescription={state.roleDescription}
-    aria-describedby={state.instructions === '' ? undefined : instructionsId(i)}
+    aria-roledescription={view.roleDescription}
+    aria-describedby={view.instructions === '' ? undefined : instructionsId(i)}
   >
-    {#if state.instructions !== ''}
-      <span id={instructionsId(i)} class="kdl-visually-hidden">{state.instructions}</span>
+    {#if view.instructions !== ''}
+      <span id={instructionsId(i)} class="kdl-visually-hidden">{view.instructions}</span>
     {/if}
     {#if header}
       <div class="kdl-grid-item-header">{@render header(item, snippetState)}</div>
-      <div class="kdl-grid-item-body">{@render children?.(item, snippetState)}</div>
+      <div class="kdl-grid-item-body">{@render content(item)}</div>
     {:else}
-      {@render children?.(item, snippetState)}
+      {@render content(item)}
+    {/if}
+    {#if view.isResizable}
+      {#each view.resizeHandles as handle (handle)}
+        <span class="kdl-resize-hint kdl-resize-hint--{handle}" data-kdl-resize-handle={handle}></span>
+      {/each}
     {/if}
   </div>
 {/if}
