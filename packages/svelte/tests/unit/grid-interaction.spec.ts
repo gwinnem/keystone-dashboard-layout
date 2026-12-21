@@ -175,6 +175,18 @@ describe('pixelsToGridPosition', () => {
     expect(pixelsToGridPosition(500, 10, size, { ...settings, containerWidth: 0 }).x).toBe(0);
   });
 
+  it('measures the row from the top edge minus the gap, not plus it', () => {
+    // Row 0 starts at 10; row 1 at 170. 70 is closer to row 0 (60 past the gap of 160 pitch), 90 is exactly half way and rounds up.
+    expect(pixelsToGridPosition(10, 70, size, settings).y).toBe(0);
+    expect(pixelsToGridPosition(10, 90, size, settings).y).toBe(1);
+  });
+
+  it('uses a container that is exactly one pixel wide', () => {
+    // colWidth = (1 - 0) / 2 = 0.5, so the column pitch is 0.5 and 0.5px is column 1.
+    const tiny: IGridUnitSettings = { colNum: 2, rowHeight: 150, margin: [0, 0], containerWidth: 1 };
+    expect(pixelsToGridPosition(0.5, 0, { w: 1, h: 1 }, tiny)).toEqual({ x: 1, y: 0 });
+  });
+
   it('works with a different gap and row height', () => {
     const other: IGridUnitSettings = { colNum: 4, rowHeight: 50, margin: [20, 5], containerWidth: 500 };
     // colWidth = (500 - 5 * 20) / 4 = 100, column pitch 120, row pitch 55.
@@ -196,6 +208,16 @@ describe('pixelsToGridSize', () => {
   it('never gives less than one cell each way', () => {
     expect(pixelsToGridSize(0, 0, settings)).toEqual({ w: 1, h: 1 });
     expect(pixelsToGridSize(-400, -400, settings)).toEqual({ w: 1, h: 1 });
+  });
+
+  it('adds the gap to the height before dividing, so a size just past half a row rounds up', () => {
+    // (230 + 10) / 160 = 1.5 rounds to 2; (230 - 10) / 160 = 1.375 would give 1.
+    expect(pixelsToGridSize(150, 230, settings).h).toBe(2);
+  });
+
+  it('uses a container that is exactly one pixel wide', () => {
+    const tiny: IGridUnitSettings = { colNum: 2, rowHeight: 150, margin: [0, 0], containerWidth: 1 };
+    expect(pixelsToGridSize(1, 150, tiny)).toEqual({ w: 2, h: 1 });
   });
 
   it('gives one column while the grid has no usable width', () => {

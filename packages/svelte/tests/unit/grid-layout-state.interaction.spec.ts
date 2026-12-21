@@ -123,6 +123,11 @@ describe('applyResize: position and maxRows', () => {
     expect(applyResize(layout(), 'a', 5, 2, settings, {}, { x: 11, y: 2 })?.item).toMatchObject({ x: 11, w: 1 });
   });
 
+  it('keeps the minimum width inside the columns when the new position leaves less room than that', () => {
+    // minW 3 does not fit at column 11 of 12, so the item is pulled back to column 9 where its 3 columns fit.
+    expect(applyResize([{ i: 'a', x: 4, y: 2, w: 2, h: 2, minW: 3 }], 'a', 5, 2, settings, {}, { x: 11, y: 2 })?.item).toMatchObject({ x: 9, w: 3 });
+  });
+
   it('never moves the item above row 0 or left of column 0', () => {
     expect(applyResize(layout(), 'a', 2, 2, settings, {}, { x: -3, y: -4 })?.item).toMatchObject({ x: 0, y: 0 });
   });

@@ -85,7 +85,9 @@ export function switchBreakpointLayout(input: IBreakpointSwitchInput): IBreakpoi
     layouts[input.from] = cloneLayout(input.layout);
   }
   const source = layouts[input.to] ?? findSourceLayout(layouts, input.breakpoints, input.to, input.layout);
-  const layout = findOrGenerateResponsiveLayout(source, layouts, input.breakpoints, input.to, input.from ?? input.to, input.cols, input.compactType, input.distributeEvenly);
+  // The core helper takes a "last breakpoint" for fallback but never reads it: the source layout is already chosen above. The entered
+  // breakpoint is passed, which is always a valid value for it, so the result cannot depend on `from` here.
+  const layout = findOrGenerateResponsiveLayout(source, layouts, input.breakpoints, input.to, input.to, input.cols, input.compactType, input.distributeEvenly);
   layouts[input.to] = cloneLayout(layout);
   return { layout, layouts };
 }

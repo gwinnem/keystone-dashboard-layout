@@ -7,6 +7,7 @@ import {
   findLayoutItem,
   fitItemToGrid,
   instructionsId,
+  liveRectToPixelBox,
   resolveItemState,
   styleToString,
   toCssProperty,
@@ -34,6 +35,27 @@ const grid = (overrides: Partial<IItemGridSettings> = {}): IItemGridSettings => 
 });
 
 const item = (overrides: Partial<ILayoutItem> = {}): ILayoutItem => ({ i: 'a', x: 2, y: 1, w: 3, h: 2, ...overrides });
+
+describe('liveRectToPixelBox', () => {
+  const rect = { horizontal: 120, top: 40, width: 200, height: 90 };
+
+  it('anchors on the left in left-to-right rendering', () => {
+    expect(liveRectToPixelBox(rect, false)).toEqual({ top: 40, left: 120, width: 200, height: 90 });
+  });
+
+  it('anchors on the right when mirrored', () => {
+    expect(liveRectToPixelBox(rect, true)).toEqual({ top: 40, right: 120, width: 200, height: 90 });
+  });
+
+  it('floors a negative width and height at zero, as a pointer dragged past the opposite edge gives', () => {
+    expect(liveRectToPixelBox({ ...rect, width: -30, height: -5 }, false)).toEqual({ top: 40, left: 120, width: 0, height: 0 });
+    expect(liveRectToPixelBox({ ...rect, width: -30, height: -5 }, true)).toEqual({ top: 40, right: 120, width: 0, height: 0 });
+  });
+
+  it('keeps a size of zero', () => {
+    expect(liveRectToPixelBox({ ...rect, width: 0, height: 0 }, false)).toMatchObject({ width: 0, height: 0 });
+  });
+});
 
 describe('fitItemToGrid', () => {
   it('keeps an item that already fits', () => {

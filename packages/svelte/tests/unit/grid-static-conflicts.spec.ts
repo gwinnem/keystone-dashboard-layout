@@ -38,6 +38,40 @@ describe('findStaticConflicts', () => {
     expect(findStaticConflicts(layout)).toEqual([]);
   });
 
+  it('does not report items that touch along an edge when the later one is the left or upper one', () => {
+    const rightOf: TLayout = [
+      { i: 'a', x: 2, y: 0, w: 2, h: 2, isStatic: true },
+      { i: 'b', x: 0, y: 0, w: 2, h: 2, isStatic: true },
+    ];
+    const below: TLayout = [
+      { i: 'a', x: 0, y: 2, w: 2, h: 2, isStatic: true },
+      { i: 'b', x: 0, y: 0, w: 2, h: 2, isStatic: true },
+    ];
+    expect(findStaticConflicts(rightOf)).toEqual([]);
+    expect(findStaticConflicts(below)).toEqual([]);
+  });
+
+  it('does not report items that are far apart when the later one is the left or upper one', () => {
+    const farRight: TLayout = [
+      { i: 'a', x: 5, y: 0, w: 2, h: 2, isStatic: true },
+      { i: 'b', x: 0, y: 0, w: 2, h: 2, isStatic: true },
+    ];
+    const farBelow: TLayout = [
+      { i: 'a', x: 0, y: 5, w: 2, h: 2, isStatic: true },
+      { i: 'b', x: 0, y: 0, w: 2, h: 2, isStatic: true },
+    ];
+    expect(findStaticConflicts(farRight)).toEqual([]);
+    expect(findStaticConflicts(farBelow)).toEqual([]);
+  });
+
+  it('reports an overlap whichever item comes first', () => {
+    const layout: TLayout = [
+      { i: 'a', x: 1, y: 1, w: 2, h: 2, isStatic: true },
+      { i: 'b', x: 0, y: 0, w: 2, h: 2, isStatic: true },
+    ];
+    expect(findStaticConflicts(layout)).toEqual([{ a: 'a', b: 'b' }]);
+  });
+
   it('ignores items that are not static', () => {
     const layout: TLayout = [
       { i: 'a', x: 0, y: 0, w: 2, h: 2, isStatic: true },
@@ -91,6 +125,12 @@ describe('staticConflictMessage', () => {
     expect(message).toContain('"a" and "b"');
     expect(message).toContain('"1" and "2"');
     expect(message).toContain('Static items overlap');
+  });
+
+  it('gives the exact warning text, with the pairs separated by a comma and a space', () => {
+    expect(staticConflictMessage([{ a: 'a', b: 'b' }, { a: 1, b: 2 }])).toBe(
+      '[keystone-dashboard-layout] Static items overlap and cannot be moved apart: "a" and "b", "1" and "2".',
+    );
   });
 
   it('is the same text for the same conflicts', () => {

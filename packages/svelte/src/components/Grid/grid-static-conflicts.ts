@@ -18,16 +18,15 @@ export interface IStaticConflict {
 export function findStaticConflicts(layout: TLayout): IStaticConflict[] {
   const statics = layout.filter(item => item.isStatic === true);
   const conflicts: IStaticConflict[] = [];
-  for(let first = 0; first < statics.length; first += 1) {
-    for(let second = first + 1; second < statics.length; second += 1) {
-      const a = statics[first];
-      const b = statics[second];
+  statics.forEach((a, index) => {
+    // Each item is compared with the ones after it only, so a pair is reported once and an item is never compared with itself.
+    for(const b of statics.slice(index + 1)) {
       const overlaps = a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
       if(overlaps) {
         conflicts.push({ a: a.i, b: b.i });
       }
     }
-  }
+  });
   return conflicts;
 }
 
