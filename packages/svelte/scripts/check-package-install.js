@@ -8,11 +8,9 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { checkPackageInstall } from '../../../scripts/check-package-install.mjs';
+import { EXPECTED_NAMED_EXPORTS } from './expected-exports.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
-// Kept in sync with packages/svelte/src/index.ts's own export list; update both together.
-const EXPECTED_NAMED_EXPORTS = ['GridLayout', 'GridItem', 'useGridContext'];
 
 checkPackageInstall({
   packageRoot: path.resolve(__dirname, '..'),

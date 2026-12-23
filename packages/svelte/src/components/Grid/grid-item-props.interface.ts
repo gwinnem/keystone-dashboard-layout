@@ -33,6 +33,8 @@ export interface IGridItemSnippetState {
   isResizing: boolean;
   /** Whether the item is marked as selected. */
   isSelected: boolean;
+  /** Whether the item fills the whole grid. */
+  isMaximized: boolean;
 }
 
 /**
@@ -57,8 +59,10 @@ export interface IGridItemProps extends IGridItemCallbacks {
   maxH?: number;
   /** Overrides which resize handles this item gets. An empty array means none. */
   resizeHandles?: TResizeHandle[];
-  /** Marks the item as selected, which adds the `kdl-grid-item--selected` class. */
+  /** Marks the item as selected, which adds the `kdl-grid-item--selected` class. An item in the grid's selection (`multiSelect`) is marked as well. */
   selected?: boolean;
+  /** Overrides the grid's `showMaximizeButton` for this item: the button that maximizes it and restores it. */
+  showMaximizeButton?: boolean;
   /** CSS selector; when set, a drag can only start from an element matching it (a drag handle). Default: anywhere on the item. */
   dragAllowFrom?: string | null;
   /** CSS selector of elements a drag must not start from. Ignored when `dragAllowFrom` is set. Default `'a, button'`. */

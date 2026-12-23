@@ -1,0 +1,46 @@
+---
+title: Introduction
+description: What the Svelte package is, and how it relates to the Vue, React and Angular packages.
+---
+
+`keystone-dashboard-layout-svelte` renders a grid of items that users can drag, resize, select and rearrange, in Svelte 5. The
+placement, collision, compaction and responsive logic is not in the package: it comes from `keystone-dashboard-layout-core`, the
+same engine the other framework packages use. The Svelte package adds the components, the pointer and keyboard handling, and the
+Svelte-shaped API.
+
+## How it differs from the other packages
+
+| Other packages | Svelte |
+| --- | --- |
+| Vue `v-model:layout`, React `layout` and `onLayoutChange` | `bind:layout` |
+| Vue events, React callbacks | Callback props, such as `onItemMoved` |
+| Vue slots | Snippets: `header`, `children`, `placeholder` |
+| Vue composables | Helper functions, such as `useLayoutStorage`, called while a component initialises |
+
+Props, defaults, class names and the saved layout format are the same, so a layout saved by one package loads in another. The
+[parity page](/svelte/guide/parity/) lists every difference.
+
+## How it fits together
+
+```svelte
+<script lang="ts">
+  import { GridItem, GridLayout } from 'keystone-dashboard-layout-svelte';
+  import type { TLayout } from 'keystone-dashboard-layout-core';
+  import 'keystone-dashboard-layout-svelte/style.css';
+
+  let layout: TLayout = $state([
+    { i: 'a', x: 0, y: 0, w: 4, h: 2 },
+    { i: 'b', x: 4, y: 0, w: 4, h: 2 },
+  ]);
+</script>
+
+<GridLayout bind:layout>
+  {#each layout as entry (entry.i)}
+    <GridItem i={entry.i}>
+      {#snippet children(item)}Item {item.i}{/snippet}
+    </GridItem>
+  {/each}
+</GridLayout>
+```
+
+Key the items by id: an item registers with the grid under the id it was created with.

@@ -1,0 +1,74 @@
+---
+title: GridLayout props
+description: Every prop of the Svelte GridLayout component.
+---
+
+Names and defaults match the Vue and React packages. Props marked bindable are used with `bind:`.
+
+## Layout and size
+
+| Prop | Default | Meaning |
+| --- | --- | --- |
+| `layout` (bindable) | `[]` | One entry per `GridItem`. The grid writes the compacted layout back. |
+| `colNum` | `12` | Number of columns; with `responsive`, the most any breakpoint may use. |
+| `rowHeight` | `150` | Height of one row in pixels. |
+| `margin` | `[10, 10]` | Horizontal and vertical gap in pixels. |
+| `maxRows` | `Infinity` | The most rows the grid may hold. |
+| `autoSize` | `true` | Sizes the container to the layout's bottom edge. |
+| `class` | none | Extra class on the root element. |
+
+## Behaviour
+
+| Prop | Default | Meaning |
+| --- | --- | --- |
+| `isDraggable`, `isResizable` | `true` | Grid-wide defaults; items and layout entries override. |
+| `enableEditMode` | `true` | `false` turns dragging and resizing off grid-wide. |
+| `preventCollision` | `false` | Blocks a move that would collide. |
+| `collisionMode` | `'push'` | `'push'` or `'swap'`. |
+| `compactType` | `ECompactType.VERTICAL` | Built-in compaction strategy. |
+| `compactor` | `null` | Custom compactor; wins over `compactType`. |
+| `dragActivationDistance` | core value | Pixels, or per pointer type, before a drag starts. |
+| `resizeHandles` | all eight | Which handles items get. |
+
+## Appearance
+
+| Prop | Default | Meaning |
+| --- | --- | --- |
+| `useCssTransforms` | `true` | Position with transforms or `top`/`left`. |
+| `positionStrategy` | `null` | Custom positioning; wins over `useCssTransforms`. |
+| `isMirrored` | `false` | Right-to-left grid. |
+| `showResizeHandles`, `resizeHandleColor` | `false`, `'rgb(94 94 94 / 45%)'` | Visible resize handles. |
+| `useBorderRadius`, `borderRadiusPx` | `false`, `10` | Rounded items. |
+| `transitionDurationMs`, `transitionTimingFunction` | `200`, `'ease'` | Item transitions. |
+| `placeholder` | default box | Snippet for the drag and resize placeholder. |
+| `ariaLabels` | built-in English | Localisable ARIA strings. |
+
+## Responsive
+
+| Prop | Default | Meaning |
+| --- | --- | --- |
+| `responsive` | `false` | The breakpoint follows the container width. |
+| `breakpoints` | xxl 1600, xl 1400, lg 1200, md 996, sm 768, xs 480, xxs 0 | Where each breakpoint starts. |
+| `cols` | 12, 12, 12, 10, 6, 4, 2 | Columns per breakpoint. |
+| `layouts` (bindable) | `{}` | The layout of each breakpoint. |
+| `distributeEvenly` | `false` | Spread items when fitted to fewer columns. |
+
+## Selection, history and guides
+
+| Prop | Default | Meaning |
+| --- | --- | --- |
+| `multiSelect` | `false` | Click, Ctrl/Cmd and Shift selection, group move and resize. |
+| `selectedItems` (bindable) | `[]` | Selected ids, first is the alignment anchor. |
+| `enableUndoRedo`, `undoHistoryLimit` | `false`, `50` | Undo and redo. |
+| `showAlignmentGuides`, `showSpacingGuides` | `false` | Guides while dragging or resizing. |
+| `snapToGrid`, `snapThreshold` | `false`, `1` | Snap to the edges of other items. |
+| `maximizedItem` (bindable), `showMaximizeButton` | `null`, `false` | Maximize and restore. |
+
+## Between grids and from outside
+
+| Prop | Default | Meaning |
+| --- | --- | --- |
+| `allowCrossGridDrag`, `layoutId`, `disableExternalDrop` | `false`, generated, `false` | Drag between grids. |
+| `allowOutsideDrop` | `false` | Accept drops from outside the grid. |
+| `outsideDropWidth`, `outsideDropHeight` | `2`, `2` | Size of a dropped item. |
+| `outsideDropAccept`, `outsideDropMimeType` | `null`, `'text/plain'` | Filter, and the payload type. |

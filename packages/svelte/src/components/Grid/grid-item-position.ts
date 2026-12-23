@@ -1,4 +1,4 @@
-import { calcColWidth, clamp, getLayoutItem, resolveAriaLabels } from 'keystone-dashboard-layout-core';
+import { calcColWidth, calcMaximizedPosition, clamp, getLayoutItem, resolveAriaLabels } from 'keystone-dashboard-layout-core';
 import type { IGridAriaLabels, ILayoutItem, IPositionStrategy, TLayout, TResizeHandle } from 'keystone-dashboard-layout-core';
 
 /** A layout item's position and size in grid units after it has been fitted to the columns. */
@@ -64,6 +64,11 @@ export interface IItemOverrides {
    * or the `right` offset for a mirrored item.
    */
   liveRect?: { horizontal: number; top: number; width: number; height: number };
+  /**
+   * Set while an item of the grid is maximized. The maximized item fills the container (`containerHeight` is the grid's own
+   * height) and cannot be dragged or resized; every other item is hidden.
+   */
+  maximize?: { isMaximized: boolean; isHidden: boolean; containerHeight: number };
 }
 
 /**
@@ -85,6 +90,10 @@ export interface IItemState {
   isDragging: boolean;
   isResizing: boolean;
   isSelected: boolean;
+  /** Whether the item fills the whole container. */
+  isMaximized: boolean;
+  /** Whether the item is hidden because another one is maximized. */
+  isHidden: boolean;
   /** The resize handles this item gets: the prop, else the layout entry, else the grid-wide default. */
   resizeHandles: TResizeHandle[];
   rtl: boolean;
@@ -168,7 +177,9 @@ export function instructionsId(id: string | number): string {
 export function resolveItemState(item: ILayoutItem, overrides: IItemOverrides, grid: IItemGridSettings): IItemState {
   const box = fitItemToGrid(item, grid.colNum);
   const isStatic = overrides.isStatic ?? item.isStatic ?? false;
-  const editable = !isStatic && (item.enableEditMode ?? grid.enableEditMode);
+  const isMaximized = overrides.maximize?.isMaximized ?? false;
+  const isHidden = overrides.maximize?.isHidden ?? false;
+  const editable = !isStatic && !isMaximized && (item.enableEditMode ?? grid.enableEditMode);
   const isDraggable = editable && (overrides.isDraggable ?? item.isDraggable ?? grid.isDraggable);
   const isResizable = editable && (overrides.isResizable ?? item.isResizable ?? grid.isResizable);
   const isDragging = overrides.isDragging ?? false;
@@ -180,8 +191,12 @@ export function resolveItemState(item: ILayoutItem, overrides: IItemOverrides, g
   const radius = (item.useBorderRadius ?? grid.useBorderRadius) ? (item.borderRadiusPx ?? grid.borderRadiusPx) : undefined;
   const ariaLabels = resolveAriaLabels(grid.ariaLabels, item.ariaLabels);
 
+  const position = overrides.maximize && isMaximized
+    ? calcMaximizedPosition({ containerWidth: grid.containerWidth, containerHeight: overrides.maximize.containerHeight, margin: grid.margin, rtl })
+    : { ...(overrides.liveRect ? liveRectToPixelBox(overrides.liveRect, rtl) : calcItemPixelBox(box, grid, rtl)), rtl };
   const style = [
-    styleToString(grid.positionStrategy.getStyle({ ...(overrides.liveRect ? liveRectToPixelBox(overrides.liveRect, rtl) : calcItemPixelBox(box, grid, rtl)), rtl })),
+    styleToString(grid.positionStrategy.getStyle(position)),
+    isHidden ? 'display:none' : '',
     item.zIndex === undefined || item.zIndex === null ? '' : `z-index:${item.zIndex}`,
     radius === undefined ? '' : `border-radius:${radius}px`,
     showHandles ? `--kdl-resize-handle-color:${handleColor}` : '',
@@ -198,6 +213,7 @@ export function resolveItemState(item: ILayoutItem, overrides: IItemOverrides, g
     isDragging ? 'kdl-grid-item--dragging' : '',
     isResizing ? 'kdl-grid-item--resizing' : '',
     isSelected ? 'kdl-grid-item--selected' : '',
+    isMaximized ? 'kdl-grid-item--maximized' : '',
     rtl ? 'kdl-grid-item--rtl' : '',
     showHandles ? 'kdl-grid-item--show-resize-handles' : '',
     overrides.extraClass ?? '',
@@ -215,6 +231,8 @@ export function resolveItemState(item: ILayoutItem, overrides: IItemOverrides, g
     isDragging,
     isResizing,
     isSelected,
+    isMaximized,
+    isHidden,
     resizeHandles: overrides.resizeHandles ?? item.resizeHandles ?? grid.resizeHandles,
     rtl,
     classes,

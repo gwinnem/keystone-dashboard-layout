@@ -5,6 +5,8 @@ coverage
 /examples
 dist-demo
 dist-analyze
+# the production build of a package's e2e fixture, rebuilt on every e2e run
+dist-e2e-fixture
 playwright-report
 test-results
 blob-report

@@ -52,6 +52,58 @@
 // rule: the placeholder must never intercept the pointer of the gesture it describes.
 @include kdl.placeholder;
 
+// showAlignmentGuides / showSpacingGuides: the guide lines and the gap badges drawn while an item is dragged or resized. Both are
+// `pointer-events: none` (part of the shared rule), so they never intercept the gesture they describe.
+@include kdl.guides;
+
+// The optional standalone controls (`DragHandle`, `CloseButton`) a consumer places inside their own item content.
+@include kdl.standalone-controls;
+
+// The maximized item fills the grid (its box comes from the position strategy) and sits above the other items, which are hidden.
+.kdl-grid-item--maximized {
+  z-index: 10;
+}
+
+// showMaximizeButton: the button in an item's top right corner that maximizes it and restores it. Its label is a visually hidden span
+// (from the ARIA labels); the glyph is drawn here, so a consumer can restyle the button with an ordinary selector.
+.kdl-btn-maximize {
+  align-items: center;
+  background: rgb(0 0 0 / 10%);
+  border: none;
+  border-radius: 4px;
+  color: #1f2937;
+  cursor: pointer;
+  display: inline-flex;
+  height: 24px;
+  justify-content: center;
+  padding: 0;
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 24px;
+  z-index: 20;
+}
+
+// In a mirrored (right-to-left) item the leading corner is the left one, so the button moves there.
+.kdl-grid-item--rtl .kdl-btn-maximize {
+  left: 6px;
+  right: auto;
+}
+
+.kdl-btn-maximize:hover {
+  background: rgb(0 0 0 / 20%);
+}
+
+.kdl-btn-maximize::before {
+  content: '\25A1';
+  font-size: 14px;
+  line-height: 1;
+}
+
+.kdl-grid-item--maximized .kdl-btn-maximize::before {
+  content: '\274F';
+}
+
 // showResizeHandles: a visible resize-handle affordance on top of the always-present, invisible `.kdl-resize-hint` hit zones, drawn
 // with a `::after` so the grabbable area is the same either way. Nothing renders unless the item also carries
 // `kdl-grid-item--show-resize-handles`. Same look as the React package: edges get a short centred bar, corners a small square,

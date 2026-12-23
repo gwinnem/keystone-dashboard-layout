@@ -1,0 +1,36 @@
+---
+title: Server rendering and SvelteKit
+description: Using the Svelte grid with server-side rendering, prerendering and SvelteKit.
+---
+
+The grid renders to markup on the server. Nothing touches `window`, `document` or `ResizeObserver` outside effects, and the
+storage helpers treat a missing `localStorage` as nothing saved.
+
+## What the server renders
+
+- The grid and every item, placed from a seed width, so the first paint is already laid out.
+- `data-kdl-settling` on the grid, which keeps item transitions off until the browser has measured the real width. Items do not
+  animate from the seed positions to the measured ones.
+- The roles, `tabindex` and ARIA attributes, so keyboard and screen reader users get them before hydration.
+
+## SvelteKit
+
+Import the stylesheet in the root layout and use the components in any route. Nothing needs `ssr = false`.
+
+```svelte
+<!-- src/routes/+layout.svelte -->
+<script lang="ts">
+  import 'keystone-dashboard-layout-svelte/style.css';
+  let { children } = $props();
+</script>
+
+{@render children()}
+```
+
+Load a saved layout in an effect or an event handler, not during server rendering: the server has no `localStorage`, and a
+layout read there would not match the server's markup.
+
+## Tests
+
+`tests/unit/ssr.spec.ts` renders the grid with `svelte/server` in a Node environment, and checks the markup, the seeded
+positions and the settling attribute.

@@ -1,0 +1,43 @@
+---
+title: Layout persistence
+description: Saving and loading layouts from a Svelte component.
+---
+
+The helpers take the layout as an accessor, `{ get, set }`, so they work with `$state`, a store or a plain object. Call them while
+a component initialises, as the auto-save uses an effect.
+
+```svelte
+<script lang="ts">
+  import { useLayoutStorage } from 'keystone-dashboard-layout-svelte';
+
+  let layout = $state([{ i: 'a', x: 0, y: 0, w: 2, h: 2 }]);
+  const storage = useLayoutStorage('my-dashboard', { get: () => layout, set: (next) => (layout = next) }, { autoSave: true });
+</script>
+
+<button onclick={() => storage.clear()}>Forget</button>
+```
+
+## useLayoutStorage(key, layout, options)
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `autoLoad` | `true` | Load a saved layout when the component initialises. |
+| `autoSave` | `false` | Save, debounced, whenever the layout changes. |
+| `debounceMs` | `500` | The auto-save delay. |
+| `storage` | `localStorage` | Anything with `getItem`, `setItem` and `removeItem`. |
+
+Returns `save()`, `load()`, `clear()` and `hasSaved()`. Each returns a boolean. A missing or failing storage counts as nothing
+saved, so the helper is safe during server rendering.
+
+## useLayoutPresets(key, layout, options)
+
+Keeps named layouts under one key: `savePreset(name)`, `loadPreset(name)`, `deletePreset(name)`, `listPresets()` and
+`hasPreset(name)`. Loading a name that does not exist returns `false` and calls `onUnknownPreset(name)`.
+
+## useAsyncLayoutStorage(key, layout, storage, options)
+
+Works with a core async storage (`createHttpStorage`, `createIndexedDbStorage`, `createMemoryAsyncStorage`). It exposes the
+reactive getters `isLoading`, `isSaving` and `error`, and the methods `save`, `load`, `clear` and `hasSaved`. Options: `autoLoad`,
+`autoSave`, `debounceMs` and `onError`.
+
+The saved shape is the core JSON, so a layout saved by one framework package loads in another.

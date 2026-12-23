@@ -1,0 +1,38 @@
+---
+title: Features
+description: Everything the Svelte grid does, grouped by category.
+---
+
+## Layout
+
+- 12-column (configurable) grid, `rowHeight`, `margin`, `maxRows`, auto-sized container.
+- Vertical, horizontal and no compaction, or your own compactor; `compactNow()` on demand.
+- Positioning with CSS transforms or `top` and `left`, or your own strategy.
+- Responsive breakpoints with a layout per breakpoint, bindable as `bind:layouts`.
+- Per-item `autoHeight`.
+
+## Interaction
+
+- Drag, and resize from eight handles; static items, per-item limits, `dragAllowFrom` and `dragIgnoreFrom`.
+- Collisions: push, swap, or prevent.
+- Multi-select with group move and group resize; align and distribute.
+- Alignment and spacing guides, and snapping to the edges of other items.
+- Maximize and restore.
+- Drag between grids, and drop from outside the grid.
+- Undo and redo, with keyboard shortcuts.
+
+## Keyboard and accessibility
+
+- Arrow keys move, Shift and an arrow resize, in any direction of text.
+- Roles, role descriptions and instructions, localisable through `ariaLabels`.
+- Right-to-left grids with `isMirrored`.
+
+## Data
+
+- `useLayoutStorage`, `useLayoutPresets` and `useAsyncLayoutStorage`; layouts are portable between framework packages.
+- `exportLayoutAsSvg()`.
+
+## Rendering
+
+- Server rendering and SvelteKit, with no layout shift on hydration.
+- Styling with `kdl-` classes and CSS custom properties.

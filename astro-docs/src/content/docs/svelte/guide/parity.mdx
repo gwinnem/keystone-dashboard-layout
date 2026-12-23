@@ -1,0 +1,19 @@
+---
+title: Parity with Vue
+description: What the Svelte package shares with the Vue package, and where it differs.
+---
+
+The Svelte package keeps the Vue package's prop names, defaults, class names and saved layout format. Every difference is
+deliberate and is listed here; the full matrix, with the test that proves each row, is `packages/svelte/docs/parity-matrix.md` in
+the repository.
+
+| Vue | Svelte |
+| --- | --- |
+| Emitted events | Callback props with the same payloads as positional arguments |
+| Slots | Snippets: `header`, `children`, `placeholder` |
+| Composables take refs | Helpers take a `{ get, set }` accessor |
+| `compactNow()` returns nothing | Returns the new layout |
+| No undo shortcut | Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z with `enableUndoRedo` |
+| Outside drop: the consumer adds the item | The same, through `onItemDroppedFromOutside` |
+
+Not yet in the Svelte package: `isBounded`, `showGridLines`, `showCloseButton`, `heightMode`, `scrollToItem` and `focusItem`.

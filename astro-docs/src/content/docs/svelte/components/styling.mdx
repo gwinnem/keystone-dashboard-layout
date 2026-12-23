@@ -1,0 +1,30 @@
+---
+title: Styling
+description: The stylesheet, class names and CSS custom properties of the Svelte package.
+---
+
+Import `keystone-dashboard-layout-svelte/style.css` once. It is a plain global stylesheet under the `kdl-` prefix, so an ordinary
+selector overrides any rule.
+
+## CSS custom properties
+
+| Property | Default | Meaning |
+| --- | --- | --- |
+| `--kdl-transition-duration` | `200ms` | Duration of item position and size transitions. |
+| `--kdl-transition-timing` | `ease` | Timing function of those transitions. |
+| `--kdl-resize-handle-color` | `rgb(94 94 94 / 45%)` | Colour of the visible resize handles. |
+
+The grid sets the first two from `transitionDurationMs` and `transitionTimingFunction`, and the third from `resizeHandleColor`.
+
+## Classes
+
+| Class | Where |
+| --- | --- |
+| `kdl-grid-layout` | The grid's root element. |
+| `kdl-grid-item` | An item. Modifiers: `--selected`, `--dragging`, `--resizing`, `--maximized`, `--rtl`, `--has-header`. |
+| `kdl-resize-hint` | A resize handle's hit zone. |
+| `kdl-btn-maximize` | The maximize button. |
+| `kdl-drag-element-text`, `kdl-draggable-handle` | `DragHandle`. |
+| `kdl-custom-close-button`, `kdl-custom-close-button-icon` | `CloseButton`. |
+
+While the grid has not yet measured its width it carries `data-kdl-settling`, which turns item transitions off.

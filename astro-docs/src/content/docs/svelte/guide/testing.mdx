@@ -1,0 +1,20 @@
+---
+title: Testing
+description: How the Svelte package is tested.
+---
+
+| Suite | Tool | Command (from the repository root) |
+| --- | --- | --- |
+| Unit and component tests, with coverage | Vitest and jsdom | `pnpm --filter keystone-dashboard-layout-svelte test:coverage` |
+| Mutation tests | Stryker | `pnpm --filter keystone-dashboard-layout-svelte test:mutation` |
+| End-to-end tests, including axe | Playwright | `pnpm --filter keystone-dashboard-layout-svelte test:e2e` |
+| Visual regression (opt-in) | Playwright | `pnpm --filter keystone-dashboard-layout-svelte test:e2e:visual` |
+
+- Coverage thresholds are 90% for lines, functions, branches and statements.
+- The mutation gate is 100%: no mutant may survive. Stryker mutates the pure modules, not the `.svelte` files and not the rune
+  wrappers, so the logic lives in plain `.ts` files.
+- Playwright runs with at most four workers, in Chromium, Firefox and WebKit.
+- Visual regression compares screenshots with stored baselines and runs only when `RUN_VISUAL_REGRESSION=1`, which the two
+  `test:e2e:visual` scripts set. Refresh the baselines with `test:e2e:visual:update`.
+- A public-surface test compares the package's runtime exports with a fixed list, so an export cannot be added or lost by
+  accident.

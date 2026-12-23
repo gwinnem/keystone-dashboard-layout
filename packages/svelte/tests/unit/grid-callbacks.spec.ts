@@ -16,6 +16,11 @@ describe('callback to event mapping', () => {
       onItemResize: EGridItemEvent.RESIZE,
       onItemResized: EGridItemEvent.RESIZED,
       onBreakpointChanged: EGridLayoutEvent.BREAKPOINT_CHANGED,
+      onSelectionChanged: EGridLayoutEvent.SELECTION_CHANGED,
+      onMaximizedItemUpdate: EGridLayoutEvent.MAXIMIZED_ITEM_UPDATE,
+      onCrossGridItemDropped: EGridLayoutEvent.CROSS_GRID_ITEM_DROPPED,
+      onCrossGridDropRejected: EGridLayoutEvent.CROSS_GRID_DROP_REJECTED,
+      onItemDroppedFromOutside: EGridLayoutEvent.ITEM_DROPPED_FROM_OUTSIDE,
     });
   });
 
@@ -35,10 +40,15 @@ describe('callback to event mapping', () => {
     expect(GRID_LAYOUT_CALLBACK_EVENTS.onItemResize).toBe('resize');
     expect(GRID_LAYOUT_CALLBACK_EVENTS.onItemResized).toBe('resized');
     expect(GRID_LAYOUT_CALLBACK_EVENTS.onBreakpointChanged).toBe(EGridLayoutEvent.BREAKPOINT_CHANGED);
+    expect(GRID_LAYOUT_CALLBACK_EVENTS.onSelectionChanged).toBe('selection-changed');
+    expect(GRID_LAYOUT_CALLBACK_EVENTS.onMaximizedItemUpdate).toBe('update:maximizedItem');
+    expect(GRID_LAYOUT_CALLBACK_EVENTS.onCrossGridItemDropped).toBe('cross-grid-item-dropped');
+    expect(GRID_LAYOUT_CALLBACK_EVENTS.onCrossGridDropRejected).toBe('cross-grid-drop-rejected');
+    expect(GRID_LAYOUT_CALLBACK_EVENTS.onItemDroppedFromOutside).toBe('item-dropped-from-outside');
   });
 
   it('maps each callback to a distinct event', () => {
-    expect(new Set(Object.values(GRID_LAYOUT_CALLBACK_EVENTS)).size).toBe(6);
+    expect(new Set(Object.values(GRID_LAYOUT_CALLBACK_EVENTS)).size).toBe(11);
   });
 });
 

@@ -1,0 +1,25 @@
+---
+title: GridItem props
+description: Every prop of the Svelte GridItem component.
+---
+
+| Prop | Meaning |
+| --- | --- |
+| `i` | Id of the layout entry to render. Required. Key your items by id. |
+| `isDraggable`, `isResizable`, `isStatic` | Override the layout entry, which overrides the grid. |
+| `minW`, `maxW`, `minH`, `maxH` | Size limits in grid units. |
+| `resizeHandles` | Handles for this item. |
+| `dragAllowFrom` | Selector; only a press inside a match starts a drag. |
+| `dragIgnoreFrom` | Selector; a press inside a match never starts a drag. Default `'a, button'`. |
+| `dragActivationDistance` | Pixels a press must move before a drag starts. |
+| `resizeIgnoreFrom` | Selector; a press inside a match never starts a resize. |
+| `autoHeight` | Sets the height to the rows the content needs. Default `false`. |
+| `selected` | Marks the item as selected. |
+| `showMaximizeButton` | Shows the maximize button on this item; overrides the grid. |
+| `header`, `children` | Snippets, receiving `(item, state)`. |
+| `class` | Extra class on the item's root element. |
+| `onMove`, `onMoved`, `onResize`, `onResized` | The item's own callbacks. |
+
+The snippet `state` holds `isStatic`, `isDraggable`, `isResizable`, `isDragging`, `isResizing`, `isSelected` and `isMaximized`.
+
+An item that can be moved or resized is focusable (`tabindex="0"`) with `role="group"`; see [Accessibility](/svelte/guide/accessibility/).

@@ -7,11 +7,21 @@
    *   ?compact=none     turn automatic compaction off (the tidy-up button still compacts)
    *   ?responsive=1     turn responsive layouts on; breakpoint changes are logged as `breakpoint <name>`
    *   ?collision=swap   swap colliding items instead of pushing them
-   * Two buttons drive the imperative methods: `tidy` calls `compactNow()` and `duplicate` calls `duplicateItem('a')`.
+   *   ?multi=1          multi-select on; selection changes are logged as `selected <ids>`
+   *   ?undo=1           undo and redo on
+   *   ?guides=1         alignment and spacing guides on
+   *   ?maximize=1       the maximize button on every item; changes are logged as `maximized <id>`
+   *   ?cross=1          a second grid above (so the first grid growing never moves it), and drag across grids on in both; accepted and rejected drops are logged
+   *   ?noexternal=1     with `cross`, the second grid refuses items from the first
+   *   ?outside=1        outside drop on, with a draggable source; drops are logged as `dropped <id> <x> <y>`
+   *   ?static=1        item `c` is static
+   *   ?persist=1        save, load, clear and preset buttons backed by localStorage; results are logged
+   * Buttons drive the imperative methods: `tidy` calls `compactNow()`, `duplicate` calls `duplicateItem('a')`, `undo`, `redo`,
+   * `align` (left edges of the selection), `distribute` (horizontal spacing of the selection) and `maximize-a`.
    */
   import type { TLayout } from 'keystone-dashboard-layout-core';
   import { ECompactType } from 'keystone-dashboard-layout-core';
-  import { GridItem, GridLayout } from '../src/index';
+  import { GridItem, GridLayout, useLayoutPresets, useLayoutStorage } from '../src/index';
   import Probe from './Probe.svelte';
   import '../styles/index.scss';
   import './style.css';
@@ -24,20 +34,78 @@
       : [
           { i: 'a', x: 0, y: 0, w: 4, h: 2 },
           { i: 'b', x: 4, y: 0, w: 4, h: 2 },
-          { i: 'c', x: 0, y: 5, w: 12, h: 1, isStatic: false },
+          { i: 'c', x: 0, y: 5, w: 12, h: 1, isStatic: params.get('static') === '1' },
         ],
   );
+  let layout2: TLayout = $state([{ i: 'o1', x: 0, y: 0, w: 4, h: 2 }]);
   let log: string[] = $state([]);
   let grid = $state.raw<ReturnType<typeof GridLayout>>();
+  const cross = params.get('cross') === '1';
 
   const record = (entry: string): void => {
     log.push(entry);
   };
+
+  const accessor = {
+    get: (): TLayout => layout,
+    set: (next: TLayout): void => {
+      layout = next;
+    },
+  };
+  const storage = useLayoutStorage('kdl-e2e-layout', accessor, { autoLoad: false });
+  const presets = useLayoutPresets('kdl-e2e-presets', accessor);
+  const persist = params.get('persist') === '1';
+  let exported = $state('');
 </script>
 
 <main class="fixture-main">
   <button type="button" data-testid="tidy" onclick={() => grid?.compactNow()}>Tidy up</button>
   <button type="button" data-testid="duplicate" onclick={() => record(`duplicated ${grid?.duplicateItem('a')}`)}>Duplicate a</button>
+  <button type="button" data-testid="undo" onclick={() => record(`undo ${grid?.undo()}`)}>Undo</button>
+  <button type="button" data-testid="redo" onclick={() => record(`redo ${grid?.redo()}`)}>Redo</button>
+  <button type="button" data-testid="align" onclick={() => record(`align ${grid?.alignSelected('left')}`)}>Align left</button>
+  <button type="button" data-testid="distribute" onclick={() => record(`distribute ${grid?.distributeSelected('horizontal')}`)}>Distribute</button>
+  <button type="button" data-testid="maximize-a" onclick={() => grid?.toggleMaximize('a')}>Maximize a</button>
+  <button type="button" data-testid="export" onclick={() => (exported = grid?.exportLayoutAsSvg() ?? '')}>Export SVG</button>
+  {#if persist}
+    <button type="button" data-testid="save" onclick={() => record(`save ${storage.save()}`)}>Save</button>
+    <button type="button" data-testid="load" onclick={() => record(`load ${storage.load()}`)}>Load</button>
+    <button type="button" data-testid="clear" onclick={() => record(`clear ${storage.clear()} has ${storage.hasSaved()}`)}>Clear</button>
+    <button type="button" data-testid="preset-save" onclick={() => record(`preset-save ${presets.savePreset('one')}`)}>Save preset</button>
+    <button type="button" data-testid="preset-load" onclick={() => record(`preset-load ${presets.loadPreset('one')} ${presets.listPresets().join(',')}`)}>Load preset</button>
+    <button type="button" data-testid="preset-missing" onclick={() => record(`preset-missing ${presets.loadPreset('nope')}`)}>Load missing preset</button>
+  {/if}
+  <pre data-testid="export-output">{exported}</pre>
+  {#if params.get('outside') === '1'}
+    <div
+      class="fixture-outside-source"
+      data-testid="outside-source"
+      role="button"
+      tabindex="0"
+      draggable="true"
+      ondragstart={(event) => event.dataTransfer?.setData('text/plain', JSON.stringify({ i: 'dropped' }))}
+    >Drag me in</div>
+  {/if}
+  {#if cross}
+    <div class="fixture-stage" data-testid="stage2">
+      <GridLayout
+        bind:layout={layout2}
+        layoutId="other"
+        allowCrossGridDrag
+        disableExternalDrop={params.get('noexternal') === '1'}
+        onCrossGridItemDropped={(drop) => record(`other received ${drop.item.i}`)}
+        onCrossGridDropRejected={(drop) => record(`other rejected ${drop.itemId}`)}
+      >
+        {#each layout2 as entry (entry.i)}
+          <GridItem i={entry.i}>
+            {#snippet children(l)}
+              <div class="fixture-item-content" data-testid={`content-${l.i}`}>{l.i}</div>
+            {/snippet}
+          </GridItem>
+        {/each}
+      </GridLayout>
+    </div>
+  {/if}
   <div class="fixture-stage" data-testid="stage">
     <GridLayout
       bind:this={grid}
@@ -47,6 +115,19 @@
       isMirrored={params.get('mirrored') === '1'}
       responsive={params.get('responsive') === '1'}
       collisionMode={params.get('collision') === 'swap' ? 'swap' : 'push'}
+      multiSelect={params.get('multi') === '1'}
+      enableUndoRedo={params.get('undo') === '1'}
+      showAlignmentGuides={params.get('guides') === '1'}
+      showSpacingGuides={params.get('guides') === '1'}
+      showMaximizeButton={params.get('maximize') === '1'}
+      allowCrossGridDrag={cross}
+      layoutId="main"
+      allowOutsideDrop={params.get('outside') === '1'}
+      onItemDroppedFromOutside={(dropped) => record(`dropped ${dropped.i} ${dropped.x} ${dropped.y}`)}
+      onSelectionChanged={(ids) => record(`selected ${ids.join(',')}`)}
+      onMaximizedItemUpdate={(id) => record(`maximized ${id}`)}
+      onCrossGridItemDropped={(drop) => record(`main received ${drop.item.i}`)}
+      onCrossGridDropRejected={(drop) => record(`main rejected ${drop.itemId}`)}
       onBreakpointChanged={(name) => record(`breakpoint ${name}`)}
       onLayoutUpdated={() => record('updated')}
       onItemMove={(i, x, y) => record(`move ${i} ${x} ${y}`)}

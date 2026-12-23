@@ -29,7 +29,9 @@
   "thresholds": { "high": 100, "low": 100, "break": 100 },
   "mutate": [
     "packages/svelte/src/components/Grid/*.ts",
-    "!packages/svelte/src/components/Grid/*.interface.ts"
+    "!packages/svelte/src/components/Grid/*.interface.ts",
+    "packages/svelte/src/persistence/*.ts",
+    "!packages/svelte/src/persistence/*.svelte.ts"
   ],
   "ignorePatterns": [
     "tsconfig.json",

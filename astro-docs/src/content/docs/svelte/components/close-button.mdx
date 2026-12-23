@@ -1,0 +1,19 @@
+---
+title: CloseButton
+description: An optional close button that reports the click.
+---
+
+`CloseButton` only reports the click; removing the item from the layout is up to your callback.
+
+```svelte
+<CloseButton i={item.i} onClose={(id) => (layout = layout.filter((entry) => entry.i !== id))} />
+```
+
+| Prop | Meaning |
+| --- | --- |
+| `i` | The item id, handed to `onClose`. |
+| `onClose` | Called with `i` when the button is clicked. |
+| `ariaLabels` | Label overrides for this button. |
+| `class` | Extra class next to `kdl-custom-close-button`. |
+
+Inside a grid the label comes from the grid's `ariaLabels` (`closeButton`, default "Close"). Outside a grid it uses the default.

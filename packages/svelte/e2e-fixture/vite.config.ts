@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = import.meta.dirname ?? dirname(fileURLToPath(import.meta.url));
 
 /**
- * Standalone dev server for the e2e Playwright fixture, not a demo app. It imports the library straight from `../src`, with the
+ * Standalone dev server (and production build, which Playwright serves) for the e2e fixture, not a demo app. It imports the library straight from `../src`, with the
  * core package aliased to its own source, so Playwright always exercises current, uncompiled code and needs no prior build.
  */
 export default defineConfig({
@@ -15,12 +15,21 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: '@/core', replacement: resolve(__dirname, '../../core/src') },
+      // The cross-grid registry is published as its own subpath, not through the barrel, so it needs its own alias to stay on source.
+      { find: /^keystone-dashboard-layout-core\/gridlayout\/helpers\/cross-grid-registry$/, replacement: resolve(__dirname, '../../core/src/gridlayout/helpers/cross-grid-registry.ts') },
       { find: /^keystone-dashboard-layout-core$/, replacement: resolve(__dirname, '../../core/src/index.ts') },
     ],
   },
   server: {
-    open: !process.env.CI,
-    port: 5176,
+    // Never opens a browser tab: Playwright drives its own browsers. The port is shared with playwright.config.ts through `E2E_PORT`.
+    open: false,
+    port: Number(process.env.E2E_PORT ?? 5186),
+    strictPort: true,
+  },
+  // `vite preview` serves the production build of the fixture, which is what the e2e run uses; same port as the dev server.
+  preview: {
+    open: false,
+    port: Number(process.env.E2E_PORT ?? 5186),
     strictPort: true,
   },
   build: {

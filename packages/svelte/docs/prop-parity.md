@@ -39,9 +39,34 @@ Svelte 5 replaces emitted events with callback props, slots with snippets, and `
 | `collisionMode` | `collisionMode` | `'push'` | Done: `'push'` or `'swap'` |
 | `dragActivationDistance` | `dragActivationDistance` | `null` | Done: pixels, or per pointer type; an item can override it |
 | `placeholder` | `placeholder` slot | default box | Done: snippet receiving the dragged item |
-| `isBounded` | `isBounded` | `false` | Planned (S04) |
-| `showGridLines`, `showCloseButton`, `showMaximizeButton` | same | `false` | Planned (S05) |
-| `heightMode`, responsive props, selection, cross-grid, undo/redo | same | | Planned (S05 and later) |
+| `multiSelect` | `multiSelect` | `false` | Done: click selects, Ctrl/Cmd adds or removes, Shift selects a range, a click on the background clears |
+| `selectedItems` (`bind:selectedItems`) | `selectedItems` | `[]` | Done: bindable; items that leave the layout leave the selection |
+| `enableUndoRedo`, `undoHistoryLimit` | same | `false`, `50` | Done: drag, resize, duplicate and compact are one step each; the history is cleared for a new layout |
+| `showAlignmentGuides`, `showSpacingGuides` | same | `false` | Done: shown while dragging or resizing, never intercept pointer events |
+| `snapToGrid`, `snapThreshold` | same | `false`, `1` | Done: snaps a dragged item to the edges of the others |
+| `maximizedItem` (`bind:maximizedItem`) | `maximizedItem` | `null` | Done: bindable |
+| `showMaximizeButton` | `showMaximizeButton` | `false` | Done: a `GridItem` prop of the same name overrides it |
+| `allowCrossGridDrag`, `layoutId`, `disableExternalDrop` | same | `false`, generated, `false` | Done: registers with the cross-grid registry and unregisters on destroy |
+| `allowOutsideDrop`, `outsideDropWidth`, `outsideDropHeight`, `outsideDropAccept`, `outsideDropMimeType` | same | `false`, `2`, `2`, `null`, `'text/plain'` | Done: live preview; the payload must be a JSON object with an `i`, anything else is ignored |
+| `isBounded` | `isBounded` | `false` | Planned |
+| `showGridLines`, `showCloseButton` | same | `false` | Planned |
+| `heightMode`, responsive props | same | | Planned (S05 and later) |
+
+## Components and helpers outside the grid
+
+| Svelte export | Vue counterpart | Notes |
+| --- | --- | --- |
+| `DragHandle` (`text`, `label`) | `CustomDragElement` | The same markup and `kdl-` classes; works with `dragAllowFrom` |
+| `CloseButton` (`i`, `onClose`, `ariaLabels`, `class`) | `CustomCloseButton` | Label from the grid's `ariaLabels` when inside a grid; only reports the click |
+| `tryGridContext()` | none | The grid context, or `undefined` outside a grid |
+| `useLayoutStorage(key, layout, options)` | `useLayoutStorage` | `layout` is an accessor `{ get, set }`; `autoLoad`, `autoSave`, `debounceMs`, `storage`; `save`, `load`, `clear`, `hasSaved` |
+| `useLayoutPresets(key, layout, options)` | `useLayoutPresets` | Named layouts under one key: `savePreset`, `loadPreset`, `deletePreset`, `listPresets`, `hasPreset` |
+| `useAsyncLayoutStorage(key, layout, storage, options)` | `useAsyncLayoutStorage` | Reactive `isLoading`, `isSaving`, `error`; works with the core HTTP, IndexedDB and memory storages |
+| `createLayoutStorage` | none | The framework-neutral part of `useLayoutStorage` |
+| `serializeLayout`, `deserializeLayout`, `exportLayoutAsSvg`, `createAsyncLayoutPersistence`, `createHttpStorage`, `createIndexedDbStorage`, `createMemoryAsyncStorage` | same | Re-exported from the core package |
+
+Saved layouts use the core JSON shape, so a layout saved by one framework package loads in another. The helpers call `localStorage`
+only when it exists, and treat a missing or throwing storage as nothing saved, so they are safe during server rendering.
 
 ## `GridLayout` callbacks
 
@@ -56,6 +81,11 @@ Each callback maps one-to-one to a core event and takes the Vue payload as posit
 | `onItemResize` | `EGridItemEvent.RESIZE` | `resize` | `i, h, w, hPx, wPx` |
 | `onItemResized` | `EGridItemEvent.RESIZED` | `resized` | `i, h, w, hPx, wPx` |
 | `onBreakpointChanged` | `EGridLayoutEvent.BREAKPOINT_CHANGED` | the Vue event for `EGridLayoutEvent.BREAKPOINT_CHANGED` | `breakpoint, layout` |
+| `onSelectionChanged` | selection change | the Vue selection event | `ids` |
+| `onMaximizedItemUpdate` | maximized item update | the Vue maximize event | `id` or `null` |
+| `onCrossGridItemDropped` | cross-grid drop | the Vue cross-grid event | `{ item, sourceLayoutId }` |
+| `onCrossGridDropRejected` | cross-grid reject | the Vue cross-grid reject event | `{ itemId, sourceLayoutId }` |
+| `onItemDroppedFromOutside` | outside drop | the Vue outside-drop event | `item, drop` |
 
 All are optional. A missing callback is skipped, never an error. The move and resize callbacks fire whenever an item is moved or
 resized through the grid context (`moveItem`, `resizeItem`), which is what the drag and resize handling calls.
@@ -70,7 +100,13 @@ and updates the bound `layout` and calls `onLayoutUpdated` otherwise.
 | `compactNow()` | `compactNow()` | The new layout (Vue returns nothing) | Done: compacts even when `compactType` is `none`, keeps the other directions |
 | `rearrange()` | `rearrange()` | The new layout | Done: alias of `compactNow()` |
 | `duplicateItem(id)` | `duplicateItem(id)` | The id of the copy (`<id>-copy`, `<id>-copy-2`, ...) or `null` | Done: same return value as Vue |
-| `scrollToItem`, `focusItem`, `maximize`, `restore`, `toggleMaximize`, `alignSelected`, `distributeSelected`, `exportLayoutAsSvg`, `undo`, `redo`, selection methods | same | | Planned (S05 and later) |
+| `undo()`, `redo()` | same | Whether a step was taken | Done: nothing happens unless `enableUndoRedo` is on |
+| `canUndo()`, `canRedo()`, `clearHistory()` | same | Boolean, boolean, nothing | Done |
+| `maximize(id)`, `restore()`, `toggleMaximize(id)` | same | Nothing | Done |
+| `alignSelected(edge)`, `distributeSelected(axis)` | same | Whether the layout changed | Done: fewer than two selected items is a no-op; static items are skipped |
+| `selectItem(id, additive?)`, `deselectItem(id)`, `toggleItemSelection(id)`, `clearSelection()` | same | Nothing | Done: only with `multiSelect` on |
+| `exportLayoutAsSvg(options?)` | same | An SVG string | Done: the current layout with the grid's columns, row height, margin and width; `options` override them |
+| `scrollToItem`, `focusItem` | same | | Planned |
 
 ## `GridItem` props
 
@@ -91,8 +127,22 @@ and updates the bound `layout` and calls `onLayoutUpdated` otherwise.
 | `class` | Extra class on the item's root element. |
 | `onMove`, `onMoved`, `onResize`, `onResized` | The item's own callbacks, same payloads as the grid callbacks. |
 
-The snippet `state` holds `isStatic`, `isDraggable`, `isResizable`, `isDragging`, `isResizing` and `isSelected`. While a gesture is
-in progress (a non-final `moveItem` or `resizeItem`) the item also carries `kdl-grid-item--dragging` or `kdl-grid-item--resizing`.
+The snippet `state` holds `isStatic`, `isDraggable`, `isResizable`, `isDragging`, `isResizing`, `isSelected` and `isMaximized`. The
+`showMaximizeButton` prop shows the maximize button on this item and overrides the grid's.
+
+Keyboard: an item that can be moved or resized is focusable (`tabindex="0"`, `role="group"` with its role description). Arrow keys move
+it one cell, Shift and an arrow resize it one cell; Ctrl, Alt and Meta combinations and keys typed into a field inside the item are
+left alone. The arrows follow the visual direction in a mirrored grid. A keyboard step takes the same path as a pointer gesture, so
+collisions, group moves, undo and the callbacks behave the same.
+
+Keyboard (Svelte only, Vue has no undo shortcut): with `enableUndoRedo` on, Ctrl/Cmd+Z undoes and Ctrl/Cmd+Shift+Z or Ctrl+Y redoes;
+Escape restores a maximized item. Shortcuts typed into an editable field are left alone.
+
+While a gesture is in progress (a non-final `moveItem` or `resizeItem`) the item also carries `kdl-grid-item--dragging` or
+`kdl-grid-item--resizing`.
+
+Static items that overlap each other cannot be moved apart, so the grid logs one `console.warn` per distinct problem rather than on
+every layout change.
 
 Settings read from the layout entry: `isStatic`, `isDraggable`, `isResizable`, `enableEditMode`, `isMirrored`,
 `showResizeHandles`, `resizeHandleColor`, `useBorderRadius`, `borderRadiusPx`, `zIndex`, `ariaLabels`, `minW`, `maxW`, `minH`,

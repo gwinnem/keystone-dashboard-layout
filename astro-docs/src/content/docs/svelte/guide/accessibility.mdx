@@ -1,0 +1,33 @@
+---
+title: Accessibility
+description: Keyboard operation, roles and labels of the Svelte grid.
+---
+
+## Keyboard
+
+An item that can be moved or resized is focusable.
+
+| Keys | Action |
+| --- | --- |
+| Arrow keys | Move the item one cell |
+| Shift and an arrow | Resize the item one cell |
+| Ctrl or Cmd and Z (`enableUndoRedo`) | Undo |
+| Ctrl or Cmd and Shift and Z, or Ctrl and Y | Redo |
+| Escape | Restore a maximized item |
+
+Combinations with Ctrl, Alt or Meta are left to the browser and the screen reader, and so are keys typed into a field inside an
+item. In a mirrored grid the left and right arrows follow the visual direction. A keyboard step takes the same path as a
+pointer gesture: collisions are resolved the same way, a selected group moves together, and the callbacks and the undo history
+see one step.
+
+## Roles and labels
+
+- An item has `role="group"` and an `aria-roledescription` (from `ariaLabels.itemRoleDescription`).
+- The move and resize instructions are in a visually hidden element the item refers to.
+- The maximize, restore and close buttons take their labels from `ariaLabels`. Override them per grid, per item or per button.
+- A static item is not focusable and has no role.
+
+## Automated checks
+
+The end-to-end suite runs axe (WCAG 2 A and AA) on the grid in each state: default, empty, mirrored, multi-select, maximized,
+with guides, with two grids and after a keyboard move.

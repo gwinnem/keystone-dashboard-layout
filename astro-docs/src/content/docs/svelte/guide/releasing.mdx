@@ -1,0 +1,17 @@
+---
+title: Releasing
+description: The manual release checklist for the Svelte package.
+---
+
+The Svelte package is published by hand. Do not add publish, minify or obfuscate steps to CI for it.
+
+## 1.0 checklist
+
+1. The unit suite with coverage, the mutation run (no surviving mutants) and the end-to-end suite are green.
+2. `build` produces `dist` and `dist/style.css`.
+3. `check:bundle-size` and `check:package-install` pass: the second one packs the package, installs it in a clean project and
+   imports every export.
+4. A changeset describes the release, and `CHANGELOG.md` is updated by `changeset version`.
+5. The documentation pages and the parity matrix match the code.
+6. Publish `keystone-dashboard-layout-svelte` to npm by hand, after `keystone-dashboard-layout-core` if it changed.
+7. Create the GitHub release from the tag, by hand.

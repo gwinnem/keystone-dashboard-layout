@@ -570,6 +570,46 @@ export default defineConfig({
             },
           ],
         },
+        // Svelte docs: Guide, Features, Components and API pages. Examples live in the standalone svelte-examples-app (see its README),
+        // so there is no Examples group here.
+        {
+          label: 'Svelte',
+          items: [
+            { label: 'Overview', slug: 'svelte' },
+            {
+              label: 'Guide',
+              items: [
+                { label: 'Introduction', slug: 'svelte/guide/introduction' },
+                { label: 'Installation', slug: 'svelte/guide/installation' },
+                { label: 'Server rendering & SvelteKit', slug: 'svelte/guide/server-rendering' },
+                { label: 'Accessibility', slug: 'svelte/guide/accessibility' },
+                { label: 'Parity with Vue', slug: 'svelte/guide/parity' },
+                { label: 'Testing', slug: 'svelte/guide/testing' },
+                { label: 'Releasing', slug: 'svelte/guide/releasing' },
+              ],
+            },
+            { label: 'Features', slug: 'svelte/features' },
+            {
+              label: 'Components',
+              items: [
+                { label: 'Overview', slug: 'svelte/components' },
+                { label: 'GridLayout props', slug: 'svelte/components/grid-layout/props' },
+                { label: 'GridLayout callbacks & methods', slug: 'svelte/components/grid-layout/callbacks-methods' },
+                { label: 'GridItem props', slug: 'svelte/components/grid-item/props' },
+                { label: 'DragHandle', slug: 'svelte/components/drag-handle' },
+                { label: 'CloseButton', slug: 'svelte/components/close-button' },
+                { label: 'Styling', slug: 'svelte/components/styling' },
+              ],
+            },
+            {
+              label: 'API',
+              items: [
+                { label: 'Overview', slug: 'svelte/api' },
+                { label: 'Layout persistence', slug: 'svelte/api/layout-persistence' },
+              ],
+            },
+          ],
+        },
         // Core docs — the framework-agnostic shared implementation
         // underneath Vue/React/Angular, not a UI component library
         // itself, so this section deliberately doesn't follow the same

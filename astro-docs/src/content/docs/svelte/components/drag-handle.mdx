@@ -1,0 +1,18 @@
+---
+title: DragHandle
+description: An optional drag handle to place inside an item.
+---
+
+`DragHandle` renders the same markup and classes as the Vue `CustomDragElement`. Pair it with `dragAllowFrom` so that only the
+handle starts a drag.
+
+```svelte
+<GridItem i={entry.i} dragAllowFrom=".kdl-draggable-handle">
+  {#snippet header()}<DragHandle text="Move" label="Move this panel" />{/snippet}
+</GridItem>
+```
+
+| Prop | Default | Meaning |
+| --- | --- | --- |
+| `text` | `'x'` | The glyph on the button. |
+| `label` | `'Drag to move'` | The accessible name of the handle. |

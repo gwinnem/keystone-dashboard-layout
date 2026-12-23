@@ -1,0 +1,46 @@
+---
+title: GridLayout callbacks and methods
+description: The callback props and the imperative methods of the Svelte GridLayout.
+---
+
+## Callbacks
+
+Every callback is optional and takes the Vue event payload as positional arguments.
+
+| Callback | Arguments |
+| --- | --- |
+| `onLayoutUpdated` | `layout` |
+| `onItemMove`, `onItemMoved` | `i, x, y` |
+| `onItemResize`, `onItemResized` | `i, h, w, hPx, wPx` |
+| `onBreakpointChanged` | `breakpoint, layout` |
+| `onSelectionChanged` | `ids` |
+| `onMaximizedItemUpdate` | `id`, or `null` once restored |
+| `onCrossGridItemDropped` | `{ item, sourceLayoutId }` |
+| `onCrossGridDropRejected` | `{ itemId, sourceLayoutId }` |
+| `onItemDroppedFromOutside` | `item, drop` |
+
+`GRID_LAYOUT_CALLBACK_EVENTS` maps each callback to its core event.
+
+## Methods
+
+Bind the component (`bind:this`) and call the methods through `IGridLayoutApi`.
+
+```svelte
+<script lang="ts">
+  import { GridLayout } from 'keystone-dashboard-layout-svelte';
+  let grid = $state.raw<ReturnType<typeof GridLayout>>();
+</script>
+
+<GridLayout bind:this={grid} />
+<button onclick={() => grid?.compactNow()}>Tidy up</button>
+```
+
+| Method | Returns |
+| --- | --- |
+| `compactNow()`, `rearrange()` | The new layout |
+| `duplicateItem(id)` | The id of the copy, or `null` |
+| `undo()`, `redo()`, `canUndo()`, `canRedo()`, `clearHistory()` | Whether a step was taken; booleans |
+| `maximize(id)`, `restore()`, `toggleMaximize(id)` | Nothing |
+| `alignSelected(edge)`, `distributeSelected(axis)` | Whether the layout changed |
+| `selectItem(id, additive?)`, `deselectItem(id)`, `toggleItemSelection(id)`, `clearSelection()` | Nothing |
+| `exportLayoutAsSvg(options?)` | An SVG string of the current layout |

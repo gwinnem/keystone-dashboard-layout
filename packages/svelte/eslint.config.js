@@ -13,7 +13,7 @@ import globals from 'globals';
  */
 export default [
   {
-    ignores: ['dist/**', '**/coverage/**', 'node_modules/**', 'e2e-fixture/**', 'reports/**', '.stryker-tmp/**', '**/.stryker-tmp/**', '.svelte-kit/**', '*.tgz'],
+    ignores: ['dist/**', '**/coverage/**', 'node_modules/**', 'e2e-fixture/**', 'dist-e2e-fixture/**', 'reports/**', '.stryker-tmp/**', '**/.stryker-tmp/**', '.svelte-kit/**', '*.tgz'],
   },
 
   js.configs.recommended,

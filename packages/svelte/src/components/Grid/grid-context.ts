@@ -44,6 +44,26 @@ export interface IGridContext extends IItemGridSettings {
   resizeItem: (id: string | number, w: number, h: number, final?: boolean, position?: { x: number; y: number }) => void;
   /** Registers an item's callbacks and per-item settings so the grid can use them; returns the function that unregisters them. */
   registerItem: (id: string | number, registration: () => IGridItemRegistration) => () => void;
+  /** Whether an item is in the grid's selection (`multiSelect` on). */
+  isSelected: (id: string | number) => boolean;
+  /**
+   * Reports a click on an item. With `multiSelect` on it updates the selection (Shift: range, Ctrl/Cmd: toggle, plain: select only
+   * this one). With it off it does nothing.
+   */
+  itemClicked: (id: string | number, modifiers: { ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }) => void;
+  /** The id of the maximized item, or `null`. An id that is no longer in the layout counts as `null`. */
+  readonly maximizedItem: string | number | null;
+  /** The height the maximized item fills, in pixels: the grid's own height. */
+  readonly maximizedHeight: number;
+  /** The grid-wide default for showing the maximize button. */
+  readonly showMaximizeButton: boolean;
+  /** Maximizes an item, or restores it when it is the maximized one. */
+  toggleMaximize: (id: string | number) => void;
+  /**
+   * Offers a dragged item to another grid under the pointer (`allowCrossGridDrag`). Returns `true` when the other grid took it, in
+   * which case the item has already left this grid and the caller must not commit the move.
+   */
+  dropItem: (id: string | number, clientX: number, clientY: number) => boolean;
 }
 
 /** The context key. A symbol, so it can never collide with a consumer's own context keys. */
@@ -63,9 +83,17 @@ export function setGridContext(context: IGridContext): void {
  * @throws {Error} When there is no enclosing `GridLayout`.
  */
 export function useGridContext(): IGridContext {
-  const context = getContext<IGridContext | undefined>(GRID_CONTEXT_KEY);
+  const context = tryGridContext();
   if(!context) {
     throw new Error(`GridItem must be rendered inside a GridLayout.`);
   }
   return context;
+}
+
+/**
+ * Reads the context of the nearest enclosing `GridLayout`, or `undefined` when there is none. For the standalone controls, which
+ * work inside a grid (and then read its ARIA labels) as well as on their own. Must be called while a component initialises.
+ */
+export function tryGridContext(): IGridContext | undefined {
+  return getContext<IGridContext | undefined>(GRID_CONTEXT_KEY);
 }

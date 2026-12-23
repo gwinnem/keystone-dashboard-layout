@@ -5,7 +5,10 @@ import type {
   IColumns,
   IGridAriaLabels,
   ICompactor,
+  ICrossGridDropRejected,
+  ICrossGridItemDropped,
   ILayoutItem,
+  IOutsideItemDropped,
   IPositionStrategy,
   TCollisionMode,
   TDragActivationDistance,
@@ -31,6 +34,21 @@ export interface IGridLayoutCallbacks {
   onItemResized?: (i: string | number, h: number, w: number, hPx: number, wPx: number) => void;
   /** Fired when the container's width moves into a different breakpoint (`responsive` on). Payload: the new breakpoint and its layout. */
   onBreakpointChanged?: (breakpoint: string, layout: TLayout) => void;
+  /** Fired when the selection changes (`multiSelect` on). Payload: the selected ids, in selection order. */
+  onSelectionChanged?: (ids: (string | number)[]) => void;
+  /** Fired when an item is maximized or restored. Payload: the maximized id, or `null` once restored. */
+  onMaximizedItemUpdate?: (id: string | number | null) => void;
+  /** Fired on this grid when an item from another grid was dropped into it (`allowCrossGridDrag`). Payload: the item as placed, and the grid it came from. */
+  onCrossGridItemDropped?: (drop: ICrossGridItemDropped) => void;
+  /** Fired on this grid when an item from another grid was dropped on it while `disableExternalDrop` is on. The source grid keeps the item. */
+  onCrossGridDropRejected?: (rejection: ICrossGridDropRejected) => void;
+  /**
+   * Fired when something is dropped on the grid from outside (`allowOutsideDrop`) and its payload holds an item (an object with an
+   * `i`). Receives the new layout item, at the cell the pointer was over and `outsideDropWidth` by `outsideDropHeight` in size, and the
+   * drop itself. The grid does not add the item to the layout: the consumer decides, as in the Vue package. A drop whose payload is
+   * missing or is not valid is ignored without an error.
+   */
+  onItemDroppedFromOutside?: (item: ILayoutItem, drop: IOutsideItemDropped) => void;
 }
 
 /**
@@ -99,6 +117,42 @@ export interface IGridLayoutProps extends IGridLayoutCallbacks {
   ariaLabels?: IGridAriaLabels;
   /** Extra class(es) on the grid's root element. */
   class?: string;
+  /** Turns on multi-selection: modifier-click and range selection, group move and group resize. Default `false`. */
+  multiSelect?: boolean;
+  /** The selected item ids, in selection order; the first is the one the others align to. Bindable (`bind:selectedItems`). Default `[]`. */
+  selectedItems?: (string | number)[];
+  /** Turns on undo and redo of layout changes, with the Ctrl/Cmd+Z and Ctrl+Y shortcuts. Default `false`. */
+  enableUndoRedo?: boolean;
+  /** The most undo steps kept. Default `50`. */
+  undoHistoryLimit?: number;
+  /** Draws a line where the edges of the item being dragged or resized line up with another item's. Default `false`. */
+  showAlignmentGuides?: boolean;
+  /** Draws the gap, in columns or rows, between the item being dragged or resized and its nearest neighbours. Default `false`. */
+  showSpacingGuides?: boolean;
+  /** Makes a dragged item snap to the edges of other items within `snapThreshold`. Default `false`. */
+  snapToGrid?: boolean;
+  /** How close, in grid units, an edge must be to snap. Default `1`. */
+  snapThreshold?: number;
+  /** The id of the maximized item, or `null`. Bindable (`bind:maximizedItem`). Default `null`. */
+  maximizedItem?: string | number | null;
+  /** Gives every item a button that maximizes it and restores it. Items can override it. Default `false`. */
+  showMaximizeButton?: boolean;
+  /** Lets items be dragged into other grids that also have this on. Default `false`. */
+  allowCrossGridDrag?: boolean;
+  /** The id this grid is known by to other grids in cross-grid events. Default: a generated, unique id. */
+  layoutId?: string;
+  /** Refuses items dragged in from other grids; the other grid is told and keeps its item. Default `false`. */
+  disableExternalDrop?: boolean;
+  /** Lets things from outside the grid, dragged with the browser's own drag and drop, be dropped on it. Default `false`. */
+  allowOutsideDrop?: boolean;
+  /** The width, in columns, of an item dropped from outside. Default `2`. */
+  outsideDropWidth?: number;
+  /** The height, in rows, of an item dropped from outside. Default `2`. */
+  outsideDropHeight?: number;
+  /** Decides whether a drag from outside is taken; receives the drag's `DataTransfer`. Default: every drag is taken. */
+  outsideDropAccept?: ((dataTransfer: DataTransfer | null) => boolean) | null;
+  /** The MIME type the drop's payload is read under. Default `'text/plain'`. */
+  outsideDropMimeType?: string;
   /** The grid's content: the `GridItem` components. */
   children?: Snippet;
   /**

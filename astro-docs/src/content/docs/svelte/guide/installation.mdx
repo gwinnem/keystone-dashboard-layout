@@ -1,0 +1,54 @@
+---
+title: Installation
+description: Add Keystone Dashboard Layout for Svelte to your project.
+---
+
+## Add the package
+
+```sh
+npm install keystone-dashboard-layout-svelte
+```
+
+`svelte` (^5.0.0) is a peer dependency. The package ships Svelte source, so your bundler needs the Svelte plugin (SvelteKit and
+`@sveltejs/vite-plugin-svelte` both have it).
+
+## Import the styles
+
+Import the stylesheet once, application-wide:
+
+```ts
+import 'keystone-dashboard-layout-svelte/style.css';
+```
+
+## Use the components
+
+```svelte
+<script lang="ts">
+  import { GridItem, GridLayout } from 'keystone-dashboard-layout-svelte';
+  import type { TLayout } from 'keystone-dashboard-layout-core';
+
+  let layout: TLayout = $state([{ i: '0', x: 0, y: 0, w: 2, h: 2 }]);
+</script>
+
+<GridLayout bind:layout colNum={12} rowHeight={60}>
+  {#each layout as entry (entry.i)}
+    <GridItem i={entry.i}>
+      {#snippet children(item)}Item {item.i}{/snippet}
+    </GridItem>
+  {/each}
+</GridLayout>
+```
+
+## Requirements
+
+| | |
+| --- | --- |
+| Svelte | ^5.0.0 (peer dependency) |
+| Node (for building your app) | >=22.0.0 |
+| Browsers | Any browser with native `ResizeObserver` |
+
+## Persisting a layout
+
+`layout` is plain data you control. `useLayoutStorage` covers the common case (`localStorage` or any storage with `getItem` and
+`setItem`), `useLayoutPresets` keeps several named layouts, and `useAsyncLayoutStorage` works with the core HTTP, IndexedDB and
+memory storages. See [Layout persistence](/svelte/api/layout-persistence/).

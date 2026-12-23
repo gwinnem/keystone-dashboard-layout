@@ -67,6 +67,13 @@ const ANGULAR_NAV_LINKS: { label: string; href: string }[] = [
 	{ label: `API`, href: `/angular/api/` },
 	{ label: `Examples`, href: ANGULAR_EXAMPLES_APP_URL },
 ];
+// Svelte's own examples live in a standalone app (svelte-examples-app); until it is deployed, Examples is left out of the top nav.
+const SVELTE_NAV_LINKS: { label: string; href: string }[] = [
+	{ label: `Guide`, href: `/svelte/guide/introduction/` },
+	{ label: `Features`, href: `/svelte/features/` },
+	{ label: `Components`, href: `/svelte/components/` },
+	{ label: `API`, href: `/svelte/api/` },
+];
 // Core deliberately has its own, much shorter list — it's the shared
 // framework-agnostic engine, not a UI component library, so it has no
 // Features/Components/Examples/Changelog pages of its own at all (see
@@ -84,9 +91,11 @@ const navLinks: { label: string; href: string }[] = Astro.url.pathname.includes(
 	? REACT_NAV_LINKS
 	: Astro.url.pathname.includes(`/angular`)
 		? ANGULAR_NAV_LINKS
-		: Astro.url.pathname.includes(`/core`)
-			? CORE_NAV_LINKS
-			: VUE_NAV_LINKS;
+		: Astro.url.pathname.includes(`/svelte`)
+			? SVELTE_NAV_LINKS
+			: Astro.url.pathname.includes(`/core`)
+				? CORE_NAV_LINKS
+				: VUE_NAV_LINKS;
 
 // The npm icon below links to a different package per framework,
 // mirroring navLinks' own route-detection above rather than a single
@@ -98,9 +107,11 @@ const npmHref = Astro.url.pathname.includes(`/react`)
 	? `https://www.npmjs.com/package/keystone-dashboard-layout-react`
 	: Astro.url.pathname.includes(`/angular`)
 		? `https://www.npmjs.com/package/keystone-dashboard-layout-angular`
-		: Astro.url.pathname.includes(`/core`)
-			? `https://www.npmjs.com/package/keystone-dashboard-layout-core`
-			: `https://www.npmjs.com/package/keystone-dashboard-layout-vue`;
+		: Astro.url.pathname.includes(`/svelte`)
+			? `https://www.npmjs.com/package/keystone-dashboard-layout-svelte`
+			: Astro.url.pathname.includes(`/core`)
+				? `https://www.npmjs.com/package/keystone-dashboard-layout-core`
+				: `https://www.npmjs.com/package/keystone-dashboard-layout-vue`;
 
 // Custom icon row — edit this array directly to add, remove, or
 // reorder icons. Each `svg` is a raw inline path (no external request,

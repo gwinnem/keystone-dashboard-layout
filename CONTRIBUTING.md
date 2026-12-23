@@ -1,7 +1,7 @@
 # Contributing to keystone-dashboard-layout
 
-Thanks for considering a contribution. This is a monorepo with four
-packages — [`@keystone-dashboard-layout/core`](./packages/core)
+Thanks for considering a contribution. This is a monorepo with five
+packages (the fifth, [`packages/svelte`](./packages/svelte), is pre-release) — [`@keystone-dashboard-layout/core`](./packages/core)
 (framework-agnostic shared engine),
 [`@keystone-dashboard-layout/vue`](./packages/vue) (the reference
 implementation),
@@ -26,8 +26,8 @@ pnpm install
 
 Node `^18.0.0 || ^20.0.0 || >=22.0.0` (see `engines` in `package.json`).
 This root `pnpm install` covers `packages/*` only — the documentation
-site (`astro-docs/`) and Angular's own standalone examples app
-(`angular-examples-app/`) are each deliberately separate projects with
+site (`astro-docs/`) and the standalone examples apps
+(`angular-examples-app/`, `svelte-examples-app/`) are each deliberately separate projects with
 their own `pnpm install`/`pnpm dev`; see the root
 [`README.md`](./README.md)'s own "Documentation & examples" section.
 
@@ -178,12 +178,13 @@ release actually runs.
 
 Open an issue on
 [GitHub](https://github.com/gwinnem/keystone-dashboard-layout/issues).
-Please say which package (Vue/React/Angular/core) the issue concerns.
+Please say which package (Vue/React/Angular/Svelte/core) the issue concerns.
 For a bug report, a minimal reproduction (a fork of one of the
 [live examples](https://github.com/gwinnem/keystone-dashboard-layout/tree/main/astro-docs/src/components/examples)
 is a good starting point for Vue or React; see
 [`angular-examples-app/README.md`](./angular-examples-app/README.md)
-for Angular's own, separate examples app) makes it much faster to
+for Angular's own, separate examples app, and
+[`svelte-examples-app/README.md`](./svelte-examples-app/README.md) for Svelte's) makes it much faster to
 confirm and fix.
 
 ## Reporting security issues

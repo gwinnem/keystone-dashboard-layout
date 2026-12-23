@@ -18,7 +18,7 @@ independent, idiomatic framework packages.
 | [`packages/vue`](./packages/vue) | Vue 3 | Reference implementation, feature-complete | [CHANGELOG.md](./packages/vue/CHANGELOG.md) |
 | [`packages/react`](./packages/react) | React 18/19 | Full feature parity with Vue | [CHANGELOG.md](./packages/react/CHANGELOG.md) |
 | [`packages/angular`](./packages/angular) | Angular 17–19 | Full feature parity with Vue | [CHANGELOG.md](./packages/angular/CHANGELOG.md) |
-| [`packages/svelte`](./packages/svelte) | Svelte 5 | In progress: foundation, `GridLayout` and `GridItem` | n/a, not yet released |
+| [`packages/svelte`](./packages/svelte) | Svelte 5 | Pre-release, feature parity with Vue in progress | n/a, not yet released |
 
 `keystone-dashboard-layout-core` holds the framework-agnostic algorithms
 — bin-packing, collision detection, compaction, responsive breakpoints,
@@ -48,8 +48,8 @@ the full account.
 ## Tooling
 
 - **Package manager:** pnpm workspaces (`pnpm-workspace.yaml`) — covers
-  `packages/*` only. `astro-docs/` and `angular-examples-app/` are each
-  deliberately **separate, standalone projects** with their own
+  `packages/*` only. `astro-docs/`, `angular-examples-app/` and
+  `svelte-examples-app/` are each deliberately **separate, standalone projects** with their own
   `package.json`/`pnpm-workspace.yaml`, not part of this root workspace
   — see "Documentation & examples" below for why, and how to run each.
 - **Task runner:** [Turborepo](https://turborepo.com) (`turbo.json`)
@@ -108,6 +108,16 @@ pnpm install
 pnpm dev
 ```
 
+Svelte's examples live in a third standalone app,
+[`svelte-examples-app/`](./svelte-examples-app), which consumes the built
+packages:
+
+```bash
+cd svelte-examples-app
+pnpm install
+pnpm dev
+```
+
 ## Repository layout
 
 ```
@@ -120,6 +130,7 @@ pnpm dev
 │   └── svelte/            # Svelte 5 port (in progress)
 ├── astro-docs/            # documentation site (Astro + Starlight) — standalone, own workspace
 ├── angular-examples-app/  # Angular's own live examples — standalone, own workspace
+├── svelte-examples-app/   # Svelte's own live examples — standalone, own workspace
 ├── scripts/               # repo-level scripts, including the checks the packages share
 ├── styles/                # SCSS partial shared by the React and Angular packages
 ├── pnpm-workspace.yaml    # covers packages/* only

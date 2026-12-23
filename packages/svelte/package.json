@@ -64,6 +64,8 @@
     "test:coverage": "vitest run --coverage",
     "test:mutation": "cd ../.. && stryker run packages/svelte/stryker.conf.json",
     "test:e2e": "playwright test",
+    "test:e2e:visual": "cross-env RUN_VISUAL_REGRESSION=1 playwright test e2e/visual.spec.ts",
+    "test:e2e:visual:update": "cross-env RUN_VISUAL_REGRESSION=1 playwright test e2e/visual.spec.ts --update-snapshots",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:report": "playwright show-report",
     "check:bundle-size": "node scripts/check-bundle-size.js",
@@ -74,6 +76,7 @@
     "keystone-dashboard-layout-core": "workspace:*"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
     "@playwright/test": "^1.61.1",
     "@stryker-mutator/core": "^9.6.1",
     "@stryker-mutator/vitest-runner": "^9.6.1",
@@ -81,6 +84,7 @@
     "@sveltejs/vite-plugin-svelte": "^7.1.2",
     "@testing-library/svelte": "^5.2.0",
     "@vitest/coverage-v8": "^4.1.10",
+    "cross-env": "^7.0.3",
     "eslint-plugin-svelte": "^3.0.0",
     "jsdom": "^29.1.1",
     "sass": "^1.87.0",

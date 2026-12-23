@@ -1,0 +1,28 @@
+{
+  "name": "keystone-dashboard-layout-svelte-examples",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "A standalone Svelte app (not part of the pnpm workspace, same as astro-docs and angular-examples-app) hosting live, deployable examples of keystone-dashboard-layout-svelte.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json --threshold error"
+  },
+  "dependencies": {
+    "keystone-dashboard-layout-core": "link:../packages/core",
+    "keystone-dashboard-layout-svelte": "link:../packages/svelte"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.1.2",
+    "svelte": "^5.0.0",
+    "svelte-check": "^4.7.0",
+    "typescript": "^5.6.0",
+    "vite": "^8.1.5"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

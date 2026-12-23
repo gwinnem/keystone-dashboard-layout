@@ -23,6 +23,7 @@
     rowsForContentHeight,
   } from './grid-interaction';
   import type { IAnchoredRect, IGridPosition, IGridSize, IGridUnitSettings } from './grid-interaction';
+  import { resolveKeyboardStep } from './grid-keyboard';
   import { findLayoutItem, instructionsId, resolveItemState, unknownItemMessage } from './grid-item-position';
   import type { IItemGridBox } from './grid-item-position';
   import type { IGridItemProps, IGridItemSnippetState } from './grid-item-props.interface';
@@ -38,6 +39,7 @@
     maxH,
     resizeHandles,
     selected = false,
+    showMaximizeButton,
     dragAllowFrom = null,
     dragIgnoreFrom = 'a, button',
     dragActivationDistance = null,
@@ -65,6 +67,13 @@
   const gesture = $derived(grid.activeGesture);
   const isDragging = $derived(gesture?.id === i && gesture.kind === 'drag');
   const isResizing = $derived(gesture?.id === i && gesture.kind === 'resize');
+  /** Marked by the `selected` prop, or by being in the grid's selection. */
+  const isSelected = $derived(selected || grid.isSelected(i));
+  /** Which item the grid has maximized, if any: this one fills the grid and every other one is hidden. */
+  const maximizedId = $derived(grid.maximizedItem);
+  const isMaximized = $derived(maximizedId === i);
+  /** Whether this item shows the maximize button: its own prop wins over the grid-wide one. */
+  const hasMaximizeButton = $derived(showMaximizeButton ?? grid.showMaximizeButton);
   // Not called `state`: a variable of that name makes the compiler read every `$state` rune as a store subscription to it.
   const view = $derived(
     item
@@ -79,8 +88,9 @@
             extraClass: className,
             isDragging,
             isResizing,
-            isSelected: selected,
+            isSelected,
             liveRect: liveRect ?? undefined,
+            maximize: maximizedId === null ? undefined : { isMaximized, isHidden: !isMaximized, containerHeight: grid.maximizedHeight },
           },
           grid,
         )
@@ -93,7 +103,8 @@
     isResizable: view?.isResizable ?? false,
     isDragging,
     isResizing,
-    isSelected: selected,
+    isSelected,
+    isMaximized,
   });
   /**
    * The resize handles this item renders, joined into one string. A string compares by value, so the effect that attaches the
@@ -134,6 +145,70 @@
     return grid.activeGesture !== null && grid.activeGesture.id !== i;
   }
 
+  /** Whether the click that follows the end of a drag or resize must be ignored; it is not a selection click. */
+  let suppressClick = false;
+
+  /** Ignores the click the browser sends right after a drag or resize ends on this item. */
+  function armClickSuppression(): void {
+    suppressClick = true;
+    setTimeout(() => {
+      suppressClick = false;
+    }, 0);
+  }
+
+  /** Reports a click to the grid, which selects with it when `multiSelect` is on. */
+  function handleClick(event: MouseEvent): void {
+    if(suppressClick) {
+      suppressClick = false;
+      return;
+    }
+    grid.itemClicked(i, { ctrlKey: event.ctrlKey, metaKey: event.metaKey, shiftKey: event.shiftKey });
+  }
+
+  /**
+   * Moves or resizes the item by one cell for an arrow key, as one complete gesture: the same path a pointer drag takes, so
+   * collisions, compaction, the group (`multiSelect`), undo and the callbacks behave identically. Focus stays on this element,
+   * which the grid keeps in the DOM (it is keyed by id).
+   */
+  function handleKeydown(event: KeyboardEvent): void {
+    if(!view || !item || otherGestureActive()) {
+      return;
+    }
+    const outcome = resolveKeyboardStep(
+      event,
+      { ...view.box, minW: minW ?? item.minW, maxW: maxW ?? item.maxW, minH: minH ?? item.minH, maxH: maxH ?? item.maxH },
+      { colNum: grid.colNum, maxRows: grid.maxRows, rtl: view.rtl, isDraggable: view.isDraggable, isResizable: view.isResizable },
+    );
+    if(!outcome.handled) {
+      return;
+    }
+    event.preventDefault();
+    const step = outcome.step;
+    if(step === null) {
+      return;
+    }
+    if(step.kind === 'move') {
+      grid.beginGesture(i, 'drag');
+      grid.moveItem(i, step.x, step.y, true);
+    } else {
+      grid.beginGesture(i, 'resize');
+      grid.resizeItem(i, step.w, step.h, true);
+    }
+    // A step the grid turned down (nothing to change after collisions) never reaches its final call; end the gesture anyway.
+    grid.endGesture(i);
+  }
+
+  /**
+   * Presses the maximize button: maximizes the item, or restores it. The click is not a selection click. The button takes the focus
+   * itself, because Safari does not focus a button on click, and without the focus in the grid the Escape key that restores a
+   * maximized item would never reach it.
+   */
+  function handleMaximizeClick(event: MouseEvent): void {
+    event.stopPropagation();
+    (event.currentTarget as HTMLElement).focus();
+    grid.toggleMaximize(i);
+  }
+
   /** Handles the three drag events of the core engine. */
   function handleDrag(event: INativeDragEvent): void {
     if(!view || !view.isDraggable || otherGestureActive()) {
@@ -165,7 +240,13 @@
     // dragend: commit the final cell. A drag that ended on the cell it started from, without ever leaving it, is not a move.
     dragOrigin = null;
     liveRect = null;
+    // A drop on another grid hands the item over; the grid it leaves has nothing left to commit.
+    if(grid.dropItem(i, event.clientX, event.clientY)) {
+      armClickSuppression();
+      return;
+    }
     if(changed || origin.committed) {
+      armClickSuppression();
       grid.moveItem(i, position.x, position.y, true);
     } else {
       grid.endGesture(i);
@@ -215,6 +296,7 @@
     resizeOrigin = null;
     liveRect = null;
     if(changed || origin.committed) {
+      armClickSuppression();
       grid.resizeItem(i, size.w, size.h, true, { x, y });
     } else {
       grid.endGesture(i);
@@ -308,8 +390,14 @@
 {/snippet}
 
 {#if item && view}
+  <!-- The item is focusable and operable by the arrow keys when it can be moved or resized; a click selects it. -->
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div
     bind:this={element}
+    onclick={handleClick}
+    onkeydown={handleKeydown}
+    role={view.roleDescription === undefined ? undefined : 'group'}
+    tabindex={view.isDraggable || view.isResizable ? 0 : undefined}
     class={view.classes}
     style={view.style}
     data-grid-item-id={i}
@@ -324,6 +412,11 @@
       <div class="kdl-grid-item-body">{@render content(item)}</div>
     {:else}
       {@render content(item)}
+    {/if}
+    {#if hasMaximizeButton}
+      <button type="button" class="kdl-btn-maximize" data-kdl-maximize-button onclick={handleMaximizeClick}>
+        <span class="kdl-visually-hidden">{isMaximized ? view.ariaLabels.restoreButton : view.ariaLabels.maximizeButton}</span>
+      </button>
     {/if}
     {#if view.isResizable}
       {#each view.resizeHandles as handle (handle)}

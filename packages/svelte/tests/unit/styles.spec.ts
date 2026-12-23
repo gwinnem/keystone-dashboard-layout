@@ -24,6 +24,7 @@ const SHARED_MIXINS = [
   'resize-hints',
   'rtl-anchor',
   'placeholder',
+  'guides',
 ] as const;
 
 /** Compiles one shared mixin on its own. */
@@ -72,6 +73,17 @@ describe('styles: Svelte-specific rules', () => {
       expect(svelteCss).toContain(`.kdl-grid-item--show-resize-handles .kdl-resize-hint--${handle}::after`);
     }
     expect(svelteCss).toContain('var(--kdl-resize-handle-color');
+  });
+
+  it('never lets the guides intercept pointer events', () => {
+    expect(svelteCss).toMatch(/\.kdl-grid-alignment-guide \{[^}]*pointer-events: none;/);
+    expect(svelteCss).toMatch(/\.kdl-grid-spacing-indicator \{[^}]*pointer-events: none;/);
+  });
+
+  it('styles the maximized item and the maximize button', () => {
+    expect(svelteCss).toContain('.kdl-grid-item--maximized {');
+    expect(svelteCss).toContain('.kdl-btn-maximize {');
+    expect(svelteCss).toContain('.kdl-grid-item--maximized .kdl-btn-maximize::before {');
   });
 
   it('uses no scoped (hashed) class names', () => {

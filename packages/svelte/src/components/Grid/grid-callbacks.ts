@@ -13,6 +13,11 @@ export const GRID_LAYOUT_CALLBACK_EVENTS = {
   onItemResize: EGridItemEvent.RESIZE,
   onItemResized: EGridItemEvent.RESIZED,
   onBreakpointChanged: EGridLayoutEvent.BREAKPOINT_CHANGED,
+  onSelectionChanged: EGridLayoutEvent.SELECTION_CHANGED,
+  onMaximizedItemUpdate: EGridLayoutEvent.MAXIMIZED_ITEM_UPDATE,
+  onCrossGridItemDropped: EGridLayoutEvent.CROSS_GRID_ITEM_DROPPED,
+  onCrossGridDropRejected: EGridLayoutEvent.CROSS_GRID_DROP_REJECTED,
+  onItemDroppedFromOutside: EGridLayoutEvent.ITEM_DROPPED_FROM_OUTSIDE,
 } as const;
 
 /** Which core event each `GridItem` callback prop stands for. */

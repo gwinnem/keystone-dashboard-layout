@@ -1,0 +1,44 @@
+# Parity matrix with the Vue package
+
+Every Vue prop, event, method and style hook, and where the Svelte package proves it. A row is either covered by a test or is a
+documented deviation. Details of each prop are in [`prop-parity.md`](./prop-parity.md).
+
+| Area | Vue | Svelte | Proven by |
+| --- | --- | --- | --- |
+| Layout binding | `v-model:layout` | `bind:layout` | `GridLayout.spec.ts`, `GridLayout.methods.spec.ts`, e2e `methods.spec.ts` |
+| Placement, compaction | props `colNum`, `rowHeight`, `margin`, `compactType`, `compactor`, `maxRows` | same names | `GridLayout.spec.ts`, `grid-layout-state.spec.ts`, e2e `grid.spec.ts`, `methods.spec.ts` |
+| Drag, resize | pointer drag, handles, activation distance | same | `GridItem.interaction.spec.ts`, `GridLayout.interaction.spec.ts`, `grid-interaction.spec.ts`, `grid-item-position.spec.ts`, e2e `interaction.spec.ts` |
+| Responsive | `responsive`, `breakpoints`, `cols`, `layouts` | same | `grid-responsive.spec.ts`, e2e `interaction.spec.ts` |
+| Collision | `collisionMode`, `preventCollision` | same | `grid-layout-state.interaction.spec.ts`, e2e `interaction.spec.ts` |
+| Selection and group | `multiSelect`, `selectedItems` | same | `grid-selection.spec.ts`, `grid-group.spec.ts`, `grid-layout-state.group.spec.ts`, `GridLayout.advanced.spec.ts`, e2e `advanced.spec.ts` |
+| Undo and redo | `enableUndoRedo`, `undo()`, `redo()` | same, plus keyboard shortcuts | `grid-history.spec.ts`, `GridLayout.advanced.spec.ts` |
+| Align, distribute | `alignSelected`, `distributeSelected` | same | `grid-align.spec.ts`, e2e `advanced.spec.ts` |
+| Guides, snapping | `showAlignmentGuides`, `showSpacingGuides`, `snapToGrid` | same | `grid-guides.spec.ts`, e2e `advanced.spec.ts` |
+| Maximize | `maximizedItem`, `showMaximizeButton`, methods | same | `grid-maximize.spec.ts`, `grid-item-position.maximize.spec.ts` |
+| Cross-grid drag | `allowCrossGridDrag`, `layoutId`, `disableExternalDrop` | same | `grid-cross-grid.spec.ts`, e2e `advanced.spec.ts` |
+| Outside drop | `allowOutsideDrop` and its props | same | `grid-outside-drop.spec.ts`, e2e `advanced.spec.ts` |
+| Keyboard | arrow keys, Shift resize | same | `grid-keyboard.spec.ts`, `GridItem.keyboard.spec.ts`, e2e `keyboard-persistence.spec.ts` |
+| Drag handle, close button | `CustomDragElement`, `CustomCloseButton` | `DragHandle`, `CloseButton` | `common-controls.spec.ts` |
+| Persistence | `useLayoutStorage`, `useLayoutPresets`, `useAsyncLayoutStorage` | same names | `persistence-storage.spec.ts`, `use-layout-storage.spec.ts`, e2e `keyboard-persistence.spec.ts` |
+| SVG export | `exportLayoutAsSvg()` | same | `common-controls.spec.ts`, e2e `keyboard-persistence.spec.ts` |
+| ARIA labels | `ariaLabels` three-layer merge | same, through core `resolveAriaLabels` | `GridItem.spec.ts`, `common-controls.spec.ts` |
+| RTL | `isMirrored` | same | `styles.spec.ts`, `GridItem.keyboard.spec.ts`, e2e `keyboard-persistence.spec.ts` (mirrored keyboard), `grid.spec.ts` |
+| Server rendering | n/a | seeded width, settling attribute | `ssr.spec.ts` |
+| Styling hooks | `kdl-` classes, CSS custom properties | same | `styles.spec.ts` |
+| Public surface | package exports | `EXPECTED_NAMED_EXPORTS` | `exports.spec.ts`, `check:package-install` |
+| Accessibility | n/a | axe in every fixture state | e2e `a11y.spec.ts` |
+
+## Documented deviations
+
+| Vue | Svelte | Why |
+| --- | --- | --- |
+| Emitted events | Callback props with the same payloads as positional arguments | Svelte 5 has no component events; `GRID_LAYOUT_CALLBACK_EVENTS` and `GRID_ITEM_CALLBACK_EVENTS` tie each callback to its core event |
+| Event bus | none | Callbacks and the grid context cover it |
+| Slots | Snippets | Svelte 5 |
+| Composables take refs | Helpers take a `{ get, set }` accessor | Works with `$state` in a component, a store or a plain object |
+| `compactNow()` returns nothing | Returns the new layout | Harmless addition |
+| No undo shortcut | Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y with `enableUndoRedo` | Keyboard users need a way to undo a keyboard move |
+| Outside drop adds the item | Callback only, the consumer adds the item | Same as Vue; the payload must carry an `i` |
+| `isBounded`, `showGridLines`, `showCloseButton`, `heightMode`, `scrollToItem`, `focusItem` | Planned, not yet in the Svelte package | Listed in `prop-parity.md` as Planned |
+
+A row that is not covered by a test, or a deviation missing from this table, is a defect in the matrix and should be fixed with it.

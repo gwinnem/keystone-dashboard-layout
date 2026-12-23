@@ -1,0 +1,16 @@
+---
+title: API
+description: What the Svelte package exports.
+---
+
+| Export | Kind |
+| --- | --- |
+| `GridLayout`, `GridItem`, `DragHandle`, `CloseButton` | Components |
+| `useGridContext`, `tryGridContext` | The grid context, from inside a grid |
+| `useLayoutStorage`, `useLayoutPresets`, `useAsyncLayoutStorage`, `createLayoutStorage` | [Layout persistence](/svelte/api/layout-persistence/) |
+| `serializeLayout`, `deserializeLayout`, `exportLayoutAsSvg` | Re-exported from the core package |
+| `createAsyncLayoutPersistence`, `createHttpStorage`, `createIndexedDbStorage`, `createMemoryAsyncStorage` | Re-exported from the core package |
+| `GRID_LAYOUT_CALLBACK_EVENTS`, `GRID_ITEM_CALLBACK_EVENTS` | Maps from each callback prop to its core event |
+| `IGridLayoutProps`, `IGridItemProps`, `IGridLayoutApi`, and the callback and context types | Types |
+
+Layout types (`TLayout`, `ILayoutItem`, `ECompactType` and so on) come from `keystone-dashboard-layout-core`.

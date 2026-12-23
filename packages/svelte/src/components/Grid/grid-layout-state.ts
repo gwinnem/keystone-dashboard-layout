@@ -13,6 +13,8 @@ import {
 } from 'keystone-dashboard-layout-core';
 import type { ECompactType, ICompactor, ILayoutItem, ISwapDragState, TCollisionMode, TLayout } from 'keystone-dashboard-layout-core';
 import { calcSpanPx } from './grid-item-position';
+import { groupMovePassengers, groupResizePassengers } from './grid-group';
+import type { TStartPositions, TStartSizes } from './grid-group';
 
 /** The container width used until the grid has been measured (the React package seeds the same value). */
 export const SEED_CONTAINER_WIDTH = 100;
@@ -118,6 +120,9 @@ export interface IItemOperationOverrides {
  * An `isStatic: false` override makes a layout entry that is marked static movable for this call. The core `moveElement` refuses
  * to move any entry marked static, so the copy is un-marked while it moves and marked again afterwards; the entry therefore stays
  * static in the returned layout and the compaction after the move still treats it as an anchor.
+ *
+ * With `group` (where the selected items stood when the group move began) the other selected items move by the same distance as
+ * the clamped target of this item, so the group keeps its shape; see `groupMovePassengers`.
  */
 export function applyMove(
   layout: TLayout,
@@ -127,6 +132,7 @@ export function applyMove(
   settings: IGridOperationSettings,
   overrides: IItemOperationOverrides = {},
   swapState?: ISwapDragState,
+  group?: TStartPositions,
 ): IGridOperationResult | null {
   const copy = cloneLayout(layout);
   const item = getLayoutItem(copy, id);
@@ -137,6 +143,13 @@ export function applyMove(
   }
   const targetX = clamp(x, 0, Math.max(0, settings.colNum - item.w));
   const targetY = clamp(y, 0, Math.max(0, (settings.maxRows ?? Infinity) - item.h));
+  if(group) {
+    groupMovePassengers(copy, id, group, targetX, targetY, settings).forEach((position, passengerId) => {
+      const passenger = getLayoutItem(copy, passengerId) as ILayoutItem;
+      passenger.x = position.x;
+      passenger.y = position.y;
+    });
+  }
   if(entryIsStatic) {
     item.isStatic = false;
   }
@@ -154,6 +167,9 @@ export function applyMove(
  * Resizes one item to a size in grid units and returns the new, compacted layout, or `null` when the id is unknown or the item is
  * static. The size respects the item's `minW`/`maxW`/`minH`/`maxH`, a minimum of one cell, and the columns to the right of it.
  * Nothing is mutated.
+ *
+ * With `group` (how large the selected items were when the group resize began) the other selected items grow or shrink by the
+ * same number of cells as this one, within their own limits; see `groupResizePassengers`.
  */
 export function applyResize(
   layout: TLayout,
@@ -163,6 +179,7 @@ export function applyResize(
   settings: IGridOperationSettings,
   overrides: IItemOperationOverrides = {},
   position?: { x: number; y: number },
+  group?: TStartSizes,
 ): IGridOperationResult | null {
   const copy = cloneLayout(layout);
   const item = getLayoutItem(copy, id);
@@ -180,6 +197,13 @@ export function applyResize(
   item.h = clamp(h, minH, Math.max(minH, maxH));
   item.x = clamp(targetX, 0, Math.max(0, settings.colNum - item.w));
   item.y = targetY;
+  if(group) {
+    groupResizePassengers(copy, id, group, item.w, item.h, settings).forEach((size, passengerId) => {
+      const passenger = getLayoutItem(copy, passengerId) as ILayoutItem;
+      passenger.w = size.w;
+      passenger.h = size.h;
+    });
+  }
   const compacted = resolveCompactor(settings.compactType, settings.compactor).compact(copy, settings.colNum, { compactType: settings.compactType });
   return { layout: compacted, item: getLayoutItem(compacted, id) as ILayoutItem };
 }
