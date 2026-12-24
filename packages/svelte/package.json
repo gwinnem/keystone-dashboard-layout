@@ -70,6 +70,8 @@
     "test:e2e:report": "playwright show-report",
     "check:bundle-size": "node scripts/check-bundle-size.js",
     "check:package-install": "node scripts/check-package-install.js",
+    "check:consumer-vite": "node scripts/check-consumer-build.js vite",
+    "check:consumer-sveltekit": "node scripts/check-consumer-build.js sveltekit",
     "changeset": "node ../../scripts/changeset.mjs"
   },
   "dependencies": {

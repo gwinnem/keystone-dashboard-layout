@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ECompactType } from 'keystone-dashboard-layout-core';
-import type { TLayout } from 'keystone-dashboard-layout-core';
+import type { ICompactor, TLayout } from 'keystone-dashboard-layout-core';
 import { alignSelection, distributeSelection } from '../../src/components/Grid/grid-align';
 import type { IAlignSettings } from '../../src/components/Grid/grid-align';
 
@@ -78,6 +78,20 @@ describe('alignSelection', () => {
   it('lets selected items overlap each other when collisions are prevented', () => {
     const layout: TLayout = [{ i: 'a', x: 0, y: 0, w: 2, h: 2 }, { i: 'b', x: 4, y: 0, w: 2, h: 2 }];
     expect(find(alignSelection(layout, ['a', 'b'], 'left', settings({ preventCollision: true })), 'b')?.x).toBe(0);
+  });
+
+  it('does not count the item itself as an obstacle, only the items that are not selected', () => {
+    // b would land on columns 2 to 3 of row 3. That overlaps its own old place (columns 3 to 4) and d, which is not selected.
+    const layout: TLayout = [{ i: 'a', x: 2, y: 0, w: 2, h: 2 }, { i: 'b', x: 3, y: 3, w: 2, h: 1 }, { i: 'd', x: 2, y: 3, w: 1, h: 1 }];
+    expect(alignSelection(layout, ['a', 'b'], 'left', settings({ preventCollision: true }))).toBeNull();
+    expect(find(alignSelection(layout, ['a', 'b'], 'left', settings({ preventCollision: false })), 'b')?.x).toBe(2);
+  });
+
+  it('tells the compactor the column count and the compact type', () => {
+    const compact = vi.fn((layout: TLayout) => layout);
+    const compactor: ICompactor = { type: 'spy', compact };
+    alignSelection(base(), ['a', 'b'], 'top', settings({ colNum: 8, compactType: ECompactType.HORIZONTAL, compactor }));
+    expect(compact).toHaveBeenCalledWith(expect.any(Array), 8, { compactType: ECompactType.HORIZONTAL });
   });
 
   it('compacts afterwards', () => {

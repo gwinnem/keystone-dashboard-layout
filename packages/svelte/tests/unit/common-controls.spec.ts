@@ -7,6 +7,7 @@ import { CloseButton, DragHandle } from '../../src/index';
 import type { IGridLayoutApi } from '../../src/index';
 import MethodGrid from '../fixtures/MethodGrid.svelte';
 import TestGridWithClose from '../fixtures/TestGridWithClose.svelte';
+import TestGridWithHandle from '../fixtures/TestGridWithHandle.svelte';
 
 describe('DragHandle', () => {
   it('renders the default glyph and label inside the shared markup', () => {
@@ -28,6 +29,68 @@ describe('DragHandle', () => {
   it('makes the glyph a plain button that submits nothing', () => {
     const { container } = render(DragHandle);
     expect(container.querySelector('button')?.getAttribute('type')).toBe('button');
+  });
+});
+
+/** Fires a real pointer press, move and release on `target`, the way a mouse reaches the item's drag engine. */
+function pointerDrag(target: HTMLElement, dx: number, pointerId: number): void {
+  const fire = (type: string, x: number): void => {
+    const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: x, clientY: 0 });
+    Object.defineProperty(event, 'pointerId', { value: pointerId });
+    Object.defineProperty(event, 'pointerType', { value: 'mouse' });
+    target.dispatchEvent(event);
+  };
+  fire('pointerdown', 0);
+  fire('pointermove', dx);
+  fire('pointerup', dx);
+}
+
+describe('DragHandle with dragAllowFrom', () => {
+  beforeEach(() => {
+    // 12 columns and a 10px margin make one column step 100px.
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(1210);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const layout = (): TLayout => [{ i: 'a', x: 0, y: 0, w: 2, h: 2 }];
+
+  it('does not start a drag from the item body', async () => {
+    const onMoved = vi.fn();
+    const { getByTestId } = render(TestGridWithHandle, { props: { layout: layout(), onMoved } });
+    pointerDrag(getByTestId('body-a'), 200, 1);
+    await tick();
+    expect(onMoved).not.toHaveBeenCalled();
+  });
+
+  it('starts a drag from the handle', async () => {
+    const onMoved = vi.fn();
+    const { container } = render(TestGridWithHandle, { props: { layout: layout(), onMoved } });
+    pointerDrag(container.querySelector('.kdl-draggable-handle') as HTMLElement, 200, 2);
+    await tick();
+    expect(onMoved).toHaveBeenCalledTimes(1);
+    expect(onMoved).toHaveBeenCalledWith('a');
+  });
+
+  it('gives every item its own handle with an accessible name', () => {
+    const { container } = render(TestGridWithHandle, { props: { layout: [...layout(), { i: 'b', x: 4, y: 0, w: 2, h: 2 }] } });
+    const handles = container.querySelectorAll('.kdl-draggable-handle');
+    expect(handles).toHaveLength(2);
+    for(const found of handles) {
+      expect(found.getAttribute('aria-label')).toBe('Drag to move');
+    }
+  });
+});
+
+describe('standalone controls are optional', () => {
+  it('renders no drag handle and no custom close button unless the consumer places one', () => {
+    const { container } = render(MethodGrid, { props: { initial: [{ i: 'a', x: 0, y: 0, w: 2, h: 2 }], showMaximizeButton: true } });
+    expect(container.querySelector('[data-grid-item-id="a"]')).not.toBeNull();
+    expect(container.querySelector('.kdl-draggable-handle')).toBeNull();
+    expect(container.querySelector('.kdl-drag-element-text')).toBeNull();
+    expect(container.querySelector('.kdl-custom-close-button')).toBeNull();
   });
 });
 

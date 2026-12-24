@@ -49,6 +49,7 @@
     buildRootClass,
     buildRootStyle,
     calcContainerHeight,
+    calcGridLineSizes,
     calcItemPixelSize,
     compactToLayout,
     duplicateLayoutItem,
@@ -82,6 +83,7 @@
     resizeHandles = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'],
     showResizeHandles = false,
     resizeHandleColor = 'rgb(94 94 94 / 45%)',
+    showGridLines = false,
     isMirrored = false,
     borderRadiusPx = 10,
     useBorderRadius = false,
@@ -176,6 +178,8 @@
   const workingLayout = $derived(compactToLayout(validLayout, effectiveCols, compactType, compactor));
   const containerHeight = $derived(calcContainerHeight(workingLayout, rowHeight, margin));
   const strategy = $derived(positionStrategy ?? getPositionStrategy(useCssTransforms));
+  /** The pitch of the grid lines; `undefined` while `showGridLines` is off, so the custom properties are only set when used. */
+  const gridLineSizes = $derived(showGridLines ? calcGridLineSizes(containerWidth, effectiveCols, rowHeight, margin) : undefined);
 
   // Writes the compacted layout back to the bound `layout` once it differs, then tells the consumer. The write makes the next
   // compaction a no-op, so this settles after one pass.
@@ -794,9 +798,9 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   bind:this={rootElement}
-  class={[buildRootClass(className), activeGesture !== null && 'kdl-grid-layout--active-drag', maximized !== null && 'kdl-grid-layout--maximized']}
+  class={[buildRootClass(className, showGridLines), activeGesture !== null && 'kdl-grid-layout--active-drag', maximized !== null && 'kdl-grid-layout--maximized']}
   data-kdl-settling={settled ? undefined : ''}
-  style={buildRootStyle(autoSize, containerHeight, transitionDurationMs, transitionTimingFunction)}
+  style={buildRootStyle(autoSize, containerHeight, transitionDurationMs, transitionTimingFunction, gridLineSizes)}
   bind:clientWidth={measuredWidth}
   bind:clientHeight={measuredHeight}
   onclick={onRootClick}

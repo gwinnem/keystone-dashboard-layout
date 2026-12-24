@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { tick } from 'svelte';
 import { render, screen } from '@testing-library/svelte';
+import { DEFAULT_ARIA_LABELS } from 'keystone-dashboard-layout-core';
 import type { TLayout } from 'keystone-dashboard-layout-core';
 import { GridItem } from '../../src/index';
 import { unknownItemMessage } from '../../src/components/Grid/grid-item-position';
@@ -193,6 +194,36 @@ describe('GridItem: accessibility', () => {
     const { container } = render(TestGrid, { props: { layout: layoutOf(), ariaLabels: { itemRoleDescription: 'Flyttbar', moveInstruction: 'Flytt' } } });
     expect(item(container).getAttribute('aria-roledescription')).toBe('Flyttbar');
     expect(container.querySelector('.kdl-visually-hidden')?.textContent).toBe('Flytt Press shift plus arrow keys to resize.');
+  });
+});
+
+describe('GridItem: ARIA labels merge defaults, grid labels, then item labels', () => {
+  it('takes every label from the core defaults when none is given', () => {
+    const { container } = render(TestGrid, { props: { layout: layoutOf() } });
+    expect(item(container).getAttribute('aria-roledescription')).toBe(DEFAULT_ARIA_LABELS.itemRoleDescription);
+    expect(container.querySelector('.kdl-visually-hidden')?.textContent).toBe(`${DEFAULT_ARIA_LABELS.moveInstruction} ${DEFAULT_ARIA_LABELS.resizeInstruction}`);
+  });
+
+  it('lets a grid label override only the keys it sets', () => {
+    const { container } = render(TestGrid, { props: { layout: layoutOf(), ariaLabels: { moveInstruction: 'Grid move' } } });
+    expect(container.querySelector('.kdl-visually-hidden')?.textContent).toBe(`Grid move ${DEFAULT_ARIA_LABELS.resizeInstruction}`);
+    expect(item(container).getAttribute('aria-roledescription')).toBe(DEFAULT_ARIA_LABELS.itemRoleDescription);
+  });
+
+  it('lets an item label override the grid label for its own keys only', () => {
+    const layout: TLayout = [{ i: 'a', x: 0, y: 0, w: 2, h: 2, ariaLabels: { moveInstruction: 'Item move' } }, { i: 'b', x: 2, y: 0, w: 2, h: 2 }];
+    const { container } = render(TestGrid, { props: { layout, ariaLabels: { moveInstruction: 'Grid move', itemRoleDescription: 'Grid role' } } });
+    expect(container.querySelector('#kdl-grid-item-instructions-a')?.textContent).toBe(`Item move ${DEFAULT_ARIA_LABELS.resizeInstruction}`);
+    expect(item(container, 'a').getAttribute('aria-roledescription')).toBe('Grid role');
+    expect(container.querySelector('#kdl-grid-item-instructions-b')?.textContent).toBe(`Grid move ${DEFAULT_ARIA_LABELS.resizeInstruction}`);
+  });
+
+  it('does not change the label objects it is given', () => {
+    const gridLabels = { moveInstruction: 'Grid move' };
+    const itemLabels = { resizeInstruction: 'Item resize' };
+    render(TestGrid, { props: { layout: [{ i: 'a', x: 0, y: 0, w: 2, h: 2, ariaLabels: itemLabels }], ariaLabels: gridLabels } });
+    expect(gridLabels).toEqual({ moveInstruction: 'Grid move' });
+    expect(itemLabels).toEqual({ resizeInstruction: 'Item resize' });
   });
 });
 

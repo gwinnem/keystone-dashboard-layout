@@ -104,6 +104,22 @@
   content: '\274F';
 }
 
+// showGridLines: faint lines behind the items, one per column and row edge. `GridLayout` sets the pitch on the root as
+// `--kdl-grid-line-column-size` and `--kdl-grid-line-row-size`, from the columns, row height and margin in use. Same rule as the React
+// package. A click on the lines reaches the grid root, so it clears the selection like a click on the bare background.
+.kdl-grid-layout--grid-lines::before {
+  background-image:
+    linear-gradient(to right, rgb(128 128 128 / 30%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(128 128 128 / 30%) 1px, transparent 1px);
+  background-repeat: repeat;
+  background-size: var(--kdl-grid-line-column-size, 1px) var(--kdl-grid-line-row-size, 1px);
+  content: '';
+  height: calc(100% - 5px);
+  margin: 5px;
+  position: absolute;
+  width: calc(100% - 5px);
+}
+
 // showResizeHandles: a visible resize-handle affordance on top of the always-present, invisible `.kdl-resize-hint` hit zones, drawn
 // with a `::after` so the grabbable area is the same either way. Nothing renders unless the item also carries
 // `kdl-grid-item--show-resize-handles`. Same look as the React package: edges get a short centred bar, corners a small square,

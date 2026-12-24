@@ -80,10 +80,59 @@ describe('styles: Svelte-specific rules', () => {
     expect(svelteCss).toMatch(/\.kdl-grid-spacing-indicator \{[^}]*pointer-events: none;/);
   });
 
+  it('raises a grid while one of its items is dragged, so the item paints above a grid it is dragged over', () => {
+    expect(compileMixin('grid-layout-active-drag')).toMatch(/\.kdl-grid-layout--active-drag[^{]*\{[^}]*z-index: \d+/);
+    expect(svelteCss).toContain(compileMixin('grid-layout-active-drag'));
+  });
+
   it('styles the maximized item and the maximize button', () => {
     expect(svelteCss).toContain('.kdl-grid-item--maximized {');
     expect(svelteCss).toContain('.kdl-btn-maximize {');
     expect(svelteCss).toContain('.kdl-grid-item--maximized .kdl-btn-maximize::before {');
+  });
+
+  it('ships the standalone controls block from the shared styles', () => {
+    const block = compileMixin('standalone-controls');
+    expect(block.length).toBeGreaterThan(0);
+    expect(svelteCss).toContain(block);
+  });
+
+  it('does not make the drag handle wrapper a positioning context, so the handle positions against the grid item', () => {
+    const wrapper = /\.kdl-drag-element-text \{([^}]*)\}/.exec(compileMixin('standalone-controls'));
+    expect(wrapper).not.toBeNull();
+    expect(wrapper?.[1]).not.toContain('position');
+    expect(compileMixin('standalone-controls')).toMatch(/\.kdl-draggable-handle \{[^}]*position: absolute;/);
+  });
+
+  it('renders the close button in the flow, without absolute positioning', () => {
+    const button = /\.kdl-custom-close-button \{([^}]*)\}/.exec(compileMixin('standalone-controls'));
+    expect(button).not.toBeNull();
+    expect(button?.[1]).not.toContain('position');
+    expect(button?.[1]).toContain('display: inline-flex');
+  });
+
+  it('draws a visible focus outline on a keyboard-focused item', () => {
+    const rule = /\.kdl-grid-item:focus-visible \{([^}]*)\}/.exec(svelteCss);
+    expect(rule).not.toBeNull();
+    expect(rule?.[1]).toMatch(/outline: 2px solid/);
+    expect(rule?.[1]).not.toMatch(/outline: (none|0)/);
+  });
+
+  it('anchors a mirrored item to the right edge of the container', () => {
+    expect(svelteCss).toMatch(/\.kdl-grid-item--rtl \{[^}]*left: auto;[^}]*right: 0;/);
+  });
+
+  it('moves the maximize button to the leading (left) corner of a mirrored item', () => {
+    expect(svelteCss).toMatch(/\.kdl-btn-maximize \{[^}]*right: 6px;/);
+    expect(svelteCss).toMatch(/\.kdl-grid-item--rtl \.kdl-btn-maximize \{[^}]*left: 6px;[^}]*right: auto;/);
+  });
+
+  it('draws the grid lines from the pitch custom properties, as the React package does', () => {
+    const rule = /\.kdl-grid-layout--grid-lines::before \{([^}]*)\}/.exec(svelteCss);
+    expect(rule).not.toBeNull();
+    expect(rule?.[1]).toContain('background-size: var(--kdl-grid-line-column-size, 1px) var(--kdl-grid-line-row-size, 1px)');
+    expect(rule?.[1]).toContain('position: absolute');
+    expect(reactCss).toContain(`.kdl-grid-layout--grid-lines::before {${rule?.[1]}}`);
   });
 
   it('uses no scoped (hashed) class names', () => {

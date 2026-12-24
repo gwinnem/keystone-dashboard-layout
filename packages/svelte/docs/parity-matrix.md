@@ -25,6 +25,7 @@ documented deviation. Details of each prop are in [`prop-parity.md`](./prop-pari
 | RTL | `isMirrored` | same | `styles.spec.ts`, `GridItem.keyboard.spec.ts`, e2e `keyboard-persistence.spec.ts` (mirrored keyboard), `grid.spec.ts` |
 | Server rendering | n/a | seeded width, settling attribute | `ssr.spec.ts` |
 | Styling hooks | `kdl-` classes, CSS custom properties | same | `styles.spec.ts` |
+| Grid lines | `showGridLines` | same | `GridLayout.gridlines.spec.ts`, `ssr.spec.ts`, `styles.spec.ts`, e2e `gridlines.spec.ts` |
 | Public surface | package exports | `EXPECTED_NAMED_EXPORTS` | `exports.spec.ts`, `check:package-install` |
 | Accessibility | n/a | axe in every fixture state | e2e `a11y.spec.ts` |
 
@@ -39,6 +40,6 @@ documented deviation. Details of each prop are in [`prop-parity.md`](./prop-pari
 | `compactNow()` returns nothing | Returns the new layout | Harmless addition |
 | No undo shortcut | Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y with `enableUndoRedo` | Keyboard users need a way to undo a keyboard move |
 | Outside drop adds the item | Callback only, the consumer adds the item | Same as Vue; the payload must carry an `i` |
-| `isBounded`, `showGridLines`, `showCloseButton`, `heightMode`, `scrollToItem`, `focusItem` | Planned, not yet in the Svelte package | Listed in `prop-parity.md` as Planned |
+| `isBounded`, `showCloseButton`, `heightMode`, `scrollToItem`, `focusItem` | Planned, not yet in the Svelte package | Listed in `prop-parity.md` as Planned |
 
 A row that is not covered by a test, or a deviation missing from this table, is a defect in the matrix and should be fixed with it.

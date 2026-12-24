@@ -103,6 +103,8 @@ export interface IGridLayoutProps extends IGridLayoutCallbacks {
   showResizeHandles?: boolean;
   /** CSS colour of the visible resize handles. Default `'rgb(94 94 94 / 45%)'`. */
   resizeHandleColor?: string;
+  /** Draws visible grid lines behind the items, sized to the columns and rows in use (`--kdl-grid-line-column-size`, `--kdl-grid-line-row-size`). Default `false`. */
+  showGridLines?: boolean;
   /** Mirrors the grid right-to-left. Default `false`. */
   isMirrored?: boolean;
   /** Border radius in pixels, applied when `useBorderRadius` is on. Default `10`. */

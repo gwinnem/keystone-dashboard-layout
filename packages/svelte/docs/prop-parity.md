@@ -49,7 +49,8 @@ Svelte 5 replaces emitted events with callback props, slots with snippets, and `
 | `allowCrossGridDrag`, `layoutId`, `disableExternalDrop` | same | `false`, generated, `false` | Done: registers with the cross-grid registry and unregisters on destroy |
 | `allowOutsideDrop`, `outsideDropWidth`, `outsideDropHeight`, `outsideDropAccept`, `outsideDropMimeType` | same | `false`, `2`, `2`, `null`, `'text/plain'` | Done: live preview; the payload must be a JSON object with an `i`, anything else is ignored |
 | `isBounded` | `isBounded` | `false` | Planned |
-| `showGridLines`, `showCloseButton` | same | `false` | Planned |
+| `showGridLines` | `showGridLines` | `false` | Done: faint lines behind the items, one column and one row apart (`--kdl-grid-line-column-size`, `--kdl-grid-line-row-size`) |
+| `showCloseButton` | `showCloseButton` | `false` | Planned |
 | `heightMode`, responsive props | same | | Planned (S05 and later) |
 
 ## Components and helpers outside the grid

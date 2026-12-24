@@ -5,15 +5,18 @@
    */
   import type { TLayout } from 'keystone-dashboard-layout-core';
   import { GridItem, GridLayout } from '../../src/index';
-  import type { IGridLayoutApi, IGridLayoutProps } from '../../src/index';
+  import type { IGridContext, IGridLayoutApi, IGridLayoutProps } from '../../src/index';
+  import ContextProbe from './ContextProbe.svelte';
 
   interface IMethodGridProps extends Omit<IGridLayoutProps, 'layout'> {
     initial: TLayout;
     onChange?: (layout: TLayout) => void;
     onReady?: (grid: IGridLayoutApi) => void;
+    /** Receives the grid context, so a test can run a drag or resize through `moveItem` and `resizeItem`. */
+    probe?: (context: IGridContext) => void;
   }
 
-  let { initial, onChange, onReady, ...rest }: IMethodGridProps = $props();
+  let { initial, onChange, onReady, probe, ...rest }: IMethodGridProps = $props();
 
   // svelte-ignore state_referenced_locally
   let layout = $state(initial);
@@ -34,4 +37,5 @@
   {#each layout as entry (entry.i)}
     <GridItem i={entry.i} />
   {/each}
+  {#if probe}<ContextProbe {probe} />{/if}
 </GridLayout>

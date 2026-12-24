@@ -47,6 +47,10 @@ describe('commitUndoPoint', () => {
     expect(commitUndoPoint(EMPTY_HISTORY, at(1), -3)).toEqual(EMPTY_HISTORY);
   });
 
+  it('keeps nothing for a limit between zero and one', () => {
+    expect(commitUndoPoint(EMPTY_HISTORY, at(1), 0.5)).toEqual(EMPTY_HISTORY);
+  });
+
   it('keeps exactly one point for a limit of one', () => {
     const history = commitUndoPoint(commitUndoPoint(EMPTY_HISTORY, at(1), 1), at(2), 1);
     expect(history.undo).toEqual([at(2)]);

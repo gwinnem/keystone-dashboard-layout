@@ -15,6 +15,7 @@
    *   ?noexternal=1     with `cross`, the second grid refuses items from the first
    *   ?outside=1        outside drop on, with a draggable source; drops are logged as `dropped <id> <x> <y>`
    *   ?static=1        item `c` is static
+   *   ?gridlines=1      grid lines drawn behind the items
    *   ?persist=1        save, load, clear and preset buttons backed by localStorage; results are logged
    * Buttons drive the imperative methods: `tidy` calls `compactNow()`, `duplicate` calls `duplicateItem('a')`, `undo`, `redo`,
    * `align` (left edges of the selection), `distribute` (horizontal spacing of the selection) and `maximize-a`.
@@ -113,6 +114,7 @@
       compactType={params.get('compact') === 'none' ? ECompactType.NONE : ECompactType.VERTICAL}
       useCssTransforms={params.get('transforms') !== '0'}
       isMirrored={params.get('mirrored') === '1'}
+      showGridLines={params.get('gridlines') === '1'}
       responsive={params.get('responsive') === '1'}
       collisionMode={params.get('collision') === 'swap' ? 'swap' : 'push'}
       multiSelect={params.get('multi') === '1'}

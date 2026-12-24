@@ -40,6 +40,8 @@ describe('isEditableTarget', () => {
     expect(isEditableTarget(document.createElement('button'))).toBe(false);
     expect(isEditableTarget(null)).toBe(false);
     expect(isEditableTarget({} as EventTarget)).toBe(false);
+    // Without a tag name the target is not an element, whatever else it claims.
+    expect(isEditableTarget({ isContentEditable: true } as unknown as EventTarget)).toBe(false);
   });
 });
 

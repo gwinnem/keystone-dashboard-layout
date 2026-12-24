@@ -192,6 +192,15 @@ describe('createOutsideDropController', () => {
     expect(drops).toEqual([]);
   });
 
+  it('stops listening to dragenter and dragleave on detach', () => {
+    const { element, controller, previews } = setup();
+    controller.detach();
+    previews.length = 0;
+    expect(fire(element, 'dragenter').defaultPrevented).toBe(false);
+    fire(element, 'dragleave');
+    expect(previews).toEqual([]);
+  });
+
   it('can detach twice, and attach again', () => {
     const { element, controller, drops } = setup();
     controller.detach();

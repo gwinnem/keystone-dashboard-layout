@@ -50,6 +50,12 @@ describe('placeDroppedItem', () => {
     expect(placed.item).toMatchObject({ x: 0, y: 0 });
   });
 
+  it('tells the compactor the column count and the compact type', () => {
+    const compact = vi.fn((entries: TLayout) => entries);
+    placeDroppedItem([], item, 6, ECompactType.HORIZONTAL, { type: 'spy', compact });
+    expect(compact).toHaveBeenCalledWith(expect.any(Array), 6, { compactType: ECompactType.HORIZONTAL });
+  });
+
   it('does not change the layout it was given', () => {
     const layout: TLayout = [{ i: 'a', x: 0, y: 0, w: 2, h: 1 }];
     placeDroppedItem(layout, item, 4, ECompactType.NONE, null);

@@ -25,6 +25,13 @@ describe('alignmentGuideStyle', () => {
   });
 });
 
+describe('alignmentGuideStyle on a container one pixel wide', () => {
+  it('still measures the columns, which are then half a pixel wide with two columns and no margin', () => {
+    const narrow: IGuideSettings = { colNum: 2, rowHeight: 100, margin: [0, 0], containerWidth: 1, rtl: false };
+    expect(alignmentGuideStyle({ axis: 'x', position: 1 }, narrow)).toBe('left:0.5px;top:0;height:100%;width:1px');
+  });
+});
+
 describe('spacingLabel', () => {
   it('uses the singular for one and the plural otherwise', () => {
     expect(spacingLabel({ axis: 'x', gapStart: 0, gapEnd: 1, distance: 1 })).toBe('1 col');

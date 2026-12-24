@@ -261,7 +261,7 @@ describe('useLayoutPresets', () => {
     expect(onUnknownPreset).toHaveBeenCalledTimes(2);
   });
 
-  it.each([['text that is not JSON', 'nope'], ['an array', '[1]'], ['null', 'null'], ['a number', '5']])('treats %s stored under the key as no presets', (_name, stored) => {
+  it.each([['text that is not JSON', 'nope'], ['an array', '[1]'], ['null', 'null'], ['a number', '5'], ['a string', '"ab"'], ['a boolean', 'true']])('treats %s stored under the key as no presets', (_name, stored) => {
     const presets = useLayoutPresets('p', holder(sample()), { storage: memoryStorage({ p: stored }) });
     expect(presets.listPresets()).toEqual([]);
     expect(presets.hasPreset('x')).toBe(false);

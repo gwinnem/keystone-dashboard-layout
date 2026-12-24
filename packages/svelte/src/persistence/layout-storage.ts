@@ -37,15 +37,12 @@ export interface ILayoutStorageOps {
 }
 
 /**
- * The storage to use: the one passed in, else `window.localStorage`, else `null` (during server rendering, or when the browser
- * refuses access to it, which some privacy settings do by throwing).
+ * The storage to use: the one passed in, else `window.localStorage`, else `null` (during server rendering, where `window` does not
+ * exist and reading it throws, or when the browser refuses access to it, which some privacy settings do by throwing).
  */
 export function resolveStorage(storage?: Storage): Storage | null {
   if(storage) {
     return storage;
-  }
-  if(typeof window === 'undefined') {
-    return null;
   }
   try {
     return window.localStorage;

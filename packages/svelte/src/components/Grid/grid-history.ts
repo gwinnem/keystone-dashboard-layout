@@ -35,18 +35,19 @@ export function sameLayoutContent(a: TLayout, b: TLayout): boolean {
 
 /**
  * Records `before` as an undo point. Filtering out a change that left the layout as it was is the caller's job (see
- * `sameLayoutContent`). A new point clears the redo stack, and the oldest point is dropped once there are more than `limit`.
+ * `sameLayoutContent`). A new point clears the redo stack, and the oldest points are dropped so that no more than `limit` are kept.
  *
  * @param history The history so far.
  * @param before The layout as it stood before the change.
- * @param limit The most undo points to keep; a value below 1 keeps none.
+ * @param limit The most undo points to keep; a value below 1 keeps none. It is checked on its own because `slice(-limit)` would
+ *   keep everything for a limit between 0 and 1.
  */
 export function commitUndoPoint(history: IHistory, before: TLayout, limit: number): IHistory {
   if(limit < 1) {
     return { undo: [], redo: [] };
   }
   const undo = [...history.undo, cloneLayout(before)];
-  return { undo: undo.length > limit ? undo.slice(undo.length - limit) : undo, redo: [] };
+  return { undo: undo.slice(-limit), redo: [] };
 }
 
 /** The result of an undo or a redo: the layout to show and the history after the step. */

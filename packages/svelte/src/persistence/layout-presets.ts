@@ -30,7 +30,8 @@ function readPresets(storage: Storage | undefined, key: string): Record<string, 
   return withStorage(
     storage,
     target => {
-      const parsed: unknown = JSON.parse(target.getItem(key) ?? 'null');
+      // A key that is not stored reads as the text `null`, which parses to `null` and so counts as no presets.
+      const parsed: unknown = JSON.parse(String(target.getItem(key)));
       return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed) ? (parsed as Record<string, string>) : {};
     },
     {},

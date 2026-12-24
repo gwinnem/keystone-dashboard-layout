@@ -77,7 +77,7 @@ export function clearSelection(state: ISelectionState): ISelectionUpdate {
 export function pruneSelection(state: ISelectionState, layout: TLayout): ISelectionUpdate {
   const present = new Set(layout.map(item => item.i));
   const ids = state.ids.filter(id => present.has(id));
-  const anchor = state.anchor !== null && present.has(state.anchor) ? state.anchor : null;
+  const anchor = layout.some(item => item.i === state.anchor) ? state.anchor : null;
   return { state: { ids, anchor }, changed: ids.length !== state.ids.length };
 }
 

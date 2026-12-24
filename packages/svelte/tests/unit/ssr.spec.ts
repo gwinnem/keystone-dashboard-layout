@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
+import type { TLayout } from 'keystone-dashboard-layout-core';
 import TestGrid from '../fixtures/TestGrid.svelte';
 import TestGridWithClose from '../fixtures/TestGridWithClose.svelte';
 
@@ -45,6 +46,19 @@ describe('server rendering', () => {
     expect(body).toContain('tabindex="0"');
   });
 
+  it('renders the grid-line class and pitch properties on the server when showGridLines is on', () => {
+    const { body } = render(TestGrid, { props: { layout, showGridLines: true, colNum: 4 } });
+    expect(body).toContain('kdl-grid-layout--grid-lines');
+    expect(body).toContain('--kdl-grid-line-column-size:22.5px');
+    expect(body).toContain('--kdl-grid-line-row-size:160px');
+  });
+
+  it('renders no grid lines by default', () => {
+    const { body } = render(TestGrid, { props: { layout } });
+    expect(body).not.toContain('kdl-grid-layout--grid-lines');
+    expect(body).not.toContain('--kdl-grid-line');
+  });
+
   it('renders an empty layout', () => {
     const { body } = render(TestGrid, { props: { layout: [] } });
     expect(body).toContain('kdl-grid-layout');
@@ -59,6 +73,28 @@ describe('server rendering', () => {
   it('renders a close button inside a grid with the grid label', () => {
     const { body } = render(TestGridWithClose, { props: { layout, ariaLabels: { closeButton: 'Grid close' } } });
     expect(body).toContain('aria-label="Grid close"');
+  });
+
+  it('imports the package entry without touching window or localStorage', async () => {
+    // There is no `window` here, so any access at import time would throw a ReferenceError.
+    const library = await import('../../src/index');
+    expect(typeof library.useLayoutStorage).toBe('function');
+    expect(typeof library.useLayoutPresets).toBe('function');
+  });
+
+  it('does nothing, and does not throw, when storage is used without a browser', async () => {
+    const { createLayoutStorage, useLayoutPresets } = await import('../../src/index');
+    let current: TLayout = layout;
+    const accessor = { get: () => current, set: (next: TLayout) => { current = next; } };
+    const ops = createLayoutStorage('k', accessor);
+    expect(ops.save()).toBe(false);
+    expect(ops.load()).toBe(false);
+    expect(ops.clear()).toBe(false);
+    expect(ops.hasSaved()).toBe(false);
+    expect(current).toBe(layout);
+    const presets = useLayoutPresets('p', accessor);
+    expect(presets.savePreset('x')).toBe(false);
+    expect(presets.listPresets()).toEqual([]);
   });
 
   it('renders the same markup twice for the same input, so hydration has nothing to correct', () => {

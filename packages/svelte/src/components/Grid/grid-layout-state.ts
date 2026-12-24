@@ -1,6 +1,7 @@
 import {
   ECompactType as CompactType,
   EErrorMessage,
+  calcColWidth,
   clamp,
   cloneLayout,
   correctBounds,
@@ -40,20 +41,47 @@ export function calcContainerHeight(layout: TLayout, rowHeight: number, margin: 
   return Math.round(getBottomYCoordinate(layout) * (rowHeight + margin[1]) + margin[1]);
 }
 
-/** The inline style of the grid's root element: the auto-size height, when on, and the transition custom properties. */
-export function buildRootStyle(autoSize: boolean, containerHeight: number, transitionDurationMs: number, transitionTimingFunction: string): string {
+/** The pitch of the grid lines in pixels: the distance from one line to the next, across and down. */
+export interface IGridLineSizes {
+  /** One column plus one horizontal margin. */
+  column: number;
+  /** One row plus one vertical margin. */
+  row: number;
+}
+
+/**
+ * The pitch of the grid lines for the columns, row height and margin in use: a column and a row, each plus its margin, so the lines
+ * fall on the cell edges items snap to. `colNum` is the column count actually in use (the active breakpoint's, when responsive).
+ */
+export function calcGridLineSizes(containerWidth: number, colNum: number, rowHeight: number, margin: [number, number]): IGridLineSizes {
+  return { column: calcColWidth(containerWidth, margin[0], colNum) + margin[0], row: rowHeight + margin[1] };
+}
+
+/**
+ * The inline style of the grid's root element: the auto-size height, when on, the transition custom properties and, when
+ * `gridLineSizes` is given, the grid-line custom properties (`--kdl-grid-line-column-size`, `--kdl-grid-line-row-size`).
+ */
+export function buildRootStyle(
+  autoSize: boolean,
+  containerHeight: number,
+  transitionDurationMs: number,
+  transitionTimingFunction: string,
+  gridLineSizes?: IGridLineSizes,
+): string {
   return [
     autoSize ? `height:${containerHeight}px` : '',
     `--kdl-transition-duration:${transitionDurationMs}ms`,
     `--kdl-transition-timing:${transitionTimingFunction}`,
+    gridLineSizes ? `--kdl-grid-line-column-size:${gridLineSizes.column}px` : '',
+    gridLineSizes ? `--kdl-grid-line-row-size:${gridLineSizes.row}px` : '',
   ]
     .filter(part => part !== '')
     .join(';');
 }
 
-/** The class list of the grid's root element. */
-export function buildRootClass(extraClass: string | undefined): string {
-  return ['kdl-grid-layout', extraClass ?? ''].filter(part => part !== '').join(' ');
+/** The class list of the grid's root element; `kdl-grid-layout--grid-lines` is added when the grid lines are on. */
+export function buildRootClass(extraClass: string | undefined, showGridLines = false): string {
+  return ['kdl-grid-layout', showGridLines ? 'kdl-grid-layout--grid-lines' : '', extraClass ?? ''].filter(part => part !== '').join(' ');
 }
 
 /** Picks the compactor: a custom one wins, otherwise the built-in one for `compactType`. */

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import * as core from 'keystone-dashboard-layout-core';
 import { EGridItemEvent, EGridLayoutEvent } from 'keystone-dashboard-layout-core';
+import type { TLayout } from 'keystone-dashboard-layout-core';
 import * as library from '../../src/index';
 import { EXPECTED_NAMED_EXPORTS } from '../../scripts/expected-exports.js';
 
@@ -45,6 +47,35 @@ describe('public exports', () => {
   it('does not leak internals such as the cross-grid registry', () => {
     expect(library).not.toHaveProperty('registerCrossGridZone');
     expect(library).not.toHaveProperty('findCrossGridZoneAt');
+  });
+});
+
+describe('serialization and SVG export re-used from core', () => {
+  const layout = (): TLayout => [
+    { i: 'a', x: 0, y: 0, w: 2, h: 2 },
+    { i: 'b', x: 2, y: 0, w: 1, h: 3 },
+  ];
+
+  it.each(['serializeLayout', 'deserializeLayout', 'exportLayoutAsSvg'] as const)('re-exports %s unchanged, not a wrapper', name => {
+    expect(library[name]).toBe(core[name]);
+  });
+
+  it('keeps the JSON shape a plain array that the other framework packages read', () => {
+    const json = library.serializeLayout(layout());
+    expect(Array.isArray(JSON.parse(json))).toBe(true);
+    expect(library.deserializeLayout(json)).toEqual(layout());
+    expect(library.deserializeLayout(JSON.stringify(layout()))).toEqual(layout());
+  });
+
+  it('reads nothing from text that is not a layout', () => {
+    expect(library.deserializeLayout(null)).toBeNull();
+    expect(library.deserializeLayout('not json')).toBeNull();
+  });
+
+  it('exports an empty layout as a valid SVG', () => {
+    const svg = library.exportLayoutAsSvg([], { colNum: 12, rowHeight: 50, margin: [10, 10], containerWidth: 1000 });
+    expect(svg.startsWith('<svg')).toBe(true);
+    expect(svg).toContain('</svg>');
   });
 });
 
