@@ -70,6 +70,12 @@ const noindexRoutes = fs.existsSync(noindexRoutesPath)
 // which is all this needs.
 const ANGULAR_EXAMPLES_APP_URL = process.env.NODE_ENV === 'production' ? `https://kdla.winnem.tech` : `http://localhost:4200`;
 
+// Svelte's examples live in the standalone svelte-examples-app (routed by the URL hash, `#/<slug>`), uploaded by hand to this path of
+// the docs domain; its vite.config.ts builds with the same base. Same dev-vs-prod split as above. The slugs are those of
+// svelte-examples-app/src/examples.ts. The Svelte MDX pages link to the production address directly, since they are not processed by
+// this file.
+const SVELTE_EXAMPLES_APP_URL = process.env.NODE_ENV === 'production' ? `https://kdl.winnem.tech/svelte-examples` : `http://localhost:4300`;
+
 export default defineConfig({
   // Confirmed production domain: https://kdl.winnem.tech — unlocks three
   // separate, previously-missing pieces of SEO infrastructure, confirmed
@@ -570,8 +576,8 @@ export default defineConfig({
             },
           ],
         },
-        // Svelte docs: Guide, Features, Components and API pages. Examples live in the standalone svelte-examples-app (see its README),
-        // so there is no Examples group here.
+        // Svelte docs: Guide, Features, Components and API pages. The examples live in the standalone svelte-examples-app (see its
+        // README); the Examples group links out to it, and each page links to the example of its own feature.
         {
           label: 'Svelte',
           items: [
@@ -596,6 +602,7 @@ export default defineConfig({
                 { label: 'GridLayout props', slug: 'svelte/components/grid-layout/props' },
                 { label: 'GridLayout callbacks & methods', slug: 'svelte/components/grid-layout/callbacks-methods' },
                 { label: 'GridItem props', slug: 'svelte/components/grid-item/props' },
+                { label: 'Snippets', slug: 'svelte/components/snippets' },
                 { label: 'DragHandle', slug: 'svelte/components/drag-handle' },
                 { label: 'CloseButton', slug: 'svelte/components/close-button' },
                 { label: 'Styling', slug: 'svelte/components/styling' },
@@ -606,6 +613,28 @@ export default defineConfig({
               items: [
                 { label: 'Overview', slug: 'svelte/api' },
                 { label: 'Layout persistence', slug: 'svelte/api/layout-persistence' },
+              ],
+            },
+            {
+              label: 'Examples',
+              items: [
+                { label: 'Gallery', link: `${SVELTE_EXAMPLES_APP_URL}/` },
+                { label: 'Basic drag and resize', link: `${SVELTE_EXAMPLES_APP_URL}/#/basic-drag-resize` },
+                { label: 'Compaction and collisions', link: `${SVELTE_EXAMPLES_APP_URL}/#/compaction` },
+                { label: 'Multi-select, align and distribute', link: `${SVELTE_EXAMPLES_APP_URL}/#/multi-select` },
+                { label: 'Guides and snapping', link: `${SVELTE_EXAMPLES_APP_URL}/#/guides-snapping` },
+                { label: 'Grid lines', link: `${SVELTE_EXAMPLES_APP_URL}/#/grid-lines` },
+                { label: 'Undo and redo', link: `${SVELTE_EXAMPLES_APP_URL}/#/undo-redo` },
+                { label: 'Save, load and presets', link: `${SVELTE_EXAMPLES_APP_URL}/#/save-load` },
+                { label: 'Drag between grids', link: `${SVELTE_EXAMPLES_APP_URL}/#/cross-grid` },
+                { label: 'Drop from outside', link: `${SVELTE_EXAMPLES_APP_URL}/#/outside-drop` },
+                { label: 'Maximize and restore', link: `${SVELTE_EXAMPLES_APP_URL}/#/maximize` },
+                { label: 'Mirrored (right to left)', link: `${SVELTE_EXAMPLES_APP_URL}/#/mirrored-rtl` },
+                { label: 'Drag handle and close button', link: `${SVELTE_EXAMPLES_APP_URL}/#/handle-and-close` },
+                { label: 'Localised ARIA labels', link: `${SVELTE_EXAMPLES_APP_URL}/#/aria-labels` },
+                { label: 'Responsive breakpoints', link: `${SVELTE_EXAMPLES_APP_URL}/#/responsive` },
+                { label: 'Styling', link: `${SVELTE_EXAMPLES_APP_URL}/#/styling` },
+                { label: 'Export as SVG', link: `${SVELTE_EXAMPLES_APP_URL}/#/svg-export` },
               ],
             },
           ],

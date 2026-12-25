@@ -29,6 +29,9 @@ export default defineConfig({
   // `vite preview` serves the production build of the fixture, which is what the e2e run uses; same port as the dev server.
   preview: {
     open: false,
+    // The IPv4 loopback address, not `localhost`: Firefox can try `::1` first and get a refused connection on the first page load, so the
+    // server, the Playwright `baseURL` and the server's readiness URL all name `127.0.0.1`.
+    host: '127.0.0.1',
     port: Number(process.env.E2E_PORT ?? 5186),
     strictPort: true,
   },

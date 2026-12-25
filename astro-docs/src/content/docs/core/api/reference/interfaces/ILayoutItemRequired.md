@@ -1,42 +1,32 @@
 ---
 editUrl: false
 title: "ILayoutItemRequired"
-description: "`vue-ts-responsive-grid-layout/core` — the pure grid-layout math this library's own Vue and React components are both built on, with zero framework…"
+description: "`keystone-dashboard-layout-core` — the public entry point. The framework-agnostic grid-layout engine behind the Vue, React and Angular packages in this…"
 ---
 
-`vue-ts-responsive-grid-layout/core` — the pure grid-layout math this
-library's own Vue and React components are both built on, with zero
-framework dependency for the vast majority of it (every function
-takes plain data in, returns plain data out, no live DOM/browser
-requirement). Usable standalone too: validating a layout
-server-side, computing collisions/compaction for a batch job, or
-building an entirely different UI layer on top of the same
-algorithms, without installing Vue, React, or mounting any component
-at all.
+`keystone-dashboard-layout-core` — the public entry point.
 
-Every export here is re-exported from every other file that already
-imported it before this entry point existed — this file adds a new
-*public* door into code that was already internally shared and
-already framework-free, not new logic. See `docs/REFACTORING.md` for
-the import-path audit that confirmed nothing in this dependency
-graph reaches into `@/components`'s own Vue component code (every
-import of a layout/breakpoint type goes directly to its defining
-file, e.g. `@/components/Grid/layout-definition`, never through the
-main barrel) — the thing that would otherwise silently pull the
-entire component tree into what's supposed to be a framework-free
-bundle.
+The framework-agnostic grid-layout engine behind the Vue, React and Angular packages in this monorepo (and the one a
+further framework package builds on). Almost everything here takes plain data in and returns plain data out, with no
+framework dependency and no live DOM, so it is also usable on its own: validating a layout server-side, computing
+collisions or compaction for a batch job, or building a different UI layer on the same algorithms.
 
-One deliberate exception to the "no live browser needed" promise
-above: `createNativeDraggable`/`createNativeResizable`/
-`createNativeAutoScroll` (from `native-interaction.ts`) need a real
-DOM to do anything at all — kept here rather than duplicated into
-each framework package specifically because they're genuinely
-framework-agnostic (built on the plain Pointer Events API, no
-Vue/React-specific code whatsoever), so both packages share this one
-implementation. Still excludes what's tied to a *component's own*
-lifecycle rather than being reusable as-is: DOM measurement
-(`DOM.ts`), and the cross-grid registry (a runtime coordination
-singleton tied to component mount/unmount, not a pure calculation).
+Two kinds of export need a browser, and are documented as such where they are exported:
+
+- `createNativeDraggable`/`createNativeResizable`/`createNativeAutoScroll` (from `native-interaction.ts`) are built on the
+  plain Pointer Events API and need a real DOM to do anything at all. They live here rather than in each framework package
+  because they contain no framework-specific code, so every wrapper shares one implementation.
+- `addWindowEventListener`/`removeWindowEventListener` (from `DOM.ts`) guard against a missing `window`, so they are safe to
+  import during server-side rendering.
+
+One thing is deliberately NOT exported from this barrel: the cross-grid registry (`registerCrossGridZone`,
+`findCrossGridZoneAt`). It is a runtime coordination singleton tied to a component's mount/unmount, not a pure
+calculation, and it is published as its own subpath instead (`keystone-dashboard-layout-core/gridlayout/helpers/cross-grid-registry`)
+so every package shares one instance of it. Its payload types (`ICrossGridZone` and friends) are exported from here.
+
+The event-name enums (`EGridItemEvent`, `EGridLayoutEvent`) keep the string values the Vue package emits (for example
+`update:layout`, Vue's `v-model` convention). A wrapper that reports changes through callback props rather than emitted
+events does not need them, but they are part of the public surface because the Vue package re-exports them.
 
 ## Extended by
 

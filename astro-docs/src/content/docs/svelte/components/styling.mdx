@@ -13,6 +13,7 @@ selector overrides any rule.
 | `--kdl-transition-duration` | `200ms` | Duration of item position and size transitions. |
 | `--kdl-transition-timing` | `ease` | Timing function of those transitions. |
 | `--kdl-resize-handle-color` | `rgb(94 94 94 / 45%)` | Colour of the visible resize handles. |
+| `--kdl-grid-line-column-size`, `--kdl-grid-line-row-size` | `1px` | Distance between the grid lines; set only while `showGridLines` is on. |
 
 The grid sets the first two from `transitionDurationMs` and `transitionTimingFunction`, and the third from `resizeHandleColor`.
 
@@ -27,4 +28,8 @@ The grid sets the first two from `transitionDurationMs` and `transitionTimingFun
 | `kdl-drag-element-text`, `kdl-draggable-handle` | `DragHandle`. |
 | `kdl-custom-close-button`, `kdl-custom-close-button-icon` | `CloseButton`. |
 
+The grid's root also carries `kdl-grid-layout--active-drag` while an item is dragged or resized, `kdl-grid-layout--maximized` while an item is maximized and `kdl-grid-layout--grid-lines` with `showGridLines`.
+
 While the grid has not yet measured its width it carries `data-kdl-settling`, which turns item transitions off.
+
+Live example: [styling](https://kdl.winnem.tech/svelte-examples/#/styling).

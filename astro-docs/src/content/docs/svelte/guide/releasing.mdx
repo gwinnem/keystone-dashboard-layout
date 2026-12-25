@@ -3,15 +3,58 @@ title: Releasing
 description: The manual release checklist for the Svelte package.
 ---
 
-The Svelte package is published by hand. Do not add publish, minify or obfuscate steps to CI for it.
+The Svelte package is published by hand. CI publishes nothing: the `Release checks` workflow only runs the gates, and there is no
+publish, minify or obfuscate step in any workflow. Every command runs from the repository root.
 
 ## 1.0 checklist
 
-1. The unit suite with coverage, the mutation run (no surviving mutants) and the end-to-end suite are green.
-2. `build` produces `dist` and `dist/style.css`.
-3. `check:bundle-size` and `check:package-install` pass: the second one packs the package, installs it in a clean project and
-   imports every export.
-4. A changeset describes the release, and `CHANGELOG.md` is updated by `changeset version`.
-5. The documentation pages and the parity matrix match the code.
-6. Publish `keystone-dashboard-layout-svelte` to npm by hand, after `keystone-dashboard-layout-core` if it changed.
-7. Create the GitHub release from the tag, by hand.
+Run each step on the release commit, one at a time.
+
+1. The unit suite with coverage, the end-to-end suite and the mutation run are green, with no surviving mutants.
+
+   ```sh
+   pnpm --filter keystone-dashboard-layout-svelte test:coverage
+   pnpm --filter keystone-dashboard-layout-svelte test:e2e
+   pnpm --filter keystone-dashboard-layout-svelte test:mutation
+   ```
+
+2. `build` produces `dist` and `dist/style.css`, and the bundle size is within its limit.
+
+   ```sh
+   pnpm --filter keystone-dashboard-layout-svelte build
+   pnpm --filter keystone-dashboard-layout-svelte check:bundle-size
+   ```
+
+3. The packed package installs and imports, and a Vite app and a SvelteKit app build with it.
+
+   ```sh
+   pnpm --filter keystone-dashboard-layout-svelte check:package-install
+   pnpm --filter keystone-dashboard-layout-svelte check:consumer-vite
+   pnpm --filter keystone-dashboard-layout-svelte check:consumer-sveltekit
+   ```
+
+4. The examples app passes its own end-to-end suite, installs the packed packages and builds.
+
+   ```sh
+   pnpm --dir svelte-examples-app test:e2e
+   pnpm --dir svelte-examples-app check:tarball
+   ```
+
+5. A changeset describes the release. `pnpm version-packages` writes `CHANGELOG.md` and bumps the version; commit the result to
+   `main` and run the `Release checks` workflow.
+6. The documentation pages and the parity matrix match the code: every row of `docs/parity-matrix.md` names its test, every
+   feature has an example, and the site builds.
+
+   ```sh
+   pnpm --dir astro-docs build
+   ```
+
+7. Deploy the documentation site and the examples app by hand. `pnpm --dir svelte-examples-app build` writes a static site to
+   `svelte-examples-app/dist`; upload it to the `/svelte-examples/` path of the documentation domain.
+8. Publish `keystone-dashboard-layout-svelte` to npm by hand, after `keystone-dashboard-layout-core` if it changed.
+
+   ```sh
+   pnpm release:publish
+   ```
+
+9. Push the tags and create the GitHub release from the tag, by hand.

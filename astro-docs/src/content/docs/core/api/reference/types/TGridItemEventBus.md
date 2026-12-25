@@ -1,0 +1,6 @@
+---
+editUrl: false
+title: "TGridItemEventBus"
+---
+
+> **TGridItemEventBus** = [`IEventEmitter`](/core/api/reference/interfaces/ieventemitter/)\<\{ `changeDirection`: `boolean`; `compact?`: `undefined`; `dragEvent?`: [`IEventsData`](/core/api/reference/interfaces/ieventsdata/); `itemClicked`: [`IItemClickedData`](/core/api/reference/interfaces/iitemclickeddata/); `itemOverrides?`: [`IItemOverridesData`](/core/api/reference/interfaces/iitemoverridesdata/); `resizeEvent?`: [`IEventsData`](/core/api/reference/interfaces/ieventsdata/); `setAutoScroll`: `boolean`; `setBorderRadiusPx`: `number`; `setBounded`: `boolean`; `setColNum`: `number`; `setDraggable`: `boolean`; `setEnableEditMode`: `boolean`; `setMargin`: `number`[]; `setMaxRows`: `number`; `setMirrored`: `boolean`; `setPositionStrategy`: [`IPositionStrategy`](/core/api/reference/interfaces/ipositionstrategy/) \| `null`; `setPreserveAspectRatio`: `boolean`; `setResizable`: `boolean`; `setResizeHandles`: [`TResizeHandle`](/core/api/reference/types/tresizehandle/)[]; `setRowHeight`: `number`; `setShowCloseButton`: `boolean`; `setTransformScale`: `number`; `setUseBorderRadius`: `boolean`; `setUseCssTransforms`: `boolean`; `toggleMaximize`: `string` \| `number`; `updateWidth`: `number`; \}\>

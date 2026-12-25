@@ -1,0 +1,34 @@
+---
+title: Snippets
+description: The snippets of the Svelte components, in place of the Vue slots.
+---
+
+Svelte 5 has snippets where Vue has slots. They are props, so a snippet is passed with `{#snippet name()}` inside the component's tag.
+
+| Component | Snippet | Receives | Renders |
+| --- | --- | --- | --- |
+| `GridLayout` | `children` | nothing | The `GridItem` components. |
+| `GridLayout` | `placeholder` | the layout entry at the target cell | The box shown where a dragged or resized item will land. It never takes pointer events. |
+| `GridItem` | `children` | `(item, state)` | The body of the item. |
+| `GridItem` | `header` | `(item, state)` | A header above the body. With a header the body scrolls below it. |
+
+`item` is the item's layout entry. `state` holds `isStatic`, `isDraggable`, `isResizable`, `isDragging`, `isResizing`, `isSelected`
+and `isMaximized`, so the content can react to the item without reading the grid's context.
+
+```svelte
+<GridLayout bind:layout rowHeight={60}>
+  {#snippet placeholder(entry)}<div class="drop-target">{entry.i}</div>{/snippet}
+  {#each layout as entry (entry.i)}
+    <GridItem i={entry.i}>
+      {#snippet header(item)}<strong>{item.i}</strong>{/snippet}
+      {#snippet children(item, state)}
+        <div class:busy={state.isDragging || state.isResizing}>Item {item.i}</div>
+      {/snippet}
+    </GridItem>
+  {/each}
+</GridLayout>
+```
+
+Key the items by id (`{#each layout as entry (entry.i)}`): an item is registered under the id it was created with.
+
+Live examples: [drag handle and close button](https://kdl.winnem.tech/svelte-examples/#/handle-and-close) and [multi-select](https://kdl.winnem.tech/svelte-examples/#/multi-select), whose content reads `state.isSelected`.

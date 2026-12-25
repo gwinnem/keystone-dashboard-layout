@@ -38,6 +38,7 @@ Names and defaults match the Vue and React packages. Props marked bindable are u
 | `positionStrategy` | `null` | Custom positioning; wins over `useCssTransforms`. |
 | `isMirrored` | `false` | Right-to-left grid. |
 | `showResizeHandles`, `resizeHandleColor` | `false`, `'rgb(94 94 94 / 45%)'` | Visible resize handles. |
+| `showGridLines` | `false` | Visible grid lines behind the items, one per column and row in use. |
 | `useBorderRadius`, `borderRadiusPx` | `false`, `10` | Rounded items. |
 | `transitionDurationMs`, `transitionTimingFunction` | `200`, `'ease'` | Item transitions. |
 | `placeholder` | default box | Snippet for the drag and resize placeholder. |
@@ -72,3 +73,5 @@ Names and defaults match the Vue and React packages. Props marked bindable are u
 | `allowOutsideDrop` | `false` | Accept drops from outside the grid. |
 | `outsideDropWidth`, `outsideDropHeight` | `2`, `2` | Size of a dropped item. |
 | `outsideDropAccept`, `outsideDropMimeType` | `null`, `'text/plain'` | Filter, and the payload type. |
+
+Live examples: [basic drag and resize](https://kdl.winnem.tech/svelte-examples/#/basic-drag-resize), [compaction and collisions](https://kdl.winnem.tech/svelte-examples/#/compaction), [guides and snapping](https://kdl.winnem.tech/svelte-examples/#/guides-snapping), [grid lines](https://kdl.winnem.tech/svelte-examples/#/grid-lines), [responsive breakpoints](https://kdl.winnem.tech/svelte-examples/#/responsive), [drag between grids](https://kdl.winnem.tech/svelte-examples/#/cross-grid) and [drop from outside](https://kdl.winnem.tech/svelte-examples/#/outside-drop).

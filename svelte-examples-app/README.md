@@ -23,9 +23,8 @@ It serves at `http://localhost:4300/`. Build a static bundle with `pnpm build`.
 
 ## Examples
 
-Basic drag and resize, multi-select with align and distribute, undo and redo, save, load and presets, dragging between grids,
-dropping from outside, maximize, right to left, a drag handle with a close button, responsive breakpoints and SVG export. Each
-one is a single file in `src/examples/`, listed in `src/examples.ts`.
+One example for each feature of `keystone-dashboard-layout-svelte`, each a single file in `src/examples/`, listed in
+`src/examples.ts`. The release checklist in the documentation site says how the app is checked and deployed.
 
 ## License
 

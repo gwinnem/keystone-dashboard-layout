@@ -9,9 +9,11 @@ come from **Changesets**; commit messages play no part in them.
 | --- | --- | --- | --- |
 | 1. Record a change | `pnpm changeset` | a package directory | with every change a consumer would notice |
 | 2. Version | `pnpm version-packages` | repo root | when you decide to publish |
-| 3. Publish | the `Release` workflow | GitHub Actions | after step 2 is merged to `main` |
+| 3. Check | the `Release checks` workflow | GitHub Actions | after step 2 is merged to `main` |
+| 4. Publish | `pnpm release:publish`, or `npm publish` per package | your machine | after step 3 is green |
 
-Step 1 happens many times, step 2 and 3 once per release. Nothing publishes on its own.
+Step 1 happens many times, steps 2 to 4 once per release. Nothing publishes on its own: CI never publishes, and the GitHub release
+is created by hand.
 
 ## Why Changesets
 
@@ -29,10 +31,10 @@ readable history, but no tool reads them to decide a version.
 | `scripts/changeset.mjs` | the per-package prompt behind `pnpm changeset` run from a package directory |
 | `scripts/check-changeset.mjs` | the check behind the CI job `Changeset recorded` and `pnpm check:changeset` |
 | `packages/*/CHANGELOG.md` | each package's changelog, written by `pnpm version-packages` |
-| `.github/workflows/release.yml` | the manual publish workflow |
+| `.github/workflows/release.yml` | the manual release-gates workflow (publishes nothing) |
 | `astro-docs/scripts/sync-changelogs.mjs` | copies the package changelogs into the docs site |
 
-Each package (`core`, `vue`, `react`, `angular`) is versioned **independently**. There are no `fixed` or `linked` groups.
+Each package (`core`, `vue`, `react`, `angular`, `svelte`) is versioned **independently**. There are no `fixed` or `linked` groups.
 
 ## 1. Recording a change
 
@@ -188,34 +190,35 @@ Core is included. Vue also appends a hand-maintained seed (`scripts/changelog-se
 before the package was renamed. The script takes everything from the first `## ` heading onward as release entries, and
 each release heading stands on its own.
 
-## 5. Publishing
+## 5. Checking and publishing
 
-The `Release` workflow (`.github/workflows/release.yml`) is **manual only**. Run it from GitHub: Actions, Release, Run
-workflow, on `main`, or `gh workflow run release.yml`.
+The `Release checks` workflow (`.github/workflows/release.yml`) is **manual only** and **publishes nothing**. Run it from
+GitHub: Actions, Release checks, Run workflow, on `main`, or `gh workflow run release.yml`.
 
 It does, in order:
 
 1. refuses to run if any `.changeset/*.md` is left (step 2 was skipped);
 2. typechecks, runs the tests with the coverage gate, and builds every package;
-3. checks the bundle size (Vue's blocks; React's and Angular's are advisory until verified);
-4. runs `changeset publish`, which publishes every package whose current version is **not on npm yet**, `core` before the
-   packages that depend on it, and skips versions already published, so re-running after a partial failure is safe;
-5. pushes the git tags it created (`<package name>@<version>`, for example `keystone-dashboard-layout-core@1.0.2`).
+3. checks the bundle size (Vue's blocks; React's and Angular's are advisory until verified).
 
-### Before the first publish
+Publishing is done by hand, from your machine, once those are green: `pnpm release:publish` runs `changeset publish`, which
+publishes every package whose current version is **not on npm yet**, `core` before the packages that depend on it, and skips
+versions already published, so re-running after a partial failure is safe. It also creates the git tags
+(`<package name>@<version>`, for example `keystone-dashboard-layout-core@1.0.2`); push them with `git push origin --tags`.
+The GitHub release is created by hand from a tag.
 
-- **`NPM_TOKEN` repository secret.** An npm automation token with publish rights. Without it the publish step fails
-  without publishing anything.
-- **The version commit has to be on the branch you run it from**, normally `main`. Releasing from a branch that does not
-  contain the `chore: version packages` commit publishes the old versions.
+### Before publishing
+
+- **The version commit has to be the one you publish from**, normally `main`. Publishing from a branch that does not contain
+  the `chore: version packages` commit publishes the old versions.
 - **No stray changesets.** In particular an empty one such as `.changeset/small-bobcats-serve.md` must not be committed: the
   workflow counts any `.md` there as pending and refuses to run. Do not add a README to `.changeset/` for the same reason.
-- **The first run publishes whatever is not on npm yet**, including versions that were never published.
+- **Publishing publishes whatever is not on npm yet**, including versions that were never published. Check
+  `pnpm changeset status` and each package's `version` first.
 
 ### What is no longer created
 
-`semantic-release` also created a GitHub Release for each version. This workflow pushes **tags** only. Say if you want
-GitHub Releases back.
+`semantic-release` also created a GitHub Release for each version. Nothing creates one now; make it by hand.
 
 ## What the pre-commit hook does not do
 
@@ -233,7 +236,7 @@ commit instead of once per release, and syncing in a hook would modify files aft
 | `pnpm changeset` says to run it from a package directory | it only runs from `packages/<name>`. From the root, `pnpm changeset` is the stock Changesets CLI |
 | Changelog has two titles, or an intro paragraph below new entries | the file did not start with `# <package name>`. See "Changelog file format" |
 | Docs-site changelog is behind a package's `CHANGELOG.md` | it only regenerates on `astro dev` or `astro build`. Restart it |
-| Publish step fails | check `NPM_TOKEN` exists and has publish rights. A version already on npm is skipped, not an error |
+| `pnpm release:publish` fails | check you are logged in to npm with publish rights. A version already on npm is skipped, not an error |
 | Several identical lines in one changelog section | several changesets with the same summary. Merge them, or edit the changelog before committing the version commit |
 
 ## Command cheat sheet
@@ -246,5 +249,5 @@ commit instead of once per release, and syncing in a hook would modify files aft
 | `pnpm changeset status` | repo root | list what is waiting to be released |
 | `pnpm check:changeset` | repo root | run the pull-request check locally against `origin/main` |
 | `pnpm version-packages` | repo root | consume changesets, bump versions, write changelogs |
-| `pnpm release:publish` | repo root | what the workflow runs to publish (normally you do not run this yourself) |
+| `pnpm release:publish` | repo root | publish every package whose version is not on npm yet, and tag it (you run this yourself) |
 | `pnpm commit` | repo root | guided Conventional Commit message |

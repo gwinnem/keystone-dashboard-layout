@@ -1,43 +1,35 @@
-name: Release
+name: Release checks
 
-# Manual only (workflow_dispatch): publishing to npm is done by hand, not on every push to main.
+# Manual only (workflow_dispatch). This workflow publishes NOTHING: every package is published to npm by hand, and the GitHub
+# release is created by hand. It only runs the gates a release commit has to pass, so they can be run on GitHub's runners before
+# publishing.
 #
-# Versions and changelogs are handled by Changesets, in two separate steps:
+# Versions and changelogs are handled by Changesets, locally:
 #
-#   1. LOCALLY, before this workflow: `pnpm changeset` (run from a package directory) records each change as a small file
-#      in .changeset/. When you want a release, run `pnpm version-packages` from the repo root: it consumes those files,
-#      bumps each affected package's version and writes its CHANGELOG.md. Commit and push the result to main.
-#   2. THIS WORKFLOW: checks that everything is green, then runs `changeset publish`, which publishes every package whose
-#      current version is not on npm yet (core before the packages that depend on it, and nothing twice, so a re-run after
-#      a partial failure is safe), then pushes the git tags it created.
+#   1. `pnpm changeset` (run from a package directory) records each change as a small file in .changeset/.
+#   2. When you want a release, run `pnpm version-packages` from the repo root: it consumes those files, bumps each affected
+#      package's version and writes its CHANGELOG.md. Commit and push the result to main.
+#   3. Run this workflow on main, then publish by hand (`pnpm release:publish`, or `npm publish` per package, core first).
 #
-# The workflow refuses to run while .changeset/ still holds unconsumed changesets: that means step 1 was skipped, and
-# publishing would release versions without the changes that were meant to go with them.
-#
-# Replaced semantic-release, which derived each version from conventional commit messages. Commit messages no longer
-# decide anything about releases.
-#
-# REQUIRES an `NPM_TOKEN` repository secret (an npm automation token with publish rights). Until it is added, the publish
-# step fails without publishing anything. GITHUB_TOKEN is provided automatically by Actions and is what pushes the tags.
+# The workflow refuses to run while .changeset/ still holds unconsumed changesets: that means step 2 was skipped, and the
+# versions would not carry the changes that were meant to go with them.
 on:
   workflow_dispatch: {}
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-checks-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  release:
-    name: Publish packages
+  checks:
+    name: Release gates
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -47,8 +39,6 @@ jobs:
         with:
           node-version: '22'
           cache: pnpm
-          # Writes an .npmrc that reads the token from NODE_AUTH_TOKEN, set on the publish step below.
-          registry-url: 'https://registry.npmjs.org'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -83,17 +73,3 @@ jobs:
         # continue-on-error until verified against a real build; see packages/angular/scripts/check-bundle-size.js's own top comment.
         run: pnpm --filter keystone-dashboard-layout-angular run check:bundle-size
         continue-on-error: true
-
-      - name: Configure git identity
-        # `changeset publish` creates the release tags, which needs a committer identity.
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-      - name: Publish to npm
-        run: pnpm run release:publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: Push release tags
-        run: git push origin --tags

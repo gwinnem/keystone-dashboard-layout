@@ -1,12 +1,13 @@
 # Contributing to keystone-dashboard-layout
 
 Thanks for considering a contribution. This is a monorepo with five
-packages (the fifth, [`packages/svelte`](./packages/svelte), is pre-release) — [`@keystone-dashboard-layout/core`](./packages/core)
+packages — [`core`](./packages/core)
 (framework-agnostic shared engine),
-[`@keystone-dashboard-layout/vue`](./packages/vue) (the reference
+[`vue`](./packages/vue) (the reference
 implementation),
-[`@keystone-dashboard-layout/react`](./packages/react), and
-[`@keystone-dashboard-layout/angular`](./packages/angular) — each
+[`react`](./packages/react),
+[`angular`](./packages/angular) and
+[`svelte`](./packages/svelte) (pre-release) — each
 independently versioned and released. Most contributions target one
 package specifically; this document covers the practical mechanics
 common to all of them. For the bigger picture of how a given package is
@@ -142,19 +143,18 @@ worst bugs, across all three framework packages.
 
 ## How releases happen
 
-Releasing is manual and has two steps. The full account, with the CI check, changelog format
+Releasing is manual, and CI publishes nothing. The full account, with the CI check, changelog format
 and troubleshooting, is in [`docs/RELEASING.md`](./docs/RELEASING.md).
 
 1. **Version, locally.** From the repo root run `pnpm version-packages`. It
-   consumes the pending changesets, bumps each affected package's version
+   consumes the pending changesets (one per package that changed, the Svelte
+   package included), bumps each affected package's version
    and writes its `CHANGELOG.md`. Commit the result and push it to `main`.
-2. **Publish, in CI.** Run the `Release` workflow from the Actions tab (or
+2. **Check, in CI.** Run the `Release checks` workflow from the Actions tab (or
    `gh workflow run release.yml`). It refuses to run while unconsumed
-   changesets remain, runs typecheck, tests and build, then publishes every
-   package whose version is not on npm yet (`core` first) and pushes the git
-   tags. Re-running after a partial failure is safe: versions already on npm
-   are skipped. See that workflow file's own top comment for what still needs
-   a maintainer's one-time setup (an `NPM_TOKEN` secret).
+   changesets remain, then runs typecheck, tests and build. It publishes nothing.
+3. **Publish, by hand.** The maintainer publishes each package to npm and creates
+   the GitHub release himself.
 
 ### Generating a package tarball locally
 
@@ -169,10 +169,8 @@ pnpm --filter @keystone-dashboard-layout/vue run check:bundle-size
 pnpm --filter @keystone-dashboard-layout/vue run check:package-install
 ```
 
-Actually publishing is left to the automated release pipeline above,
-not a manual `npm publish` — the pipeline's own sequencing (build, test,
-bundle-size check, then release) is the source of truth for what a real
-release actually runs.
+Actually publishing is done by the maintainer, by hand, after those checks and the
+`Release checks` workflow are green.
 
 ## Reporting bugs / requesting features
 

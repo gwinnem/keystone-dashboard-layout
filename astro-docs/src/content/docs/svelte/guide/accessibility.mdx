@@ -24,10 +24,12 @@ see one step.
 
 - An item has `role="group"` and an `aria-roledescription` (from `ariaLabels.itemRoleDescription`).
 - The move and resize instructions are in a visually hidden element the item refers to.
-- The maximize, restore and close buttons take their labels from `ariaLabels`. Override them per grid, per item or per button.
+- The maximize, restore and close buttons take their labels from `ariaLabels`. Override them for the whole grid (`ariaLabels` on `GridLayout`), for one item (`ariaLabels` on its layout entry) or for one close button.
 - A static item is not focusable and has no role.
 
 ## Automated checks
 
 The end-to-end suite runs axe (WCAG 2 A and AA) on the grid in each state: default, empty, mirrored, multi-select, maximized,
 with guides, with two grids and after a keyboard move.
+
+Live examples: [localised ARIA labels](https://kdl.winnem.tech/svelte-examples/#/aria-labels) and [mirrored (right to left)](https://kdl.winnem.tech/svelte-examples/#/mirrored-rtl).

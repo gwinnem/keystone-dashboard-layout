@@ -10,6 +10,8 @@ framework packages.
 
 ## Documentation
 
+- [Documentation site](https://kdl.winnem.tech/svelte/)
+- [Live examples](https://kdl.winnem.tech/svelte-examples/)
 - [Prop parity with the Vue package](./docs/prop-parity.md)
 - [Parity matrix, with the test behind each row](./docs/parity-matrix.md)
 - [Styling](./docs/styling.md)

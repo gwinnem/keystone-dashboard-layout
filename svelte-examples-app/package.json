@@ -9,13 +9,16 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "svelte-check --tsconfig ./tsconfig.json --threshold error"
+    "check": "svelte-check --tsconfig ./tsconfig.json --threshold error",
+    "test:e2e": "playwright test",
+    "check:tarball": "node scripts/check-tarball-build.mjs"
   },
   "dependencies": {
     "keystone-dashboard-layout-core": "link:../packages/core",
     "keystone-dashboard-layout-svelte": "link:../packages/svelte"
   },
   "devDependencies": {
+    "@playwright/test": "1.62.1",
     "@sveltejs/vite-plugin-svelte": "^7.1.2",
     "svelte": "^5.0.0",
     "svelte-check": "^4.7.0",

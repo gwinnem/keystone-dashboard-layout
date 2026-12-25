@@ -1,33 +1,34 @@
 # Parity matrix with the Vue package
 
 Every Vue prop, event, method and style hook, and where the Svelte package proves it. A row is either covered by a test or is a
-documented deviation. Details of each prop are in [`prop-parity.md`](./prop-parity.md).
+documented deviation. Details of each prop are in [`prop-parity.md`](./prop-parity.md). The last column names the example of the
+feature in `svelte-examples-app` (by its slug, the address is `#/<slug>`).
 
-| Area | Vue | Svelte | Proven by |
-| --- | --- | --- | --- |
-| Layout binding | `v-model:layout` | `bind:layout` | `GridLayout.spec.ts`, `GridLayout.methods.spec.ts`, e2e `methods.spec.ts` |
-| Placement, compaction | props `colNum`, `rowHeight`, `margin`, `compactType`, `compactor`, `maxRows` | same names | `GridLayout.spec.ts`, `grid-layout-state.spec.ts`, e2e `grid.spec.ts`, `methods.spec.ts` |
-| Drag, resize | pointer drag, handles, activation distance | same | `GridItem.interaction.spec.ts`, `GridLayout.interaction.spec.ts`, `grid-interaction.spec.ts`, `grid-item-position.spec.ts`, e2e `interaction.spec.ts` |
-| Responsive | `responsive`, `breakpoints`, `cols`, `layouts` | same | `grid-responsive.spec.ts`, e2e `interaction.spec.ts` |
-| Collision | `collisionMode`, `preventCollision` | same | `grid-layout-state.interaction.spec.ts`, e2e `interaction.spec.ts` |
-| Selection and group | `multiSelect`, `selectedItems` | same | `grid-selection.spec.ts`, `grid-group.spec.ts`, `grid-layout-state.group.spec.ts`, `GridLayout.advanced.spec.ts`, e2e `advanced.spec.ts` |
-| Undo and redo | `enableUndoRedo`, `undo()`, `redo()` | same, plus keyboard shortcuts | `grid-history.spec.ts`, `GridLayout.advanced.spec.ts` |
-| Align, distribute | `alignSelected`, `distributeSelected` | same | `grid-align.spec.ts`, e2e `advanced.spec.ts` |
-| Guides, snapping | `showAlignmentGuides`, `showSpacingGuides`, `snapToGrid` | same | `grid-guides.spec.ts`, e2e `advanced.spec.ts` |
-| Maximize | `maximizedItem`, `showMaximizeButton`, methods | same | `grid-maximize.spec.ts`, `grid-item-position.maximize.spec.ts` |
-| Cross-grid drag | `allowCrossGridDrag`, `layoutId`, `disableExternalDrop` | same | `grid-cross-grid.spec.ts`, e2e `advanced.spec.ts` |
-| Outside drop | `allowOutsideDrop` and its props | same | `grid-outside-drop.spec.ts`, e2e `advanced.spec.ts` |
-| Keyboard | arrow keys, Shift resize | same | `grid-keyboard.spec.ts`, `GridItem.keyboard.spec.ts`, e2e `keyboard-persistence.spec.ts` |
-| Drag handle, close button | `CustomDragElement`, `CustomCloseButton` | `DragHandle`, `CloseButton` | `common-controls.spec.ts` |
-| Persistence | `useLayoutStorage`, `useLayoutPresets`, `useAsyncLayoutStorage` | same names | `persistence-storage.spec.ts`, `use-layout-storage.spec.ts`, e2e `keyboard-persistence.spec.ts` |
-| SVG export | `exportLayoutAsSvg()` | same | `common-controls.spec.ts`, e2e `keyboard-persistence.spec.ts` |
-| ARIA labels | `ariaLabels` three-layer merge | same, through core `resolveAriaLabels` | `GridItem.spec.ts`, `common-controls.spec.ts` |
-| RTL | `isMirrored` | same | `styles.spec.ts`, `GridItem.keyboard.spec.ts`, e2e `keyboard-persistence.spec.ts` (mirrored keyboard), `grid.spec.ts` |
-| Server rendering | n/a | seeded width, settling attribute | `ssr.spec.ts` |
-| Styling hooks | `kdl-` classes, CSS custom properties | same | `styles.spec.ts` |
-| Grid lines | `showGridLines` | same | `GridLayout.gridlines.spec.ts`, `ssr.spec.ts`, `styles.spec.ts`, e2e `gridlines.spec.ts` |
-| Public surface | package exports | `EXPECTED_NAMED_EXPORTS` | `exports.spec.ts`, `check:package-install` |
-| Accessibility | n/a | axe in every fixture state | e2e `a11y.spec.ts` |
+| Area | Vue | Svelte | Proven by | Example |
+| --- | --- | --- | --- | --- |
+| Layout binding | `v-model:layout` | `bind:layout` | `GridLayout.spec.ts`, `GridLayout.methods.spec.ts`, e2e `methods.spec.ts` | `basic-drag-resize` |
+| Placement, compaction | props `colNum`, `rowHeight`, `margin`, `compactType`, `compactor`, `maxRows` | same names | `GridLayout.spec.ts`, `grid-layout-state.spec.ts`, e2e `grid.spec.ts`, `methods.spec.ts` | `compaction` |
+| Drag, resize | pointer drag, handles, activation distance | same | `GridItem.interaction.spec.ts`, `GridLayout.interaction.spec.ts`, `grid-interaction.spec.ts`, `grid-item-position.spec.ts`, e2e `interaction.spec.ts` | `basic-drag-resize` |
+| Responsive | `responsive`, `breakpoints`, `cols`, `layouts` | same | `grid-responsive.spec.ts`, e2e `interaction.spec.ts` | `responsive` |
+| Collision | `collisionMode`, `preventCollision` | same | `grid-layout-state.interaction.spec.ts`, e2e `interaction.spec.ts` | `compaction` |
+| Selection and group | `multiSelect`, `selectedItems` | same | `grid-selection.spec.ts`, `grid-group.spec.ts`, `grid-layout-state.group.spec.ts`, `GridLayout.advanced.spec.ts`, e2e `advanced.spec.ts` | `multi-select` |
+| Undo and redo | `enableUndoRedo`, `undo()`, `redo()` | same, plus keyboard shortcuts | `grid-history.spec.ts`, `GridLayout.advanced.spec.ts` | `undo-redo` |
+| Align, distribute | `alignSelected`, `distributeSelected` | same | `grid-align.spec.ts`, e2e `advanced.spec.ts` | `multi-select` |
+| Guides, snapping | `showAlignmentGuides`, `showSpacingGuides`, `snapToGrid` | same | `grid-guides.spec.ts`, e2e `advanced.spec.ts` | `guides-snapping` |
+| Maximize | `maximizedItem`, `showMaximizeButton`, methods | same | `grid-maximize.spec.ts`, `grid-item-position.maximize.spec.ts` | `maximize` |
+| Cross-grid drag | `allowCrossGridDrag`, `layoutId`, `disableExternalDrop` | same | `grid-cross-grid.spec.ts`, e2e `advanced.spec.ts` | `cross-grid` |
+| Outside drop | `allowOutsideDrop` and its props | same | `grid-outside-drop.spec.ts`, e2e `advanced.spec.ts` | `outside-drop` |
+| Keyboard | arrow keys, Shift resize | same | `grid-keyboard.spec.ts`, `GridItem.keyboard.spec.ts`, e2e `keyboard-persistence.spec.ts` | `basic-drag-resize` |
+| Drag handle, close button | `CustomDragElement`, `CustomCloseButton` | `DragHandle`, `CloseButton` | `common-controls.spec.ts` | `handle-and-close` |
+| Persistence | `useLayoutStorage`, `useLayoutPresets`, `useAsyncLayoutStorage` | same names | `persistence-storage.spec.ts`, `use-layout-storage.spec.ts`, e2e `keyboard-persistence.spec.ts` | `save-load` |
+| SVG export | `exportLayoutAsSvg()` | same | `common-controls.spec.ts`, e2e `keyboard-persistence.spec.ts` | `svg-export` |
+| ARIA labels | `ariaLabels` three-layer merge | same, through core `resolveAriaLabels` | `GridItem.spec.ts`, `common-controls.spec.ts` | `aria-labels` |
+| RTL | `isMirrored` | same | `styles.spec.ts`, `GridItem.keyboard.spec.ts`, e2e `keyboard-persistence.spec.ts` (mirrored keyboard), `grid.spec.ts` | `mirrored-rtl` |
+| Server rendering | n/a | seeded width, settling attribute | `ssr.spec.ts` | none: the SvelteKit consumer build (`check:consumer-sveltekit`) renders and hydrates a grid |
+| Styling hooks | `kdl-` classes, CSS custom properties | same | `styles.spec.ts` | `styling` |
+| Grid lines | `showGridLines` | same | `GridLayout.gridlines.spec.ts`, `ssr.spec.ts`, `styles.spec.ts`, e2e `gridlines.spec.ts` | `grid-lines` |
+| Public surface | package exports | `EXPECTED_NAMED_EXPORTS` | `exports.spec.ts`, `check:package-install` | none: not a feature |
+| Accessibility | n/a | axe in every fixture state | e2e `a11y.spec.ts` | `aria-labels` |
 
 ## Documented deviations
 
@@ -55,6 +56,8 @@ Every command runs from the repo root and is run by the maintainer; none of them
 | Visual regression, compare | `pnpm --filter keystone-dashboard-layout-svelte test:e2e:visual` |
 | Visual regression, update baselines | `pnpm --filter keystone-dashboard-layout-svelte test:e2e:visual:update` |
 | Mutation (100% gate, 4 runners) | `pnpm --filter keystone-dashboard-layout-svelte test:mutation` |
+| Examples app end-to-end (chromium, firefox; 4 workers) | `pnpm --dir svelte-examples-app test:e2e` |
+| Examples app builds with the packed packages and every example runs | `pnpm --dir svelte-examples-app check:tarball` |
 
 The visual suite is opt-in through `RUN_VISUAL_REGRESSION=1`, which the two visual scripts set; the plain e2e run skips it. Baselines
 live in `e2e/visual.spec.ts-snapshots` and are named per browser and platform (`-win32`), so they are compared and updated on the

@@ -1,19 +1,51 @@
 ---
 title: Parity with Vue
-description: What the Svelte package shares with the Vue package, and where it differs.
+description: What the Svelte package shares with the Vue package, where it differs, and the test and example behind each feature.
 ---
 
 The Svelte package keeps the Vue package's prop names, defaults, class names and saved layout format. Every difference is
-deliberate and is listed here; the full matrix, with the test that proves each row, is `packages/svelte/docs/parity-matrix.md` in
-the repository.
+deliberate and is listed here. The same table, with the file names of the tests, is `packages/svelte/docs/parity-matrix.md` in the
+repository. Each example is in the [Svelte examples app](https://kdl.winnem.tech/svelte-examples/).
+
+## Feature by feature
+
+| Area | Vue | Svelte | Example |
+| --- | --- | --- | --- |
+| Layout binding | `v-model:layout` | `bind:layout` | [Basic drag and resize](https://kdl.winnem.tech/svelte-examples/#/basic-drag-resize) |
+| Placement, compaction | `colNum`, `rowHeight`, `margin`, `compactType`, `compactor`, `maxRows` | same names | [Compaction and collisions](https://kdl.winnem.tech/svelte-examples/#/compaction) |
+| Drag, resize | pointer drag, handles, activation distance | same | [Basic drag and resize](https://kdl.winnem.tech/svelte-examples/#/basic-drag-resize) |
+| Responsive | `responsive`, `breakpoints`, `cols`, `layouts` | same | [Responsive breakpoints](https://kdl.winnem.tech/svelte-examples/#/responsive) |
+| Collision | `collisionMode`, `preventCollision` | same | [Compaction and collisions](https://kdl.winnem.tech/svelte-examples/#/compaction) |
+| Selection and group | `multiSelect`, `selectedItems` | same | [Multi-select](https://kdl.winnem.tech/svelte-examples/#/multi-select) |
+| Undo and redo | `enableUndoRedo`, `undo()`, `redo()` | same, plus keyboard shortcuts | [Undo and redo](https://kdl.winnem.tech/svelte-examples/#/undo-redo) |
+| Align, distribute | `alignSelected`, `distributeSelected` | same | [Multi-select](https://kdl.winnem.tech/svelte-examples/#/multi-select) |
+| Guides, snapping | `showAlignmentGuides`, `showSpacingGuides`, `snapToGrid` | same | [Guides and snapping](https://kdl.winnem.tech/svelte-examples/#/guides-snapping) |
+| Maximize | `maximizedItem`, `showMaximizeButton`, methods | same | [Maximize and restore](https://kdl.winnem.tech/svelte-examples/#/maximize) |
+| Cross-grid drag | `allowCrossGridDrag`, `layoutId`, `disableExternalDrop` | same | [Drag between grids](https://kdl.winnem.tech/svelte-examples/#/cross-grid) |
+| Outside drop | `allowOutsideDrop` and its props | same | [Drop from outside](https://kdl.winnem.tech/svelte-examples/#/outside-drop) |
+| Keyboard | arrow keys, Shift resize | same | [Basic drag and resize](https://kdl.winnem.tech/svelte-examples/#/basic-drag-resize) |
+| Drag handle, close button | `CustomDragElement`, `CustomCloseButton` | `DragHandle`, `CloseButton` | [Drag handle and close button](https://kdl.winnem.tech/svelte-examples/#/handle-and-close) |
+| Persistence | `useLayoutStorage`, `useLayoutPresets`, `useAsyncLayoutStorage` | same names | [Save, load and presets](https://kdl.winnem.tech/svelte-examples/#/save-load) |
+| SVG export | `exportLayoutAsSvg()` | same | [Export as SVG](https://kdl.winnem.tech/svelte-examples/#/svg-export) |
+| ARIA labels | `ariaLabels` | same: on the grid, on a layout entry and on `CloseButton` | [Localised ARIA labels](https://kdl.winnem.tech/svelte-examples/#/aria-labels) |
+| Right to left | `isMirrored` | same | [Mirrored](https://kdl.winnem.tech/svelte-examples/#/mirrored-rtl) |
+| Styling hooks | `kdl-` classes, CSS custom properties | same | [Styling](https://kdl.winnem.tech/svelte-examples/#/styling) |
+| Grid lines | `showGridLines` | same | [Grid lines](https://kdl.winnem.tech/svelte-examples/#/grid-lines) |
+| Server rendering | n/a | seeded width, settling attribute | [Server rendering & SvelteKit](/svelte/guide/server-rendering/) |
+
+## Where Svelte differs
 
 | Vue | Svelte |
 | --- | --- |
 | Emitted events | Callback props with the same payloads as positional arguments |
+| Event bus | none; callbacks and the grid context cover it |
 | Slots | Snippets: `header`, `children`, `placeholder` |
 | Composables take refs | Helpers take a `{ get, set }` accessor |
 | `compactNow()` returns nothing | Returns the new layout |
 | No undo shortcut | Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z with `enableUndoRedo` |
 | Outside drop: the consumer adds the item | The same, through `onItemDroppedFromOutside` |
 
-Not yet in the Svelte package: `isBounded`, `showGridLines`, `showCloseButton`, `heightMode`, `scrollToItem` and `focusItem`.
+## Not yet in the Svelte package
+
+`isBounded`, `showCloseButton`, `heightMode`, `autoScroll`, `preserveAspectRatio`, `horizontalShift`, `restoreOnDrag`,
+`transformScale`, `scrollToItem` and `focusItem`.

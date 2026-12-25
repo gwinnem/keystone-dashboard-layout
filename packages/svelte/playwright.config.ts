@@ -24,7 +24,8 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 1,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: `http://localhost:${port}`,
+    // `127.0.0.1`, not `localhost`: Firefox can resolve `localhost` to `::1` first and get a refused connection on its first page load.
+    baseURL: `http://127.0.0.1:${port}`,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
@@ -34,7 +35,7 @@ export default defineConfig({
     // so it is always current. Playwright starts this through the system shell, where `&&` chains the two commands.
     command: 'pnpm exec vite build --config e2e-fixture/vite.config.ts && pnpm exec vite preview --config e2e-fixture/vite.config.ts',
     env: { npm_config_loglevel: 'error' },
-    url: `http://localhost:${port}`,
+    url: `http://127.0.0.1:${port}`,
     // Never attach to a server already running on the port: it could be another project's, or an older build of this one.
     reuseExistingServer: false,
     // The server's own output goes into the test log, so a server that does not come up says why instead of just timing out.
