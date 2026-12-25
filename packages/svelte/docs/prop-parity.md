@@ -51,7 +51,12 @@ Svelte 5 replaces emitted events with callback props, slots with snippets, and `
 | `isBounded` | `isBounded` | `false` | Planned |
 | `showGridLines` | `showGridLines` | `false` | Done: faint lines behind the items, one column and one row apart (`--kdl-grid-line-column-size`, `--kdl-grid-line-row-size`) |
 | `showCloseButton` | `showCloseButton` | `false` | Planned |
-| `heightMode`, responsive props | same | | Planned (S05 and later) |
+| `heightMode` | `heightMode` | `null` | Planned: only `autoSize` is available |
+| `autoScroll` | `autoScroll` | `false` | Planned: also a `GridItem` prop |
+| `preserveAspectRatio` | `preserveAspectRatio` | `false` | Planned: also a `GridItem` prop |
+| `horizontalShift` | `horizontalShift` | `false` | Planned |
+| `restoreOnDrag` | `restoreOnDrag` | `false` | Planned |
+| `transformScale` | `transformScale` | `1` | Planned |
 
 ## Components and helpers outside the grid
 

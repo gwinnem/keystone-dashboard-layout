@@ -12,6 +12,7 @@ framework packages.
 
 - [Prop parity with the Vue package](./docs/prop-parity.md)
 - [Parity matrix, with the test behind each row](./docs/parity-matrix.md)
+- [Styling](./docs/styling.md)
 
 ## Changelog
 

@@ -40,6 +40,22 @@ documented deviation. Details of each prop are in [`prop-parity.md`](./prop-pari
 | `compactNow()` returns nothing | Returns the new layout | Harmless addition |
 | No undo shortcut | Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y with `enableUndoRedo` | Keyboard users need a way to undo a keyboard move |
 | Outside drop adds the item | Callback only, the consumer adds the item | Same as Vue; the payload must carry an `i` |
-| `isBounded`, `showCloseButton`, `heightMode`, `scrollToItem`, `focusItem` | Planned, not yet in the Svelte package | Listed in `prop-parity.md` as Planned |
+| `isBounded`, `showCloseButton`, `heightMode`, `autoScroll`, `preserveAspectRatio`, `horizontalShift`, `restoreOnDrag`, `transformScale`, `scrollToItem`, `focusItem` | Planned, not yet in the Svelte package | Listed in `prop-parity.md` as Planned; each needs its own story before release |
 
 A row that is not covered by a test, or a deviation missing from this table, is a defect in the matrix and should be fixed with it.
+
+## Quality gates
+
+Every command runs from the repo root and is run by the maintainer; none of them is part of CI.
+
+| Suite | Command |
+| --- | --- |
+| Unit and component coverage (thresholds 90, as in the other packages) | `pnpm --filter keystone-dashboard-layout-svelte test:coverage` |
+| End-to-end (chromium, firefox, webkit; 4 workers) | `pnpm --filter keystone-dashboard-layout-svelte test:e2e` |
+| Visual regression, compare | `pnpm --filter keystone-dashboard-layout-svelte test:e2e:visual` |
+| Visual regression, update baselines | `pnpm --filter keystone-dashboard-layout-svelte test:e2e:visual:update` |
+| Mutation (100% gate, 4 runners) | `pnpm --filter keystone-dashboard-layout-svelte test:mutation` |
+
+The visual suite is opt-in through `RUN_VISUAL_REGRESSION=1`, which the two visual scripts set; the plain e2e run skips it. Baselines
+live in `e2e/visual.spec.ts-snapshots` and are named per browser and platform (`-win32`), so they are compared and updated on the
+platform they were made on.

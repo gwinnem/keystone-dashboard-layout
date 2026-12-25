@@ -3,6 +3,29 @@ import * as core from 'keystone-dashboard-layout-core';
 import { EGridItemEvent, EGridLayoutEvent } from 'keystone-dashboard-layout-core';
 import type { TLayout } from 'keystone-dashboard-layout-core';
 import * as library from '../../src/index';
+import type {
+  IAsyncLayoutPersistence,
+  IAsyncLayoutStorage,
+  IExportLayoutAsSvgOptions,
+  IGridContext,
+  IGridItemCallbacks,
+  IGridItemProps,
+  IGridItemSnippetState,
+  IGridLayoutApi,
+  IGridLayoutCallbacks,
+  IGridLayoutProps,
+  IHttpStorageOptions,
+  IIndexedDbStorageOptions,
+  ILayoutAccessor,
+  ILayoutPresets,
+  ILayoutStorageOps,
+  ILayoutStorageOptions,
+  IUseAsyncLayoutStorage,
+  IUseAsyncLayoutStorageOptions,
+  IUseLayoutPresetsOptions,
+  IUseLayoutStorageOptions,
+  IActiveGesture,
+} from '../../src/index';
 import { EXPECTED_NAMED_EXPORTS } from '../../scripts/expected-exports.js';
 
 /**
@@ -42,6 +65,37 @@ describe('public exports', () => {
     ] as const) {
       expect(typeof library[name]).toBe('function');
     }
+  });
+
+  it('exports the key types, which the typecheck resolves from the package entry', () => {
+    // Type-only exports are erased at runtime, so each one is used as a type here: removing one from `src/index.ts` fails the typecheck.
+    type TKeyTypes = [
+      IActiveGesture,
+      IAsyncLayoutPersistence,
+      IAsyncLayoutStorage,
+      IExportLayoutAsSvgOptions,
+      IGridContext,
+      IGridItemCallbacks,
+      IGridItemProps,
+      IGridItemSnippetState,
+      IGridLayoutApi,
+      IGridLayoutCallbacks,
+      IGridLayoutProps,
+      IHttpStorageOptions,
+      IIndexedDbStorageOptions,
+      ILayoutAccessor,
+      ILayoutPresets,
+      ILayoutStorageOps,
+      ILayoutStorageOptions,
+      IUseAsyncLayoutStorage,
+      IUseAsyncLayoutStorageOptions,
+      IUseLayoutPresetsOptions,
+      IUseLayoutStorageOptions,
+    ];
+    const props: Pick<IGridLayoutProps, 'colNum' | 'rowHeight'> = { colNum: 12, rowHeight: 150 };
+    const keyTypeCount: TKeyTypes['length'] = 21;
+    expect(props.colNum).toBe(12);
+    expect(keyTypeCount).toBe(21);
   });
 
   it('does not leak internals such as the cross-grid registry', () => {
