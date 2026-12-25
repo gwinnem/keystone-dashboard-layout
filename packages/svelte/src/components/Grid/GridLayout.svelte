@@ -782,15 +782,12 @@
     }
     return outsidePreview ? { i: OUTSIDE_DROP_PLACEHOLDER_ID, ...outsidePreview } : undefined;
   });
-  /** The inline position style of the placeholder, built the same way as an item's so the two line up exactly. */
-  const placeholderStyle = $derived.by((): string => {
-    if(!placeholderItem) {
-      return '';
-    }
-    const rtl = isMirrored && placeholderItem.isMirrored !== false;
-    const box = fitItemToGrid(placeholderItem, effectiveCols);
+  /** The inline position style of the placeholder of `entry`, built the same way as an item's so the two line up exactly. */
+  function placeholderStyleOf(entry: ILayoutItem): string {
+    const rtl = isMirrored && entry.isMirrored !== false;
+    const box = fitItemToGrid(entry, effectiveCols);
     return styleToString(strategy.getStyle({ ...calcItemPixelBox(box, context, rtl), rtl }));
-  });
+  }
 </script>
 
 <!-- The root only listens to clicks and keys that bubble up from its items (a click on the bare background clears the selection;
@@ -809,9 +806,9 @@
   {@render children?.()}
   {#if placeholderItem}
     {#if placeholder}
-      <div class="kdl-grid-placeholder-wrapper" style={placeholderStyle} aria-hidden="true" data-kdl-placeholder>{@render placeholder(placeholderItem)}</div>
+      <div class="kdl-grid-placeholder-wrapper" style={placeholderStyleOf(placeholderItem)} aria-hidden="true" data-kdl-placeholder>{@render placeholder(placeholderItem)}</div>
     {:else}
-      <div class="kdl-grid-placeholder" style={placeholderStyle} aria-hidden="true" data-kdl-placeholder></div>
+      <div class="kdl-grid-placeholder" style={placeholderStyleOf(placeholderItem)} aria-hidden="true" data-kdl-placeholder></div>
     {/if}
   {/if}
   {#each guideState.set.alignment as guide (`${guide.axis}-${guide.position}`)}

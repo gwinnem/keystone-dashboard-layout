@@ -60,6 +60,15 @@ describe('GridItem: core pointer engines', () => {
     expect(resizable.destroy).toHaveBeenCalledTimes(1);
   });
 
+  it('reports each engine enabled only while the item can be dragged or resized', () => {
+    render(TestGrid, { props: { layout: [layoutOf()[0]] } });
+    expect((createNativeDraggable.mock.calls[0][1] as () => { enabled: boolean })().enabled).toBe(true);
+    expect((createNativeResizable.mock.calls[0][2] as () => { enabled: boolean })().enabled).toBe(true);
+    vi.clearAllMocks();
+    render(TestGrid, { props: { layout: [{ ...layoutOf()[0], isStatic: true }] } });
+    expect((createNativeDraggable.mock.calls[0][1] as () => { enabled: boolean })().enabled).toBe(false);
+  });
+
   it('asks the drag engine for its options when a gesture starts, not once', () => {
     render(TestGrid, { props: { layout: [layoutOf()[0]], itemProps: { dragAllowFrom: '.grip' } } });
     const options = createNativeDraggable.mock.calls[0][1] as () => { enabled: boolean; allowFrom: string | null };

@@ -96,16 +96,18 @@
         )
       : undefined,
   );
-  /** What the snippets are told about the item's current state. */
-  const snippetState = $derived<IGridItemSnippetState>({
-    isStatic: view?.isStatic ?? false,
-    isDraggable: view?.isDraggable ?? false,
-    isResizable: view?.isResizable ?? false,
-    isDragging,
-    isResizing,
-    isSelected,
-    isMaximized,
-  });
+  /** What the snippets are told about the item's current state; `current` is the resolved state of an item that has a layout entry. */
+  function snippetStateOf(current: NonNullable<typeof view>): IGridItemSnippetState {
+    return {
+      isStatic: current.isStatic,
+      isDraggable: current.isDraggable,
+      isResizable: current.isResizable,
+      isDragging,
+      isResizing,
+      isSelected,
+      isMaximized,
+    };
+  }
   /**
    * The resize handles this item renders, joined into one string. A string compares by value, so the effect that attaches the
    * resize engine depends on this and not on `view`, which changes on every pointer move; otherwise the engine would be torn
@@ -313,7 +315,7 @@
     const engine = createNativeDraggable(
       root,
       () => ({
-        enabled: view?.isDraggable ?? false,
+        enabled: view !== undefined && view.isDraggable,
         allowFrom: dragAllowFrom,
         ignoreFrom: dragIgnoreFrom,
         activationDistance: dragActivationDistance ?? grid.dragActivationDistance ?? null,
@@ -338,7 +340,7 @@
         handles[key] = node;
       }
     }
-    const engine = createNativeResizable(root, handles, () => ({ enabled: view?.isResizable ?? false, ignoreFrom: resizeIgnoreFrom }), handleResize);
+    const engine = createNativeResizable(root, handles, () => ({ enabled: view !== undefined && view.isResizable, ignoreFrom: resizeIgnoreFrom }), handleResize);
     return () => engine.destroy();
   });
 
@@ -381,7 +383,7 @@
   });
 </script>
 
-{#snippet content(current: NonNullable<typeof item>)}
+{#snippet content(current: NonNullable<typeof item>, snippetState: IGridItemSnippetState)}
   {#if autoHeight}
     <div class="kdl-grid-item-auto-height-wrapper" bind:this={autoHeightWrapper}>{@render children?.(current, snippetState)}</div>
   {:else}
@@ -408,10 +410,10 @@
       <span id={instructionsId(i)} class="kdl-visually-hidden">{view.instructions}</span>
     {/if}
     {#if header}
-      <div class="kdl-grid-item-header">{@render header(item, snippetState)}</div>
-      <div class="kdl-grid-item-body">{@render content(item)}</div>
+      <div class="kdl-grid-item-header">{@render header(item, snippetStateOf(view))}</div>
+      <div class="kdl-grid-item-body">{@render content(item, snippetStateOf(view))}</div>
     {:else}
-      {@render content(item)}
+      {@render content(item, snippetStateOf(view))}
     {/if}
     {#if hasMaximizeButton}
       <button type="button" class="kdl-btn-maximize" data-kdl-maximize-button onclick={handleMaximizeClick}>
