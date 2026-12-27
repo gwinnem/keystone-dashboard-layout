@@ -21,6 +21,14 @@ export interface IGridContext extends IItemGridSettings {
   readonly layout: TLayout;
   /** The gesture in progress, or `null`. Set by `beginGesture` or a non-final `moveItem`/`resizeItem`, cleared by the final one or `endGesture`. */
   readonly activeGesture: IActiveGesture | null;
+  /** The grid-wide default for keeping a dragged item inside the grid's edges. */
+  readonly isBounded: boolean;
+  /** The grid-wide default for scrolling the nearest scrollable ancestor while an item is dragged or resized. */
+  readonly autoScroll: boolean;
+  /** The grid-wide default for keeping an item's width to height ratio while it is resized. */
+  readonly preserveAspectRatio: boolean;
+  /** The CSS scale the grid is shown at; pointer distances during a drag or resize are divided by it. */
+  readonly transformScale: number;
   /** The most rows the grid may hold (`Infinity` for no limit). */
   readonly maxRows: number;
   /** Grid-wide pointer distance a drag must travel before it starts; see the core `TDragActivationDistance`. `undefined` keeps the core default. */
@@ -57,6 +65,8 @@ export interface IGridContext extends IItemGridSettings {
   readonly maximizedHeight: number;
   /** The grid-wide default for showing the maximize button. */
   readonly showMaximizeButton: boolean;
+  /** The grid-wide default for showing the built-in close button. */
+  readonly showCloseButton: boolean;
   /** Maximizes an item, or restores it when it is the maximized one. */
   toggleMaximize: (id: string | number) => void;
   /**

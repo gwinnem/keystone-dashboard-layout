@@ -17,8 +17,13 @@
    *   ?static=1        item `c` is static
    *   ?gridlines=1      grid lines drawn behind the items
    *   ?persist=1        save, load, clear and preset buttons backed by localStorage; results are logged
+   *   ?bounded=1        `isBounded` on the grid: a dragged item stays inside the container
+   *   ?close=1          `showCloseButton` on the grid; a press is logged as `removed <id>` and the item stays
+   *   ?aspect=1         `preserveAspectRatio` on the grid: a resize keeps the width to height ratio
    * Buttons drive the imperative methods: `tidy` calls `compactNow()`, `duplicate` calls `duplicateItem('a')`, `undo`, `redo`,
-   * `align` (left edges of the selection), `distribute` (horizontal spacing of the selection) and `maximize-a`.
+   * `align` (left edges of the selection), `distribute` (horizontal spacing of the selection), `maximize-a`, `scroll-a` and
+   * `focus-a` (`scrollToItem('a')` and `focusItem('a')`, logged as `scrolled a` and `focused a` once they settle) and
+   * `focus-missing` (`focusItem('missing')`, logged as `focused missing`).
    */
   import type { TLayout } from 'keystone-dashboard-layout-core';
   import { ECompactType } from 'keystone-dashboard-layout-core';
@@ -67,6 +72,9 @@
   <button type="button" data-testid="align" onclick={() => record(`align ${grid?.alignSelected('left')}`)}>Align left</button>
   <button type="button" data-testid="distribute" onclick={() => record(`distribute ${grid?.distributeSelected('horizontal')}`)}>Distribute</button>
   <button type="button" data-testid="maximize-a" onclick={() => grid?.toggleMaximize('a')}>Maximize a</button>
+  <button type="button" data-testid="scroll-a" onclick={async () => { await grid?.scrollToItem('a'); record('scrolled a'); }}>Scroll to a</button>
+  <button type="button" data-testid="focus-a" onclick={async () => { await grid?.focusItem('a'); record('focused a'); }}>Focus a</button>
+  <button type="button" data-testid="focus-missing" onclick={async () => { await grid?.focusItem('missing'); record('focused missing'); }}>Focus missing</button>
   <button type="button" data-testid="export" onclick={() => (exported = grid?.exportLayoutAsSvg() ?? '')}>Export SVG</button>
   {#if persist}
     <button type="button" data-testid="save" onclick={() => record(`save ${storage.save()}`)}>Save</button>
@@ -122,6 +130,9 @@
       showAlignmentGuides={params.get('guides') === '1'}
       showSpacingGuides={params.get('guides') === '1'}
       showMaximizeButton={params.get('maximize') === '1'}
+      isBounded={params.get('bounded') === '1'}
+      showCloseButton={params.get('close') === '1'}
+      preserveAspectRatio={params.get('aspect') === '1'}
       allowCrossGridDrag={cross}
       layoutId="main"
       allowOutsideDrop={params.get('outside') === '1'}
@@ -139,7 +150,7 @@
     >
       <Probe />
       {#each layout as entry (entry.i)}
-        <GridItem i={entry.i}>
+        <GridItem i={entry.i} onRemoveItem={(id) => record(`removed ${id}`)}>
           {#snippet children(l)}
             <div class="fixture-item-content" data-testid={`content-${l.i}`}>{l.i}</div>
           {/snippet}

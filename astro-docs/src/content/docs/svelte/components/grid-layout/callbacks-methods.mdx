@@ -44,5 +44,7 @@ Bind the component (`bind:this`) and call the methods through `IGridLayoutApi`.
 | `alignSelected(edge)`, `distributeSelected(axis)` | Whether the layout changed |
 | `selectItem(id, additive?)`, `deselectItem(id)`, `toggleItemSelection(id)`, `clearSelection()` | Nothing |
 | `exportLayoutAsSvg(options?)` | An SVG string of the current layout |
+| `scrollToItem(id)` | A promise; scrolls the item into view (smooth, nearest). An unknown id does nothing. |
+| `focusItem(id)` | A promise; focuses the item. An unknown id does nothing. |
 
-Live examples: [multi-select, align and distribute](https://kdl.winnem.tech/svelte-examples/#/multi-select), [undo and redo](https://kdl.winnem.tech/svelte-examples/#/undo-redo), [maximize and restore](https://kdl.winnem.tech/svelte-examples/#/maximize) and [export as SVG](https://kdl.winnem.tech/svelte-examples/#/svg-export).
+Live examples: [multi-select, align and distribute](https://kdl.winnem.tech/svelte-examples/#/multi-select), [undo and redo](https://kdl.winnem.tech/svelte-examples/#/undo-redo), [maximize and restore](https://kdl.winnem.tech/svelte-examples/#/maximize) [export as SVG](https://kdl.winnem.tech/svelte-examples/#/svg-export) and [scroll to and focus an item](https://kdl.winnem.tech/svelte-examples/#/scroll-to-item-focus-item).

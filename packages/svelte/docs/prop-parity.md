@@ -48,15 +48,15 @@ Svelte 5 replaces emitted events with callback props, slots with snippets, and `
 | `showMaximizeButton` | `showMaximizeButton` | `false` | Done: a `GridItem` prop of the same name overrides it |
 | `allowCrossGridDrag`, `layoutId`, `disableExternalDrop` | same | `false`, generated, `false` | Done: registers with the cross-grid registry and unregisters on destroy |
 | `allowOutsideDrop`, `outsideDropWidth`, `outsideDropHeight`, `outsideDropAccept`, `outsideDropMimeType` | same | `false`, `2`, `2`, `null`, `'text/plain'` | Done: live preview; the payload must be a JSON object with an `i`, anything else is ignored |
-| `isBounded` | `isBounded` | `false` | Planned |
+| `isBounded` | `isBounded` | `false` | Done: a dragged item stops at the grid's edges; a `GridItem` prop of the same name overrides it |
 | `showGridLines` | `showGridLines` | `false` | Done: faint lines behind the items, one column and one row apart (`--kdl-grid-line-column-size`, `--kdl-grid-line-row-size`) |
-| `showCloseButton` | `showCloseButton` | `false` | Planned |
-| `heightMode` | `heightMode` | `null` | Planned: only `autoSize` is available |
-| `autoScroll` | `autoScroll` | `false` | Planned: also a `GridItem` prop |
-| `preserveAspectRatio` | `preserveAspectRatio` | `false` | Planned: also a `GridItem` prop |
-| `horizontalShift` | `horizontalShift` | `false` | Planned |
-| `restoreOnDrag` | `restoreOnDrag` | `false` | Planned |
-| `transformScale` | `transformScale` | `1` | Planned |
+| `showCloseButton` | `showCloseButton` | `false` | Done: a button on every item (not static, edit mode on) that calls the item's `onRemoveItem`; a `GridItem` prop of the same name overrides it |
+| `heightMode` | `heightMode` | `null` | Done: `'auto'`, `'fixed'`, `'scroll'`, `'fit'`; `null` follows `autoSize` (`THeightMode`) |
+| `autoScroll` | `autoScroll` | `false` | Done: scrolls the nearest scrollable ancestor while an item is dragged or resized; a `GridItem` prop of the same name overrides it |
+| `preserveAspectRatio` | `preserveAspectRatio` | `false` | Done: a resize keeps the ratio the item had when it began; a `GridItem` prop of the same name overrides it |
+| `horizontalShift` | `horizontalShift` | `false` | Done: a move that crosses another item pushes it sideways, in the direction of the move, instead of down |
+| `restoreOnDrag` | `restoreOnDrag` | `false` | Done: while a drag runs the compaction does not lift an item above where it stood when the drag began, and the dragged item stays where it was dropped |
+| `transformScale` | `transformScale` | `1` | Done: pointer distances during a drag or resize are divided by it; a value that is not a positive number counts as `1` |
 
 ## Components and helpers outside the grid
 
@@ -112,7 +112,7 @@ and updates the bound `layout` and calls `onLayoutUpdated` otherwise.
 | `alignSelected(edge)`, `distributeSelected(axis)` | same | Whether the layout changed | Done: fewer than two selected items is a no-op; static items are skipped |
 | `selectItem(id, additive?)`, `deselectItem(id)`, `toggleItemSelection(id)`, `clearSelection()` | same | Nothing | Done: only with `multiSelect` on |
 | `exportLayoutAsSvg(options?)` | same | An SVG string | Done: the current layout with the grid's columns, row height, margin and width; `options` override them |
-| `scrollToItem`, `focusItem` | same | | Planned |
+| `scrollToItem(id)`, `focusItem(id)` | same | A promise | Done: wait for the next DOM update, then scroll the item into view (the least distance needed) or focus it; an unknown id does nothing |
 
 ## `GridItem` props
 
@@ -132,6 +132,11 @@ and updates the bound `layout` and calls `onLayoutUpdated` otherwise.
 | `children` | Snippet with the item's body, receiving `(item, state)`. |
 | `class` | Extra class on the item's root element. |
 | `onMove`, `onMoved`, `onResize`, `onResized` | The item's own callbacks, same payloads as the grid callbacks. |
+| `onRemoveItem` | Called with the id when the item's close button is pressed (`showCloseButton`). The grid does not remove the item; the consumer takes it out of the layout. |
+| `isBounded` | Overrides the grid's `isBounded` for this item. |
+| `showCloseButton` | Overrides the grid's `showCloseButton` for this item. |
+| `autoScroll` | Overrides the grid's `autoScroll` for this item. |
+| `preserveAspectRatio` | Overrides the grid's `preserveAspectRatio` for this item. |
 
 The snippet `state` holds `isStatic`, `isDraggable`, `isResizable`, `isDragging`, `isResizing`, `isSelected` and `isMaximized`. The
 `showMaximizeButton` prop shows the maximize button on this item and overrides the grid's.

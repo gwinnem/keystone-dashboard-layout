@@ -32,6 +32,15 @@ repository. Each example is in the [Svelte examples app](https://kdl.winnem.tech
 | Styling hooks | `kdl-` classes, CSS custom properties | same | [Styling](https://kdl.winnem.tech/svelte-examples/#/styling) |
 | Grid lines | `showGridLines` | same | [Grid lines](https://kdl.winnem.tech/svelte-examples/#/grid-lines) |
 | Server rendering | n/a | seeded width, settling attribute | [Server rendering & SvelteKit](/svelte/guide/server-rendering/) |
+| Bounded drag | `isBounded` | same, on the grid and per item | [Bounded drag](https://kdl.winnem.tech/svelte-examples/#/bounded-drag) |
+| Close button | `showCloseButton` | same; the item's `onRemoveItem` is called | [Close button](https://kdl.winnem.tech/svelte-examples/#/close-button) |
+| Height modes | `heightMode` | same | [Height modes](https://kdl.winnem.tech/svelte-examples/#/height-modes) |
+| Auto-scroll | `autoScroll` | same, on the grid and per item | [Auto-scroll](https://kdl.winnem.tech/svelte-examples/#/auto-scroll) |
+| Aspect ratio | `preserveAspectRatio` | same, on the grid and per item | [Size constraints and aspect ratio](https://kdl.winnem.tech/svelte-examples/#/size-constraints-aspect-ratio) |
+| Horizontal shift | `horizontalShift` | same | [Horizontal shift](https://kdl.winnem.tech/svelte-examples/#/horizontal-shift) |
+| Restore on drag | `restoreOnDrag` | same | [Compaction and collisions](https://kdl.winnem.tech/svelte-examples/#/compaction) |
+| Scaled parents | `transformScale` | same | [Grid dimensions](https://kdl.winnem.tech/svelte-examples/#/grid-dimensions) |
+| Scroll and focus | `scrollToItem(id)`, `focusItem(id)` | same | [scrollToItem and focusItem](https://kdl.winnem.tech/svelte-examples/#/scroll-to-item-focus-item) |
 
 ## Where Svelte differs
 
@@ -44,8 +53,9 @@ repository. Each example is in the [Svelte examples app](https://kdl.winnem.tech
 | `compactNow()` returns nothing | Returns the new layout |
 | No undo shortcut | Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z with `enableUndoRedo` |
 | Outside drop: the consumer adds the item | The same, through `onItemDroppedFromOutside` |
+| Remove event of the close button | `onRemoveItem` on the item; the grid never removes the item itself |
+| Drag-start, blocked-move, layout-ready and columns-changed events | No callbacks yet; the examples use the callbacks that exist |
 
 ## Not yet in the Svelte package
 
-`isBounded`, `showCloseButton`, `heightMode`, `autoScroll`, `preserveAspectRatio`, `horizontalShift`, `restoreOnDrag`,
-`transformScale`, `scrollToItem` and `focusItem`.
+The callbacks for drag start, blocked moves (`MOVE_BLOCKED_BY_COLLISION`), layout ready and columns changed.

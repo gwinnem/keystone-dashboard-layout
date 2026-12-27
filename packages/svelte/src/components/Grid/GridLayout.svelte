@@ -8,7 +8,7 @@
   import type { IExportLayoutAsSvgOptions, ILayoutItem, IOutsideItemDropped, ISwapDragState, TAlignEdge, TDistributeAxis, TLayout } from 'keystone-dashboard-layout-core';
   // The cross-grid registry is deliberately not in the core barrel (it is a shared singleton); every package imports it from this subpath.
   import { findCrossGridZoneAt, registerCrossGridZone } from 'keystone-dashboard-layout-core/gridlayout/helpers/cross-grid-registry';
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { setGridContext } from './grid-context';
   import type { IActiveGesture, IGridContext } from './grid-context';
   import { dispatchItemMove, dispatchItemResize } from './grid-callbacks';
@@ -56,7 +56,7 @@
     forceCompact,
     layoutsEqual,
   } from './grid-layout-state';
-  import type { IGridOperationSettings } from './grid-layout-state';
+  import type { IGridOperationSettings, TPositionsBeforeDrag } from './grid-layout-state';
 
   let {
     layout = $bindable([]),
@@ -73,9 +73,16 @@
     margin = [10, 10],
     isDraggable = true,
     isResizable = true,
+    isBounded = false,
+    autoScroll = false,
+    preserveAspectRatio = false,
+    horizontalShift = false,
+    restoreOnDrag = false,
+    transformScale = 1,
     preventCollision = false,
     enableEditMode = true,
     autoSize = true,
+    heightMode = null,
     useCssTransforms = true,
     positionStrategy = null,
     compactType = ECompactType.VERTICAL,
@@ -100,6 +107,7 @@
     snapThreshold = 1,
     maximizedItem = $bindable(null),
     showMaximizeButton = false,
+    showCloseButton = false,
     allowCrossGridDrag = false,
     layoutId,
     disableExternalDrop = false,
@@ -249,6 +257,8 @@
   let groupMoveStarts: TStartPositions | undefined;
   /** How large the selected items were when a group resize began; `undefined` for an ordinary resize. */
   let groupResizeStarts: TStartSizes | undefined;
+  /** Where every item stood when a drag began, kept only while `restoreOnDrag` is on; `undefined` outside a drag. */
+  let positionsBeforeDrag: TPositionsBeforeDrag | undefined;
 
   // ---- Selection -----------------------------------------------------------------------------------------------------------
 
@@ -349,6 +359,7 @@
     swapState = undefined;
     groupMoveStarts = undefined;
     groupResizeStarts = undefined;
+    positionsBeforeDrag = undefined;
     clearGuides();
   }
 
@@ -369,6 +380,7 @@
     const grouped = multiSelect && selection.ids.length > 1 && selection.ids.includes(id);
     groupMoveStarts = grouped && kind === 'drag' ? captureStartPositions(workingLayout, selection.ids) : undefined;
     groupResizeStarts = grouped && kind === 'resize' ? captureStartSizes(workingLayout, selection.ids) : undefined;
+    positionsBeforeDrag = restoreOnDrag && kind === 'drag' ? Object.fromEntries(workingLayout.map(entry => [entry.i, { x: entry.x, y: entry.y }])) : undefined;
   }
 
   /** Ends a gesture that never changed anything; see {@link IGridContext.endGesture}. Another item's gesture is left alone. */
@@ -380,7 +392,7 @@
   }
 
   function operationSettings(): IGridOperationSettings {
-    return { colNum: effectiveCols, rowHeight, margin, containerWidth, preventCollision, compactType, compactor, maxRows, collisionMode };
+    return { colNum: effectiveCols, rowHeight, margin, containerWidth, preventCollision, compactType, compactor, maxRows, collisionMode, horizontalShift, minPositions: positionsBeforeDrag };
   }
 
   function moveItem(id: string | number, x: number, y: number, final = false): void {
@@ -406,7 +418,8 @@
 
   function resizeItem(id: string | number, w: number, h: number, final = false, position?: { x: number; y: number }): void {
     const registration = registrations.get(id)?.();
-    const result = applyResize(workingLayout, id, w, h, operationSettings(), registration ?? {}, position, groupResizeStarts);
+    // A resize never reads the drag's starting positions.
+    const result = applyResize(workingLayout, id, w, h, { ...operationSettings(), minPositions: undefined }, registration ?? {}, position, groupResizeStarts);
     if(!result) {
       return;
     }
@@ -617,6 +630,32 @@
     return duplicate.id;
   }
 
+  /** The element of the item with this id, found inside this grid only (an id reused in another grid is never matched). */
+  function findItemElement(id: TItemId): HTMLElement | null {
+    if(!rootElement) {
+      return null;
+    }
+    const wanted = String(id);
+    return Array.from(rootElement.querySelectorAll<HTMLElement>('[data-grid-item-id]')).find(element => element.getAttribute('data-grid-item-id') === wanted) ?? null;
+  }
+
+  /** Scrolls an item into view; see {@link IGridLayoutApi.scrollToItem}. */
+  export async function scrollToItem(id: TItemId): Promise<void> {
+    // Wait for the DOM, so an item that was added in the same handler is found.
+    await tick();
+    if(alive) {
+      findItemElement(id)?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+    }
+  }
+
+  /** Moves keyboard focus to an item; see {@link IGridLayoutApi.focusItem}. */
+  export async function focusItem(id: TItemId): Promise<void> {
+    await tick();
+    if(alive) {
+      findItemElement(id)?.focus();
+    }
+  }
+
   /** Draws the current layout as SVG; see {@link IGridLayoutApi.exportLayoutAsSvg}. */
   export function exportLayoutAsSvg(options: IExportLayoutAsSvgOptions = {}): string {
     return exportSvg(workingLayout, { colNum: effectiveCols, rowHeight, margin, containerWidth, ...options });
@@ -750,6 +789,10 @@
     get containerWidth() { return containerWidth; },
     get isDraggable() { return isDraggable; },
     get isResizable() { return isResizable; },
+    get isBounded() { return isBounded; },
+    get autoScroll() { return autoScroll; },
+    get transformScale() { return transformScale; },
+    get preserveAspectRatio() { return preserveAspectRatio; },
     get enableEditMode() { return enableEditMode; },
     get isMirrored() { return isMirrored; },
     get positionStrategy() { return strategy; },
@@ -763,6 +806,7 @@
     get maximizedItem() { return maximized; },
     get maximizedHeight() { return maximizedHeight; },
     get showMaximizeButton() { return showMaximizeButton; },
+    get showCloseButton() { return showCloseButton; },
     beginGesture,
     endGesture,
     moveItem,
@@ -797,7 +841,7 @@
   bind:this={rootElement}
   class={[buildRootClass(className, showGridLines), activeGesture !== null && 'kdl-grid-layout--active-drag', maximized !== null && 'kdl-grid-layout--maximized']}
   data-kdl-settling={settled ? undefined : ''}
-  style={buildRootStyle(autoSize, containerHeight, transitionDurationMs, transitionTimingFunction, gridLineSizes)}
+  style={buildRootStyle(autoSize, containerHeight, transitionDurationMs, transitionTimingFunction, gridLineSizes, heightMode)}
   bind:clientWidth={measuredWidth}
   bind:clientHeight={measuredHeight}
   onclick={onRootClick}

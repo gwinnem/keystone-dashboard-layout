@@ -18,6 +18,7 @@
     "keystone-dashboard-layout-svelte": "link:../packages/svelte"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
     "@playwright/test": "1.62.1",
     "@sveltejs/vite-plugin-svelte": "^7.1.2",
     "svelte": "^5.0.0",

@@ -14,6 +14,11 @@ export interface IGridItemCallbacks {
   onResize?: (i: string | number, h: number, w: number, hPx: number, wPx: number) => void;
   /** Fired once when this item's resize completes. Payload as for `onResize`. */
   onResized?: (i: string | number, h: number, w: number, hPx: number, wPx: number) => void;
+  /**
+   * Fired when this item's close button is pressed (`showCloseButton`). Payload: the id. The grid does not remove the item; the
+   * consumer takes it out of the layout, as with the Vue package's remove event.
+   */
+  onRemoveItem?: (i: string | number) => void;
 }
 
 /**
@@ -47,6 +52,12 @@ export interface IGridItemProps extends IGridItemCallbacks {
   isDraggable?: boolean;
   /** Overrides whether this item can be resized. */
   isResizable?: boolean;
+  /** Overrides the grid's `isBounded` for this item: whether a drag keeps it inside the grid's edges. */
+  isBounded?: boolean;
+  /** Overrides the grid's `autoScroll` for this item. */
+  autoScroll?: boolean;
+  /** Overrides the grid's `preserveAspectRatio` for this item. */
+  preserveAspectRatio?: boolean;
   /** Makes this item static: it neither moves nor resizes and takes part in no collision cascade. */
   isStatic?: boolean;
   /** Overrides the item's minimum width, in grid columns. */
@@ -63,6 +74,8 @@ export interface IGridItemProps extends IGridItemCallbacks {
   selected?: boolean;
   /** Overrides the grid's `showMaximizeButton` for this item: the button that maximizes it and restores it. */
   showMaximizeButton?: boolean;
+  /** Overrides the grid's `showCloseButton` for this item: the built-in button that reports `onRemoveItem`. Only shown while edit mode is on and the item is not static. */
+  showCloseButton?: boolean;
   /** CSS selector; when set, a drag can only start from an element matching it (a drag handle). Default: anywhere on the item. */
   dragAllowFrom?: string | null;
   /** CSS selector of elements a drag must not start from. Ignored when `dragAllowFrom` is set. Default `'a, button'`. */

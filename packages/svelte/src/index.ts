@@ -14,6 +14,7 @@ export type { IActiveGesture, IGridContext } from './components/Grid/grid-contex
 export type { IGridLayoutApi } from './components/Grid/grid-layout-api.interface';
 export type { IGridLayoutProps, IGridLayoutCallbacks } from './components/Grid/grid-layout-props.interface';
 export type { IGridItemProps, IGridItemCallbacks, IGridItemSnippetState } from './components/Grid/grid-item-props.interface';
+export type { THeightMode } from './components/Grid/grid-layout-state';
 export { GRID_LAYOUT_CALLBACK_EVENTS, GRID_ITEM_CALLBACK_EVENTS } from './components/Grid/grid-callbacks';
 
 // Persistence: reactive storage helpers and named presets. The JSON shape is core's, shared with the Vue, React and Angular packages.

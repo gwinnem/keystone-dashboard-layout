@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  boundRect,
   boxToAnchoredRect,
   dragRect,
   edgesOfHandle,
+  keepAspectRatio,
   movesHorizontalAnchor,
   pixelsToGridPosition,
   pixelsToGridSize,
@@ -15,6 +17,80 @@ import type { IAnchoredRect, IGridUnitSettings } from '../../src/components/Grid
 const settings: IGridUnitSettings = { colNum: 12, rowHeight: 150, margin: [10, 10], containerWidth: 1210 };
 
 const start: IAnchoredRect = { horizontal: 100, top: 100, width: 200, height: 200 };
+
+describe('keepAspectRatio', () => {
+  /** A 200 by 100 item, so the ratio is 2. */
+  const wide: IAnchoredRect = { horizontal: 100, top: 100, width: 200, height: 100 };
+  const none = { left: false, right: false, top: false, bottom: false };
+
+  it('derives the height from the width for a right edge', () => {
+    const free: IAnchoredRect = { ...wide, width: 300 };
+    expect(keepAspectRatio(free, wide, { ...none, right: true })).toEqual({ ...free, height: 150 });
+  });
+
+  it('derives the height from the width for a left edge', () => {
+    const free: IAnchoredRect = { ...wide, horizontal: 50, width: 250 };
+    expect(keepAspectRatio(free, wide, { ...none, left: true })).toEqual({ ...free, height: 125 });
+  });
+
+  it('derives the width from the height for a bottom edge', () => {
+    const free: IAnchoredRect = { ...wide, height: 150 };
+    expect(keepAspectRatio(free, wide, { ...none, bottom: true })).toEqual({ ...free, width: 300 });
+  });
+
+  it('derives the width from the height for a top edge', () => {
+    const free: IAnchoredRect = { ...wide, top: 50, height: 150 };
+    expect(keepAspectRatio(free, wide, { ...none, top: true })).toEqual({ ...free, width: 300 });
+  });
+
+  it('lets the width drive a corner and keeps the top where it was for a bottom corner', () => {
+    const free: IAnchoredRect = { ...wide, width: 400, height: 90 };
+    expect(keepAspectRatio(free, wide, { ...none, right: true, bottom: true })).toEqual({ ...free, height: 200 });
+  });
+
+  it('moves the top by the height change for a top corner so the bottom edge stays put', () => {
+    const free: IAnchoredRect = { horizontal: 100, top: 90, width: 400, height: 110 };
+    const result = keepAspectRatio(free, wide, { ...none, right: true, top: true });
+    expect(result.height).toBe(200);
+    expect(result.top).toBe(0);
+    expect(result.top + result.height).toBe(wide.top + wide.height);
+  });
+
+  it('shrinks a corner the same way', () => {
+    const free: IAnchoredRect = { ...wide, width: 100 };
+    const result = keepAspectRatio(free, wide, { ...none, left: true, top: true });
+    expect(result.height).toBe(50);
+    expect(result.top).toBe(150);
+  });
+
+  it('returns the rectangle unchanged when no edge is driven', () => {
+    const free: IAnchoredRect = { ...wide, width: 300 };
+    expect(keepAspectRatio(free, wide, none)).toBe(free);
+  });
+
+  it('returns the rectangle unchanged when the start has no height', () => {
+    const free: IAnchoredRect = { ...wide, width: 300 };
+    expect(keepAspectRatio(free, { ...wide, height: 0 }, { ...none, right: true })).toBe(free);
+  });
+
+  it('returns the rectangle unchanged when the start has no width', () => {
+    const free: IAnchoredRect = { ...wide, height: 300 };
+    expect(keepAspectRatio(free, { ...wide, width: 0 }, { ...none, bottom: true })).toBe(free);
+  });
+
+  it('returns the rectangle unchanged when the start height is negative', () => {
+    const free: IAnchoredRect = { ...wide, width: 300 };
+    expect(keepAspectRatio(free, { ...wide, height: -5 }, { ...none, right: true })).toBe(free);
+  });
+
+  it('does not change the input rectangles', () => {
+    const free: IAnchoredRect = { ...wide, width: 300 };
+    const snapshot = { ...free };
+    keepAspectRatio(free, wide, { ...none, right: true });
+    expect(free).toEqual(snapshot);
+    expect(wide).toEqual({ horizontal: 100, top: 100, width: 200, height: 100 });
+  });
+});
 
 describe('boxToAnchoredRect', () => {
   it('gives the pixel rectangle of a grid box, anchored on the left', () => {
@@ -49,6 +125,41 @@ describe('dragRect', () => {
   it('is a no-op for a zero delta', () => {
     expect(dragRect(start, 0, 0, false)).toEqual(start);
     expect(dragRect(start, 0, 0, true)).toEqual(start);
+  });
+});
+
+describe('boundRect', () => {
+  it('leaves a rectangle that is inside the container alone', () => {
+    expect(boundRect(start, 1000, 800)).toEqual(start);
+  });
+
+  it('stops at the near edges, never below 0', () => {
+    expect(boundRect({ ...start, horizontal: -40, top: -1 }, 1000, 800)).toEqual({ horizontal: 0, top: 0, width: 200, height: 200 });
+  });
+
+  it('stops where the far sides meet the container', () => {
+    expect(boundRect({ ...start, horizontal: 900, top: 700 }, 1000, 800)).toEqual({ horizontal: 800, top: 600, width: 200, height: 200 });
+  });
+
+  it('allows a rectangle that touches the far sides exactly', () => {
+    expect(boundRect({ ...start, horizontal: 800, top: 600 }, 1000, 800)).toEqual({ horizontal: 800, top: 600, width: 200, height: 200 });
+  });
+
+  it('pins a rectangle larger than the container to 0 instead of going negative', () => {
+    expect(boundRect({ horizontal: 50, top: 50, width: 300, height: 300 }, 200, 100)).toEqual({ horizontal: 0, top: 0, width: 300, height: 300 });
+  });
+
+  it('keeps the size, and does not mutate the input', () => {
+    const input = { ...start, horizontal: 5000, top: 5000 };
+    const result = boundRect(input, 1000, 800);
+    expect(result.width).toBe(200);
+    expect(result.height).toBe(200);
+    expect(input.horizontal).toBe(5000);
+  });
+
+  it('bounds each axis on its own', () => {
+    expect(boundRect({ ...start, horizontal: 900, top: 100 }, 1000, 800)).toEqual({ horizontal: 800, top: 100, width: 200, height: 200 });
+    expect(boundRect({ ...start, horizontal: 100, top: 900 }, 1000, 800)).toEqual({ horizontal: 100, top: 600, width: 200, height: 200 });
   });
 });
 

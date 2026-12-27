@@ -198,8 +198,9 @@ async function main() {
       path.join(scratchDir, 'package.json'),
       JSON.stringify({ name: 'examples-tarball-build', version: '0.0.0', private: true, type: 'module' }, null, 2),
     );
-    // The e2e runner is not needed to build the app, so it is left out of the scratch install.
-    const devPackages = Object.entries(appJson.devDependencies).filter(([name]) => name !== '@playwright/test').map(([name, range]) => `${name}@${installedRange(name, range)}`);
+    // The e2e runner and its accessibility scanner are not needed to build the app, so they are left out of the scratch install.
+    const testOnly = new Set(['@playwright/test', '@axe-core/playwright']);
+    const devPackages = Object.entries(appJson.devDependencies).filter(([name]) => !testOnly.has(name)).map(([name, range]) => `${name}@${installedRange(name, range)}`);
     const specs = [JSON.stringify(coreTarball), JSON.stringify(scratchTarball), ...devPackages].join(' ');
     try {
       execSync(`npm install ${specs}`, { cwd: scratchDir, encoding: 'utf-8' });

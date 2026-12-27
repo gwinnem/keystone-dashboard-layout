@@ -27,6 +27,14 @@ feature in `svelte-examples-app` (by its slug, the address is `#/<slug>`).
 | Server rendering | n/a | seeded width, settling attribute | `ssr.spec.ts` | none: the SvelteKit consumer build (`check:consumer-sveltekit`) renders and hydrates a grid |
 | Styling hooks | `kdl-` classes, CSS custom properties | same | `styles.spec.ts` | `styling` |
 | Grid lines | `showGridLines` | same | `GridLayout.gridlines.spec.ts`, `ssr.spec.ts`, `styles.spec.ts`, e2e `gridlines.spec.ts` | `grid-lines` |
+| Bounded drag | `isBounded` | same, grid and item | `grid-interaction.spec.ts`, `GridItem.bounded.spec.ts`, e2e `parity-props.spec.ts` | `bounded-drag` |
+| Close button | `showCloseButton`, remove event | same, `onRemoveItem` on the item | `GridItem.close.spec.ts`, e2e `parity-props.spec.ts` | `close-button` |
+| Height modes | `heightMode` | same | `GridLayout.heightMode.spec.ts` | `height-modes` |
+| Auto-scroll | `autoScroll` | same, grid and item | `GridItem.autoscroll-aspect.spec.ts` | `auto-scroll` |
+| Aspect ratio | `preserveAspectRatio` | same, grid and item | `grid-interaction.spec.ts`, `GridItem.autoscroll-aspect.spec.ts`, e2e `parity-props.spec.ts` | `size-constraints-aspect-ratio` |
+| Horizontal shift, restore on drag | `horizontalShift`, `restoreOnDrag` | same | `grid-layout-state.move-options.spec.ts`, `GridLayout.parity-props.spec.ts` | `horizontal-shift`, `compaction` |
+| Scaled parents | `transformScale` | same | `GridLayout.parity-props.spec.ts` | `grid-dimensions` |
+| Scroll and focus | `scrollToItem`, `focusItem` | same | `GridLayout.parity-props.spec.ts`, e2e `parity-props.spec.ts` | `scroll-to-item-focus-item` |
 | Public surface | package exports | `EXPECTED_NAMED_EXPORTS` | `exports.spec.ts`, `check:package-install` | none: not a feature |
 | Accessibility | n/a | axe in every fixture state | e2e `a11y.spec.ts` | `aria-labels` |
 
@@ -41,7 +49,7 @@ feature in `svelte-examples-app` (by its slug, the address is `#/<slug>`).
 | `compactNow()` returns nothing | Returns the new layout | Harmless addition |
 | No undo shortcut | Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y with `enableUndoRedo` | Keyboard users need a way to undo a keyboard move |
 | Outside drop adds the item | Callback only, the consumer adds the item | Same as Vue; the payload must carry an `i` |
-| `isBounded`, `showCloseButton`, `heightMode`, `autoScroll`, `preserveAspectRatio`, `horizontalShift`, `restoreOnDrag`, `transformScale`, `scrollToItem`, `focusItem` | Planned, not yet in the Svelte package | Listed in `prop-parity.md` as Planned; each needs its own story before release |
+| Events for drag start, blocked move, layout ready and columns changed | No callbacks | Not wired yet; the examples use the callbacks that exist |
 
 A row that is not covered by a test, or a deviation missing from this table, is a defect in the matrix and should be fixed with it.
 

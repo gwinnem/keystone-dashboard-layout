@@ -41,6 +41,21 @@ export function calcContainerHeight(layout: TLayout, rowHeight: number, margin: 
   return Math.round(getBottomYCoordinate(layout) * (rowHeight + margin[1]) + margin[1]);
 }
 
+/**
+ * How the grid sizes its container: `'auto'` sets the height to the layout's bottom edge, `'fixed'` sets none (the consumer's CSS
+ * decides), `'scroll'` sets none and scrolls vertically when the items are taller than the container, and `'fit'` fills the parent
+ * (`100%`) and scrolls vertically. The same four modes as the Vue package.
+ */
+export type THeightMode = 'auto' | 'fixed' | 'scroll' | 'fit';
+
+/**
+ * The mode in force: an explicit `heightMode` always wins; `null` or `undefined` defers to `autoSize`, which means `'auto'` when on
+ * and `'fixed'` when off, so a grid that does not use `heightMode` behaves as before.
+ */
+export function resolveHeightMode(heightMode: THeightMode | null | undefined, autoSize: boolean): THeightMode {
+  return heightMode ?? (autoSize ? 'auto' : 'fixed');
+}
+
 /** The pitch of the grid lines in pixels: the distance from one line to the next, across and down. */
 export interface IGridLineSizes {
   /** One column plus one horizontal margin. */
@@ -58,8 +73,9 @@ export function calcGridLineSizes(containerWidth: number, colNum: number, rowHei
 }
 
 /**
- * The inline style of the grid's root element: the auto-size height, when on, the transition custom properties and, when
- * `gridLineSizes` is given, the grid-line custom properties (`--kdl-grid-line-column-size`, `--kdl-grid-line-row-size`).
+ * The inline style of the grid's root element: the height and overflow the resolved height mode calls for (see
+ * {@link THeightMode}; `heightMode` left out follows `autoSize`), the transition custom properties and, when `gridLineSizes` is
+ * given, the grid-line custom properties (`--kdl-grid-line-column-size`, `--kdl-grid-line-row-size`).
  */
 export function buildRootStyle(
   autoSize: boolean,
@@ -67,9 +83,14 @@ export function buildRootStyle(
   transitionDurationMs: number,
   transitionTimingFunction: string,
   gridLineSizes?: IGridLineSizes,
+  heightMode?: THeightMode | null,
 ): string {
+  const mode = resolveHeightMode(heightMode, autoSize);
+  const scrolls = mode === 'scroll' || mode === 'fit';
   return [
-    autoSize ? `height:${containerHeight}px` : '',
+    mode === 'auto' ? `height:${containerHeight}px` : '',
+    mode === 'fit' ? 'height:100%' : '',
+    scrolls ? 'overflow-y:auto' : '',
     `--kdl-transition-duration:${transitionDurationMs}ms`,
     `--kdl-transition-timing:${transitionTimingFunction}`,
     gridLineSizes ? `--kdl-grid-line-column-size:${gridLineSizes.column}px` : '',
@@ -108,6 +129,9 @@ export function layoutsEqual(a: TLayout, b: TLayout): boolean {
   });
 }
 
+/** Where every item stood when a drag began, by id: the floor `restoreOnDrag` keeps the compaction from lifting an item above. */
+export type TPositionsBeforeDrag = Record<string | number, { x: number; y: number }>;
+
 /** Settings a move or a resize needs from the grid. */
 export interface IGridOperationSettings {
   colNum: number;
@@ -121,6 +145,14 @@ export interface IGridOperationSettings {
   maxRows?: number;
   /** How a dragged item resolves a collision: push the other item away (default) or swap places with it. */
   collisionMode?: TCollisionMode;
+  /** A move that crosses another item pushes it sideways (in the direction of the move) instead of down. Default `false`. */
+  horizontalShift?: boolean;
+  /**
+   * Where every item stood when the drag began. When given, the compaction after a move does not lift an item above (or, for
+   * horizontal compaction, left of) that place, and the dragged item itself is left out of the compaction, so it stays where it
+   * was dropped. Only a move reads it; the grid fills it while `restoreOnDrag` is on and a drag is running.
+   */
+  minPositions?: TPositionsBeforeDrag;
 }
 
 /** The result of a move or resize: the new layout and the changed item as it now stands. */
@@ -178,17 +210,40 @@ export function applyMove(
       passenger.y = position.y;
     });
   }
+  // Read before anything below changes it, so it can be put back after the compaction.
+  const entryStaticValue = item.isStatic;
   if(entryIsStatic) {
     item.isStatic = false;
   }
   // With `collisionMode` 'swap', a move onto exactly one other movable item swaps the two; anything else falls back to the push.
   const swapped = settings.collisionMode === 'swap' && swapState !== undefined && swapElement(copy, item, targetX, targetY, settings.colNum, swapState);
-  const moved = swapped ? copy : moveElement(copy, item, targetX, targetY, true, false, settings.preventCollision);
+  const moved = swapped ? copy : moveElement(copy, item, targetX, targetY, true, settings.horizontalShift === true, settings.preventCollision);
   if(entryIsStatic) {
     item.isStatic = true;
   }
-  const compacted = resolveCompactor(settings.compactType, settings.compactor).compact(moved, settings.colNum, { compactType: settings.compactType });
-  return { layout: compacted, item: getLayoutItem(compacted, id) as ILayoutItem };
+  const minPositions = settings.minPositions;
+  if(minPositions) {
+    // `restoreOnDrag`: the dragged item is an anchor for the compaction (so it is not pulled back up) and the others may not rise
+    // past where they stood when the drag began.
+    item.isStatic = true;
+  }
+  const compacted = resolveCompactor(settings.compactType, settings.compactor).compact(moved, settings.colNum, { compactType: settings.compactType, minPositions });
+  const result = getLayoutItem(compacted, id) as ILayoutItem;
+  if(minPositions) {
+    // The anchor mark was only for the compaction: put the entry's own value back, or none if it had none.
+    item.isStatic = entryStaticValue;
+    if(result.isStatic !== entryStaticValue) {
+      if(entryStaticValue === undefined) {
+        delete result.isStatic;
+      } else {
+        result.isStatic = entryStaticValue;
+      }
+    }
+    if(entryStaticValue === undefined) {
+      delete item.isStatic;
+    }
+  }
+  return { layout: compacted, item: result };
 }
 
 /**

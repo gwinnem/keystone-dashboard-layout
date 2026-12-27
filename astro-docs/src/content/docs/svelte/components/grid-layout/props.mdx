@@ -14,7 +14,8 @@ Names and defaults match the Vue and React packages. Props marked bindable are u
 | `rowHeight` | `150` | Height of one row in pixels. |
 | `margin` | `[10, 10]` | Horizontal and vertical gap in pixels. |
 | `maxRows` | `Infinity` | The most rows the grid may hold. |
-| `autoSize` | `true` | Sizes the container to the layout's bottom edge. |
+| `autoSize` | `true` | Sizes the container to the layout's bottom edge. Used only while `heightMode` is `null`. |
+| `heightMode` | `null` | `'auto'` (as tall as the items), `'fixed'` (your CSS decides), `'scroll'` (scrolls vertically) or `'fit'` (fills the parent and scrolls). `null` follows `autoSize`. |
 | `class` | none | Extra class on the root element. |
 
 ## Behaviour
@@ -24,6 +25,13 @@ Names and defaults match the Vue and React packages. Props marked bindable are u
 | `isDraggable`, `isResizable` | `true` | Grid-wide defaults; items and layout entries override. |
 | `enableEditMode` | `true` | `false` turns dragging and resizing off grid-wide. |
 | `preventCollision` | `false` | Blocks a move that would collide. |
+| `horizontalShift` | `false` | A move that crosses another item pushes it sideways instead of down. |
+| `restoreOnDrag` | `false` | While a drag runs, the compaction does not lift an item above where it stood when the drag began. |
+| `isBounded` | `false` | A dragged item stops at the grid's edges. Items can override it. |
+| `autoScroll` | `false` | Scrolls the nearest scrollable ancestor while an item is dragged or resized near its edge. Items can override it. |
+| `preserveAspectRatio` | `false` | A resize keeps the item's width to height ratio. Items can override it. |
+| `transformScale` | `1` | The CSS scale the grid is shown at; pointer distances are divided by it. |
+| `showCloseButton` | `false` | A close button on every editable item; the item's `onRemoveItem` is called. Items can override it. |
 | `collisionMode` | `'push'` | `'push'` or `'swap'`. |
 | `compactType` | `ECompactType.VERTICAL` | Built-in compaction strategy. |
 | `compactor` | `null` | Custom compactor; wins over `compactType`. |
@@ -74,4 +82,6 @@ Names and defaults match the Vue and React packages. Props marked bindable are u
 | `outsideDropWidth`, `outsideDropHeight` | `2`, `2` | Size of a dropped item. |
 | `outsideDropAccept`, `outsideDropMimeType` | `null`, `'text/plain'` | Filter, and the payload type. |
 
-Live examples: [basic drag and resize](https://kdl.winnem.tech/svelte-examples/#/basic-drag-resize), [compaction and collisions](https://kdl.winnem.tech/svelte-examples/#/compaction), [guides and snapping](https://kdl.winnem.tech/svelte-examples/#/guides-snapping), [grid lines](https://kdl.winnem.tech/svelte-examples/#/grid-lines), [responsive breakpoints](https://kdl.winnem.tech/svelte-examples/#/responsive), [drag between grids](https://kdl.winnem.tech/svelte-examples/#/cross-grid) and [drop from outside](https://kdl.winnem.tech/svelte-examples/#/outside-drop).
+Every prop has a live example in the [Svelte examples app](https://kdl.winnem.tech/svelte-examples/), for instance [bounded drag](https://kdl.winnem.tech/svelte-examples/#/bounded-drag), [height modes](https://kdl.winnem.tech/svelte-examples/#/height-modes), [horizontal shift](https://kdl.winnem.tech/svelte-examples/#/horizontal-shift), [auto-scroll](https://kdl.winnem.tech/svelte-examples/#/auto-scroll), [size constraints and aspect ratio](https://kdl.winnem.tech/svelte-examples/#/size-constraints-aspect-ratio) and [close button](https://kdl.winnem.tech/svelte-examples/#/close-button).
+
+More live examples: [basic drag and resize](https://kdl.winnem.tech/svelte-examples/#/basic-drag-resize), [compaction and collisions](https://kdl.winnem.tech/svelte-examples/#/compaction), [guides and snapping](https://kdl.winnem.tech/svelte-examples/#/guides-snapping), [grid lines](https://kdl.winnem.tech/svelte-examples/#/grid-lines), [responsive breakpoints](https://kdl.winnem.tech/svelte-examples/#/responsive), [drag between grids](https://kdl.winnem.tech/svelte-examples/#/cross-grid) and [drop from outside](https://kdl.winnem.tech/svelte-examples/#/outside-drop).

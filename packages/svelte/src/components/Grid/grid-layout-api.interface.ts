@@ -75,6 +75,19 @@ export interface IGridLayoutApi {
   clearSelection(): void;
 
   /**
+   * Scrolls the nearest scrollable ancestor so the item is in view, moving the least distance needed. Waits for the next DOM update
+   * first, so an item added in the same handler is found. Does nothing for an id that matches no rendered item, before mount and
+   * after destroy.
+   */
+  scrollToItem(id: string | number): Promise<void>;
+
+  /**
+   * Moves keyboard focus to the item (an item that can be moved or resized is focusable). Waits for the next DOM update first. Does
+   * nothing for an id that matches no rendered item, before mount and after destroy.
+   */
+  focusItem(id: string | number): Promise<void>;
+
+  /**
    * Draws the current layout as a standalone SVG string, with the grid's own column count, row height, margin and measured width
    * (each can be overridden through `options`). The output is the core exporter's, unchanged. An empty layout gives a valid, empty SVG.
    */

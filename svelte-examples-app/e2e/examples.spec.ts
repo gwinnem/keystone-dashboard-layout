@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -13,6 +14,21 @@ const titles = [...registry.matchAll(/title:\s*'([^']+)'/g)].map(match => match[
 
 /** A grid that is on the page and has left its settling state. */
 const settledGrid = '.kdl-grid-layout:not([data-kdl-settling])';
+
+/**
+ * Waits for the grid of the current page to leave its settling state. When it never does, the console errors and page errors of the
+ * page are reported first, since an error thrown while the grid starts is what usually keeps it from settling.
+ * @param page The page to wait on.
+ * @param problems The list filled by {@link watchProblems} for the same page.
+ */
+async function expectSettledGrid(page: Page, problems: string[]): Promise<void> {
+  try {
+    await expect(page.locator(settledGrid).first()).toBeVisible();
+  } catch(error) {
+    expect(problems, 'the grid did not settle; the page reported').toEqual([]);
+    throw error;
+  }
+}
 
 /**
  * Collects the console errors and uncaught page errors of a page, so a test can require that there were none.
@@ -82,9 +98,24 @@ test.describe('every example', () => {
       await page.goto(`./#/${slug}`);
       await expect(page.getByRole('heading', { level: 2 })).toHaveText(titles[index]);
       await expect(page.getByRole('navigation', { name: 'Examples' }).locator('[aria-current="page"]')).toHaveCount(1);
-      await expect(page.locator(settledGrid).first()).toBeVisible();
+      await expectSettledGrid(page, problems);
       await expect(page.locator('.kdl-grid-item').first()).toBeVisible();
       expect(problems).toEqual([]);
+    });
+  }
+});
+
+test.describe('accessibility', () => {
+  for(const [index, slug] of slugs.entries()) {
+    test(`"${slug}" has no axe violations`, async ({ page }) => {
+      const problems = watchProblems(page);
+      await page.goto(`./#/${slug}`);
+      await expect(page.getByRole('heading', { level: 2 })).toHaveText(titles[index]);
+      await expectSettledGrid(page, problems);
+      const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      // The report names the example and each violated rule with the elements involved, so the example that broke is obvious.
+      const report = results.violations.map(violation => `${slug}: ${violation.id} (${violation.impact}) on ${violation.nodes.map(node => node.target.join(' ')).join(' | ')}`);
+      expect(report, report.join('\n')).toEqual([]);
     });
   }
 });

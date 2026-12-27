@@ -27,6 +27,15 @@ const SHARED_MIXINS = [
   'guides',
 ] as const;
 
+/**
+ * The class names used in the selectors of a stylesheet. Only the text before each `{` is read, and at-rule preludes are skipped, so
+ * values such as `0.5s` or a file name in `url()` cannot be mistaken for a class.
+ */
+function classSelectorNames(css: string): string[] {
+  const preludes = [...css.matchAll(/([^{}]+)\{/g)].map(match => match[1]?.trim() ?? '').filter(prelude => prelude !== '' && !prelude.startsWith('@'));
+  return preludes.flatMap(prelude => [...prelude.matchAll(/\.([A-Za-z_][\w-]*)/g)].map(match => match[1] ?? ''));
+}
+
 /** Compiles one shared mixin on its own. */
 function compileMixin(name: string): string {
   return squash(compileString(`@use 'kdl-shared' as kdl; @include kdl.${name};`, { loadPaths: [fromRoot('styles')] }).css);
@@ -137,5 +146,16 @@ describe('styles: Svelte-specific rules', () => {
 
   it('uses no scoped (hashed) class names', () => {
     expect(svelteCss).not.toMatch(/\.svelte-[a-z0-9]+/);
+  });
+
+  it('prefixes every class selector with kdl-', () => {
+    const classNames = classSelectorNames(svelteCss);
+    expect(classNames.length).toBeGreaterThan(20);
+    expect(classNames.filter(name => !name.startsWith('kdl-'))).toEqual([]);
+  });
+
+  it('reads class names from selectors only, not from at-rule preludes or values', () => {
+    expect(classSelectorNames('@media (min-width: 5px) { .kdl-a, .other-b:hover { transition: all 0.5s; background: url(a.png); } }')).toEqual(['kdl-a', 'other-b']);
+    expect(classSelectorNames('')).toEqual([]);
   });
 });

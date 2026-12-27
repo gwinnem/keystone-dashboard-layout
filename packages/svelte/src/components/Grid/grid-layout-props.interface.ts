@@ -1,4 +1,5 @@
 import type { Snippet } from 'svelte';
+import type { THeightMode } from './grid-layout-state';
 import type {
   ECompactType,
   IBreakpoints,
@@ -83,12 +84,29 @@ export interface IGridLayoutProps extends IGridLayoutCallbacks {
   isDraggable?: boolean;
   /** Grid-wide default for whether items can be resized. Default `true`. */
   isResizable?: boolean;
+  /** Keeps a dragged item inside the grid's edges while it is dragged. Items can override it. Default `false`. */
+  isBounded?: boolean;
+  /** Scrolls the nearest scrollable ancestor while an item is dragged or resized near its edge. Items can override it. Default `false`. */
+  autoScroll?: boolean;
+  /** Keeps an item's width to height ratio while it is resized. Items can override it. Default `false`. */
+  preserveAspectRatio?: boolean;
+  /** A move that crosses another item pushes it sideways, in the direction of the move, instead of down. Default `false`. */
+  horizontalShift?: boolean;
+  /** While a drag runs, the compaction does not lift an item above where it stood when the drag began, and the dragged item stays where it was dropped. Default `false`. */
+  restoreOnDrag?: boolean;
+  /** The CSS scale the grid is shown at (for example from a parent's `transform: scale()`); pointer distances are divided by it. Default `1`. */
+  transformScale?: number;
   /** Blocks a move that would collide instead of pushing the other item away. Default `false`. */
   preventCollision?: boolean;
   /** Master interactivity switch; `false` turns dragging and resizing off grid-wide. Default `true`. */
   enableEditMode?: boolean;
-  /** Sizes the container to the layout's bottom edge. Default `true`. */
+  /** Sizes the container to the layout's bottom edge. Default `true`. Used only while `heightMode` is `null`. */
   autoSize?: boolean;
+  /**
+   * How the container is sized: `'auto'` to the layout's bottom edge, `'fixed'` no height set (your CSS decides), `'scroll'` no height
+   * set and it scrolls vertically, `'fit'` fills its parent and scrolls vertically. When set it wins over `autoSize`. Default `null`.
+   */
+  heightMode?: THeightMode | null;
   /** Positions items with CSS transforms (`true`) or `top`/`left` (`false`). Default `true`. */
   useCssTransforms?: boolean;
   /** A custom positioning strategy; wins over `useCssTransforms` when set. Default `null`. */
@@ -139,6 +157,8 @@ export interface IGridLayoutProps extends IGridLayoutCallbacks {
   maximizedItem?: string | number | null;
   /** Gives every item a button that maximizes it and restores it. Items can override it. Default `false`. */
   showMaximizeButton?: boolean;
+  /** Gives every item a close button that reports the item's `onRemoveItem`; shown only while edit mode is on and the item is not static. Items can override it. Default `false`. */
+  showCloseButton?: boolean;
   /** Lets items be dragged into other grids that also have this on. Default `false`. */
   allowCrossGridDrag?: boolean;
   /** The id this grid is known by to other grids in cross-grid events. Default: a generated, unique id. */

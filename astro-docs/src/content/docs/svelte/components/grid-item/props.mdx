@@ -16,6 +16,11 @@ description: Every prop of the Svelte GridItem component.
 | `autoHeight` | Sets the height to the rows the content needs. Default `false`. |
 | `selected` | Marks the item as selected. |
 | `showMaximizeButton` | Shows the maximize button on this item; overrides the grid. |
+| `showCloseButton` | Shows a close button on this item; overrides the grid. |
+| `onRemoveItem` | Called with the item's id when its close button is pressed. The grid never removes the item itself; remove it from your layout. |
+| `isBounded` | Keeps this item inside the grid while dragging; overrides the grid. |
+| `autoScroll` | Scrolls the nearest scrollable ancestor while this item is dragged or resized near its edge; overrides the grid. |
+| `preserveAspectRatio` | Keeps this item's width to height ratio while resizing; overrides the grid. |
 | `header`, `children` | Snippets, receiving `(item, state)`. |
 | `class` | Extra class on the item's root element. |
 | `onMove`, `onMoved`, `onResize`, `onResized` | The item's own callbacks. |

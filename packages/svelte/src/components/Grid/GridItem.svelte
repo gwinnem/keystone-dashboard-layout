@@ -8,14 +8,16 @@
    * pointer freely (`liveRect`), and every change of grid cell is reported to the grid, which moves the other items and shows
    * the placeholder.
    */
-  import { createNativeDraggable, createNativeResizable } from 'keystone-dashboard-layout-core';
+  import { createNativeAutoScroll, createNativeDraggable, createNativeResizable } from 'keystone-dashboard-layout-core';
   import type { INativeDragEvent, INativeResizeEvent, TResizeHandle } from 'keystone-dashboard-layout-core';
   import { onDestroy, untrack } from 'svelte';
   import { useGridContext } from './grid-context';
   import {
+    boundRect,
     boxToAnchoredRect,
     dragRect,
     edgesOfHandle,
+    keepAspectRatio,
     movesHorizontalAnchor,
     pixelsToGridPosition,
     pixelsToGridSize,
@@ -32,6 +34,9 @@
     i,
     isDraggable,
     isResizable,
+    isBounded,
+    autoScroll,
+    preserveAspectRatio,
     isStatic,
     minW,
     maxW,
@@ -40,6 +45,7 @@
     resizeHandles,
     selected = false,
     showMaximizeButton,
+    showCloseButton,
     dragAllowFrom = null,
     dragIgnoreFrom = 'a, button',
     dragActivationDistance = null,
@@ -52,6 +58,7 @@
     onMoved,
     onResize,
     onResized,
+    onRemoveItem,
   }: IGridItemProps = $props();
 
   const grid = useGridContext();
@@ -74,6 +81,11 @@
   const isMaximized = $derived(maximizedId === i);
   /** Whether this item shows the maximize button: its own prop wins over the grid-wide one. */
   const hasMaximizeButton = $derived(showMaximizeButton ?? grid.showMaximizeButton);
+  /**
+   * Whether this item shows the close button: its own prop wins over the grid-wide one, and the button only exists while edit mode is
+   * on for the item (its layout entry wins over the grid) and the item is not static, as in the Vue package.
+   */
+  const hasCloseButton = $derived((showCloseButton ?? grid.showCloseButton) && (item?.enableEditMode ?? grid.enableEditMode) && !(isStatic ?? item?.isStatic ?? false));
   // Not called `state`: a variable of that name makes the compiler read every `$state` rune as a store subscription to it.
   const view = $derived(
     item
@@ -123,6 +135,20 @@
   /** What the pixel to grid-unit conversions read, taken fresh each time so a changed container width or column count is used. */
   function unitSettings(): IGridUnitSettings {
     return { colNum: grid.colNum, rowHeight: grid.rowHeight, margin: grid.margin, containerWidth: grid.containerWidth, maxRows: grid.maxRows };
+  }
+
+  /** Scrolls the nearest scrollable ancestor during a drag or resize near its edge; started and stopped with each gesture. */
+  const scroller = createNativeAutoScroll();
+
+  /** The grid's `transformScale`; a value that is not a positive number leaves the pointer distances as they are. */
+  function pointerScale(): number {
+    const scale = grid.transformScale;
+    return scale > 0 && Number.isFinite(scale) ? scale : 1;
+  }
+
+  /** Whether this item auto-scrolls: its own prop wins over the grid's. */
+  function autoScrolls(): boolean {
+    return autoScroll ?? grid.autoScroll;
   }
 
   /** The state of a gesture in progress, kept in plain variables: nothing renders from it, `liveRect` is what the template reads. */
@@ -211,6 +237,15 @@
     grid.toggleMaximize(i);
   }
 
+  /**
+   * Presses the close button: reports the item's id to `onRemoveItem`. The grid never removes the item itself; the consumer decides.
+   * The click is not a selection click.
+   */
+  function handleCloseClick(event: MouseEvent): void {
+    event.stopPropagation();
+    onRemoveItem?.(i);
+  }
+
   /** Handles the three drag events of the core engine. */
   function handleDrag(event: INativeDragEvent): void {
     if(!view || !view.isDraggable || otherGestureActive()) {
@@ -221,17 +256,26 @@
       dragOrigin = { rect: boxToAnchoredRect(box, grid, view.rtl), box, clientX: event.clientX, clientY: event.clientY, last: { x: box.x, y: box.y, w: box.w, h: box.h }, committed: false };
       grid.beginGesture(i, 'drag');
       liveRect = dragOrigin.rect;
+      if(autoScrolls() && element) {
+        scroller.start(element);
+      }
       return;
     }
     if(!dragOrigin) {
       return;
     }
     const origin = dragOrigin;
-    const rect = dragRect(origin.rect, event.clientX - origin.clientX, event.clientY - origin.clientY, view.rtl);
+    const scale = pointerScale();
+    const free = dragRect(origin.rect, (event.clientX - origin.clientX) / scale, (event.clientY - origin.clientY) / scale, view.rtl);
+    // `isBounded`: the item's own prop wins over the grid's; a bounded item stops at the grid's edges.
+    const rect = (isBounded ?? grid.isBounded) ? boundRect(free, grid.containerWidth, grid.maximizedHeight) : free;
     const position = pixelsToGridPosition(rect.horizontal, rect.top, origin.box, unitSettings());
     const changed = position.x !== origin.last.x || position.y !== origin.last.y;
     if(event.type === 'dragmove') {
       liveRect = rect;
+      if(autoScrolls()) {
+        scroller.update(event.clientX, event.clientY);
+      }
       if(changed) {
         origin.last = { ...origin.last, ...position };
         origin.committed = true;
@@ -240,6 +284,7 @@
       return;
     }
     // dragend: commit the final cell. A drag that ended on the cell it started from, without ever leaving it, is not a move.
+    scroller.stop();
     dragOrigin = null;
     liveRect = null;
     // A drop on another grid hands the item over; the grid it leaves has nothing left to commit.
@@ -273,13 +318,19 @@
       };
       grid.beginGesture(i, 'resize');
       liveRect = resizeOrigin.rect;
+      if(autoScrolls() && element) {
+        scroller.start(element);
+      }
       return;
     }
     if(!resizeOrigin) {
       return;
     }
     const origin = resizeOrigin;
-    const rect = resizeRect(origin.rect, origin.edges, event.clientX - origin.clientX, event.clientY - origin.clientY, view.rtl);
+    const scale = pointerScale();
+    const free = resizeRect(origin.rect, origin.edges, (event.clientX - origin.clientX) / scale, (event.clientY - origin.clientY) / scale, view.rtl);
+    // `preserveAspectRatio`: the item's own prop wins over the grid's; the ratio is the one the item had when the resize began.
+    const rect = (preserveAspectRatio ?? grid.preserveAspectRatio) ? keepAspectRatio(free, origin.rect, origin.edges) : free;
     const size = pixelsToGridSize(rect.width, rect.height, unitSettings());
     // Only the left/top edge moves the item; the other edges keep its cell.
     const target = pixelsToGridPosition(rect.horizontal, rect.top, size, unitSettings());
@@ -288,6 +339,9 @@
     const changed = size.w !== origin.last.w || size.h !== origin.last.h || x !== origin.last.x || y !== origin.last.y;
     if(event.type === 'resizemove') {
       liveRect = rect;
+      if(autoScrolls()) {
+        scroller.update(event.clientX, event.clientY);
+      }
       if(changed) {
         origin.last = { x, y, ...size };
         origin.committed = true;
@@ -295,6 +349,7 @@
       }
       return;
     }
+    scroller.stop();
     resizeOrigin = null;
     liveRect = null;
     if(changed || origin.committed) {
@@ -369,6 +424,7 @@
 
   // The item can be destroyed in the middle of a gesture; end it so the grid is not left showing a placeholder for it.
   onDestroy(() => {
+    scroller.stop();
     unregister();
     if(dragOrigin || resizeOrigin) {
       grid.endGesture(untrack(() => i));
@@ -414,6 +470,11 @@
       <div class="kdl-grid-item-body">{@render content(item, snippetStateOf(view))}</div>
     {:else}
       {@render content(item, snippetStateOf(view))}
+    {/if}
+    {#if hasCloseButton}
+      <button type="button" class="kdl-btn-close" data-kdl-close-button onclick={handleCloseClick}>
+        <span class="kdl-visually-hidden">{view.ariaLabels.closeButton}</span>
+      </button>
     {/if}
     {#if hasMaximizeButton}
       <button type="button" class="kdl-btn-maximize" data-kdl-maximize-button onclick={handleMaximizeClick}>

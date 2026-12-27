@@ -56,6 +56,19 @@ export function dragRect(start: IAnchoredRect, dx: number, dy: number, rtl: bool
 }
 
 /**
+ * Keeps a dragged rectangle inside the container (`isBounded`): its anchored side and its top never go below 0, and its far sides
+ * never go past the container's width and height. A rectangle larger than the container stays at 0 rather than going negative.
+ * Works for both directions, since `horizontal` is the offset from whichever side is the anchor.
+ */
+export function boundRect(rect: IAnchoredRect, containerWidth: number, containerHeight: number): IAnchoredRect {
+  return {
+    ...rect,
+    horizontal: clamp(rect.horizontal, 0, Math.max(0, containerWidth - rect.width)),
+    top: clamp(rect.top, 0, Math.max(0, containerHeight - rect.height)),
+  };
+}
+
+/**
  * Resizes a rectangle by a pointer delta, for the edges a handle drags. Each edge is handled on its own, so the eight handles
  * (four edges, four corners) share these four rules. Only the edge that is the anchor moves the anchor: the left edge in
  * left-to-right rendering, the right edge in mirrored rendering.
@@ -82,6 +95,36 @@ export function resizeRect(start: IAnchoredRect, edges: IInteractEdges, dx: numb
     next.top = start.top + dy;
   }
   return next;
+}
+
+/**
+ * Keeps the width to height ratio the item had when the resize began (`preserveAspectRatio`). The dimension the gesture does not
+ * drive is derived from the one it does: a horizontal-only edge sets the height, a vertical-only edge sets the width, and a corner
+ * sets the height from the width and, when the top edge is part of it, moves `top` by the height change so the bottom edge stays
+ * put. A start rectangle with no height or no width has no ratio, so the rectangle is returned as it is, as it is for a gesture
+ * that drives no edge.
+ */
+export function keepAspectRatio(rect: IAnchoredRect, start: IAnchoredRect, edges: IInteractEdges): IAnchoredRect {
+  if(!(start.height > 0)) {
+    return rect;
+  }
+  const ratio = start.width / start.height;
+  if(!(ratio > 0)) {
+    return rect;
+  }
+  const drivesWidth = edges.left || edges.right;
+  const drivesHeight = edges.top || edges.bottom;
+  if(drivesWidth && drivesHeight) {
+    const height = rect.width / ratio;
+    return { ...rect, height, top: edges.top ? start.top + (start.height - height) : rect.top };
+  }
+  if(drivesWidth) {
+    return { ...rect, height: rect.width / ratio };
+  }
+  if(drivesHeight) {
+    return { ...rect, width: rect.height * ratio };
+  }
+  return rect;
 }
 
 /** The edges one of the eight resize handles drags. */
