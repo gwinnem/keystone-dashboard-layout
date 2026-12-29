@@ -30,6 +30,8 @@ pnpm-debug.log*
 # never matched packages/*/reports/mutation (and those reports were committed).
 **/reports/mutation/
 StrykerTrapper.log
+# the trace log Stryker writes to the repo root when run with --fileLogLevel
+stryker.log
 
 # svelte-kit (svelte-package output, rebuilt on every build)
 .svelte-kit/
