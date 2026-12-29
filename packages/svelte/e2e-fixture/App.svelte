@@ -20,6 +20,7 @@
    *   ?bounded=1        `isBounded` on the grid: a dragged item stays inside the container
    *   ?close=1          `showCloseButton` on the grid; a press is logged as `removed <id>` and the item stays
    *   ?aspect=1         `preserveAspectRatio` on the grid: a resize keeps the width to height ratio
+   *   ?scale=0.5        the stage is drawn at that scale with CSS, and the grid is given the same `transformScale`
    * Buttons drive the imperative methods: `tidy` calls `compactNow()`, `duplicate` calls `duplicateItem('a')`, `undo`, `redo`,
    * `align` (left edges of the selection), `distribute` (horizontal spacing of the selection), `maximize-a`, `scroll-a` and
    * `focus-a` (`scrollToItem('a')` and `focusItem('a')`, logged as `scrolled a` and `focused a` once they settle) and
@@ -47,6 +48,9 @@
   let log: string[] = $state([]);
   let grid = $state.raw<ReturnType<typeof GridLayout>>();
   const cross = params.get('cross') === '1';
+  /** The scale the stage is drawn at; anything that is not a positive number leaves it at 1. */
+  const requestedScale = Number(params.get('scale') ?? '1');
+  const scale = requestedScale > 0 && Number.isFinite(requestedScale) ? requestedScale : 1;
 
   const record = (entry: string): void => {
     log.push(entry);
@@ -115,10 +119,11 @@
       </GridLayout>
     </div>
   {/if}
-  <div class="fixture-stage" data-testid="stage">
+  <div class="fixture-stage" data-testid="stage" style={scale === 1 ? undefined : `transform: scale(${scale}); transform-origin: top left;`}>
     <GridLayout
       bind:this={grid}
       bind:layout
+      transformScale={scale}
       compactType={params.get('compact') === 'none' ? ECompactType.NONE : ECompactType.VERTICAL}
       useCssTransforms={params.get('transforms') !== '0'}
       isMirrored={params.get('mirrored') === '1'}

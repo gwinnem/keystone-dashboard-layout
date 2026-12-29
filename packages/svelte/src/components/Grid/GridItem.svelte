@@ -389,11 +389,9 @@
       return;
     }
     const handles: Partial<Record<TResizeHandle, HTMLElement>> = {};
-    for(const key of keys.split(',') as TResizeHandle[]) {
-      const node = root.querySelector<HTMLElement>(`:scope > [data-kdl-resize-handle="${key}"]`);
-      if(node) {
-        handles[key] = node;
-      }
+    // Every handle the item renders carries its name; `keys` only decides when this effect runs again.
+    for(const node of root.querySelectorAll<HTMLElement>(':scope > [data-kdl-resize-handle]')) {
+      handles[node.dataset.kdlResizeHandle as TResizeHandle] = node;
     }
     const engine = createNativeResizable(root, handles, () => ({ enabled: view !== undefined && view.isResizable, ignoreFrom: resizeIgnoreFrom }), handleResize);
     return () => engine.destroy();

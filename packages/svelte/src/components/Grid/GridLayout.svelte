@@ -630,13 +630,13 @@
     return duplicate.id;
   }
 
-  /** The element of the item with this id, found inside this grid only (an id reused in another grid is never matched). */
+  /**
+   * The element of the item with this id, found inside this grid only (an id reused in another grid is never matched). Only called while
+   * the grid is alive, when its root element is bound.
+   */
   function findItemElement(id: TItemId): HTMLElement | null {
-    if(!rootElement) {
-      return null;
-    }
     const wanted = String(id);
-    return Array.from(rootElement.querySelectorAll<HTMLElement>('[data-grid-item-id]')).find(element => element.getAttribute('data-grid-item-id') === wanted) ?? null;
+    return Array.from((rootElement as HTMLElement).querySelectorAll<HTMLElement>('[data-grid-item-id]')).find(element => element.getAttribute('data-grid-item-id') === wanted) ?? null;
   }
 
   /** Scrolls an item into view; see {@link IGridLayoutApi.scrollToItem}. */

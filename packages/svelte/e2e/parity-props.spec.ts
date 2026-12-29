@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 
 /**
  * The props and methods that bring the Svelte grid level with the Vue grid, in a real browser: `isBounded`, `showCloseButton`,
- * `preserveAspectRatio`, `scrollToItem` and `focusItem`. The stage is 1210px wide with 12 columns and a 10px margin, so one
+ * `preserveAspectRatio`, `transformScale`, `scrollToItem` and `focusItem`. The stage is 1210px wide with 12 columns and a 10px margin, so one
  * column step is 100px and one row step 160px. Item `a` is 4 columns by 2 rows (390 by 310px) and `c` is a full-width row at y = 5.
  */
 
@@ -149,6 +149,31 @@ test.describe('preserveAspectRatio', () => {
     await expect(item(page, 'a')).toBeVisible();
     await resizeEast(page, 400);
     await expect(page.getByTestId('log')).toContainText('resized a 2 8');
+  });
+});
+
+test.describe('transformScale', () => {
+  // The stage is drawn at half size with CSS, so a pointer travels half as far on screen as the item does in the grid.
+  test('counts the pointer travel in grid pixels on a scaled stage', async ({ page }) => {
+    await page.goto('/?compact=none&scale=0.5');
+    await expect(item(page, 'a')).toBeVisible();
+    await dragDown(page, 160);
+    // 160 screen pixels are 320 grid pixels, which is two row steps.
+    await expect(page.getByTestId('log')).toContainText('moved a 0 2');
+  });
+
+  test('moves one row step for one row step of travel at the normal scale', async ({ page }) => {
+    await page.goto('/?compact=none');
+    await expect(item(page, 'a')).toBeVisible();
+    await dragDown(page, 160);
+    await expect(page.getByTestId('log')).toContainText('moved a 0 1');
+  });
+
+  test('ignores a scale that is not a positive number', async ({ page }) => {
+    await page.goto('/?compact=none&scale=-1');
+    await expect(item(page, 'a')).toBeVisible();
+    await dragDown(page, 160);
+    await expect(page.getByTestId('log')).toContainText('moved a 0 1');
   });
 });
 
