@@ -1,3 +1,4 @@
+/** Undo and redo history: recording a change as one point, going back and forward, the limit, and what counts as a new layout. */
 import { describe, expect, it } from 'vitest';
 import type { TLayout } from 'keystone-dashboard-layout-core';
 import {

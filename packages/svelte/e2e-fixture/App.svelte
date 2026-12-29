@@ -20,6 +20,10 @@
    *   ?bounded=1        `isBounded` on the grid: a dragged item stays inside the container
    *   ?close=1          `showCloseButton` on the grid; a press is logged as `removed <id>` and the item stays
    *   ?aspect=1         `preserveAspectRatio` on the grid: a resize keeps the width to height ratio
+   *   ?scenario=stack   two items in one column, `a` above `b`, for the drag-and-restore checks
+   *   ?height=fit       `heightMode` of the grid: `auto`, `fixed`, `scroll` or `fit`
+   *   ?shift=1          `horizontalShift` on the grid: a move that crosses an item pushes it sideways
+   *   ?restore=1        `restoreOnDrag` on the grid: compaction does not lift items above where they stood when the drag began
    *   ?scale=0.5        the stage is drawn at that scale with CSS, and the grid is given the same `transformScale`
    * Buttons drive the imperative methods: `tidy` calls `compactNow()`, `duplicate` calls `duplicateItem('a')`, `undo`, `redo`,
    * `align` (left edges of the selection), `distribute` (horizontal spacing of the selection), `maximize-a`, `scroll-a` and
@@ -35,15 +39,24 @@
 
   const params = new URLSearchParams(window.location.search);
 
+  const scenario = params.get('scenario');
   let layout: TLayout = $state(
-    params.get('scenario') === 'empty'
+    scenario === 'empty'
       ? []
-      : [
-          { i: 'a', x: 0, y: 0, w: 4, h: 2 },
-          { i: 'b', x: 4, y: 0, w: 4, h: 2 },
-          { i: 'c', x: 0, y: 5, w: 12, h: 1, isStatic: params.get('static') === '1' },
-        ],
+      : scenario === 'stack'
+        ? [
+            { i: 'a', x: 0, y: 0, w: 4, h: 2 },
+            { i: 'b', x: 0, y: 2, w: 4, h: 2 },
+          ]
+        : [
+            { i: 'a', x: 0, y: 0, w: 4, h: 2 },
+            { i: 'b', x: 4, y: 0, w: 4, h: 2 },
+            { i: 'c', x: 0, y: 5, w: 12, h: 1, isStatic: params.get('static') === '1' },
+          ],
   );
+  /** The requested `heightMode`; anything but the four modes leaves it unset. */
+  const requestedHeight = params.get('height');
+  const heightMode = requestedHeight === 'auto' || requestedHeight === 'fixed' || requestedHeight === 'scroll' || requestedHeight === 'fit' ? requestedHeight : null;
   let layout2: TLayout = $state([{ i: 'o1', x: 0, y: 0, w: 4, h: 2 }]);
   let log: string[] = $state([]);
   let grid = $state.raw<ReturnType<typeof GridLayout>>();
@@ -124,6 +137,9 @@
       bind:this={grid}
       bind:layout
       transformScale={scale}
+      {heightMode}
+      horizontalShift={params.get('shift') === '1'}
+      restoreOnDrag={params.get('restore') === '1'}
       compactType={params.get('compact') === 'none' ? ECompactType.NONE : ECompactType.VERTICAL}
       useCssTransforms={params.get('transforms') !== '0'}
       isMirrored={params.get('mirrored') === '1'}

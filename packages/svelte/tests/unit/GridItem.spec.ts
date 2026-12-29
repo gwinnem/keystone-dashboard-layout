@@ -1,3 +1,6 @@
+/**
+ * Unit tests for GridItem rendering: position, size, classes, ARIA labels and handles.
+ */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { tick } from 'svelte';
 import { render, screen } from '@testing-library/svelte';

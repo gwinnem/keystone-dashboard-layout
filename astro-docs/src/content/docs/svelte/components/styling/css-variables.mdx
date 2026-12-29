@@ -1,0 +1,17 @@
+---
+title: CSS variables
+description: The CSS custom properties of the Svelte package.
+---
+
+Import `keystone-dashboard-layout-svelte/style.css` once. The stylesheet is plain and global under the `kdl-` prefix, so an ordinary selector overrides any rule.
+
+| Property | Default | Meaning |
+| --- | --- | --- |
+| `--kdl-transition-duration` | `200ms` | Duration of item position and size transitions. |
+| `--kdl-transition-timing` | `ease` | Timing function of those transitions. |
+| `--kdl-resize-handle-color` | `rgb(94 94 94 / 45%)` | Colour of the visible resize handles. |
+| `--kdl-grid-line-column-size`, `--kdl-grid-line-row-size` | `1px` | Distance between the grid lines; set only while `showGridLines` is on. |
+
+The grid sets the first two from the `transitionDurationMs` and `transitionTimingFunction` props, and the third from `resizeHandleColor`. The grid-line sizes are set by the grid from the columns and rows in use.
+
+See the [transition example](/svelte/examples/transition-duration-easing/), the [resize hint example](/svelte/examples/resize-hint-appearance/) and the [grid lines example](/svelte/examples/grid-lines/). The classes are in [GridLayout CSS](/svelte/components/styling/css-grid-layout/) and [GridItem CSS](/svelte/components/styling/css-grid-item/).

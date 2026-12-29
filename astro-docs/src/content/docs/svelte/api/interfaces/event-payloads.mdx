@@ -1,0 +1,38 @@
+---
+title: Cross-grid & outside-drop payloads
+description: The typed payloads of GridLayout's cross-grid and outside-drop callbacks.
+---
+
+The payload types come from `keystone-dashboard-layout-core`.
+
+```ts
+interface IOutsideItemDropped {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  dataTransfer: DataTransfer | null;
+}
+```
+
+The second argument of `onItemDroppedFromOutside(item, drop)`. `w` and `h` echo `outsideDropWidth` and `outsideDropHeight`. `dataTransfer` is the native object of the browser's `drop` event; read what the dragged element attached to it, typically with [`readOutsideDropPayload`](/svelte/api/interfaces/svg-export-and-payload/). The grid does not add the item to the layout: the consumer decides.
+
+```ts
+interface ICrossGridItemDropped {
+  item: ILayoutItem;
+  sourceLayoutId: string;
+}
+```
+
+The argument of `onCrossGridItemDropped`, called on the **target** grid: the moved item, already placed in this grid's layout, and the `layoutId` of the grid it came from.
+
+```ts
+interface ICrossGridDropRejected {
+  itemId: string | number;
+  sourceLayoutId: string;
+}
+```
+
+The argument of `onCrossGridDropRejected`, called on the **target** grid when `disableExternalDrop` is on. The item stays in its source grid and neither layout changes.
+
+See [callbacks and methods](/svelte/components/grid-layout/callbacks-methods/) for the arguments of every callback, and the examples [drag between grids](/svelte/examples/cross-grid/), [cross-grid drop restrictions](/svelte/examples/cross-grid-drop-restrictions/) and [drop from outside](/svelte/examples/outside-drop/).

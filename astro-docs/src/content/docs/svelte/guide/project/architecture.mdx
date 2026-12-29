@@ -1,0 +1,53 @@
+---
+title: Architecture
+description: How GridLayout and GridItem talk to each other, and how the Svelte package is organised.
+---
+
+## Core and components
+
+The package is thin on purpose. Placement, collision, compaction, breakpoint resolution, serialization and validation live in `keystone-dashboard-layout-core`, the engine shared with the Vue, React and Angular packages. The Svelte package adds the components, the pointer and keyboard handling and the Svelte-shaped API. Because the engine is shared, a saved layout is the same JSON in every package.
+
+## GridLayout and GridItem
+
+A consumer renders the `GridItem`s inside the `GridLayout`'s `children`; the grid does not create the items. The two components talk through Svelte context rather than through a parent instance or an event bus:
+
+- `GridLayout` provides an `IGridContext` with `setGridContext`. It carries the settings items inherit (draggable, resizable, bounded, multi-select and so on), the measured geometry and the functions an item calls to report a gesture.
+- `GridItem` reads it with the context helpers. `useGridContext` throws outside a grid and `tryGridContext` returns `undefined`, so a component of your own can check whether it sits inside one. Both are exported.
+
+The context exposes getters, so an item always reads the current value of a grid prop, not a snapshot taken at mount.
+
+## Logic in plain modules
+
+The decisions are not written inside the `.svelte` files. They are pure functions in `.ts` modules next to the components, which makes them testable without a DOM and keeps the components short:
+
+| Module | Holds |
+| --- | --- |
+| `grid-layout-state` | Moves, resizes and compaction applied to a layout, including the drag floor of `restoreOnDrag`. |
+| `grid-keyboard` | What an arrow key, a Space or Enter key and Escape mean for an item: a step, a selection or clearing the selection. |
+| `grid-maximize` | The keyboard action that maximizes and restores an item. |
+| `grid-callbacks` | The callback maps and the dispatch of the move and resize callbacks of the grid and the item. |
+| `persistence/*` | The storage helpers and presets. |
+
+## Callbacks instead of events
+
+Every Vue event is a callback prop. The grid and the item both report a move or resize, and one dispatcher calls the callbacks of both in a fixed order, so the order never depends on which component happens to run first. See [Callback events](/svelte/api/callback-events/).
+
+## Pluggable compaction
+
+Every compaction call routes through one helper, which checks the `compactor` prop first and falls back to the built-in strategy `compactType` selects. See [Pluggable compaction](/svelte/api/interfaces/compactor/).
+
+## Undo and redo
+
+Opt-in, with `enableUndoRedo`. A committed change is one undo step, not every intermediate drag frame.
+
+## Cross-grid drag and outside drop
+
+Grids that take part in cross-grid drag (`allowCrossGridDrag`) are told apart by their `layoutId`, which cross-grid callbacks report as `sourceLayoutId`. A grid with `allowOutsideDrop` only reacts to drags over its own root.
+
+## Server rendering
+
+Nothing touches `window`, `document` or `ResizeObserver` outside effects. The server renders the grid from a seed width with `data-kdl-settling` set, and the browser replaces the seed with the measured width. See [Server rendering and SvelteKit](/svelte/guide/server-rendering/).
+
+## Testing implications
+
+The pure modules are covered by unit tests of their own, the components by tests that mount a real `GridLayout` with real `GridItem` children, and the behaviour in a real browser by Playwright. See [Testing](/svelte/guide/testing/).

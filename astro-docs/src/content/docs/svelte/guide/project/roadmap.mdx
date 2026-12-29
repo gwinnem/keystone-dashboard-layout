@@ -1,0 +1,21 @@
+---
+title: Roadmap
+description: What the Svelte package still lacks compared with the Vue package, and what is open.
+---
+
+The Svelte package is feature-complete against the Vue package except for the items below. The same list, with the tests and examples behind everything that is done, is the [parity page](/svelte/guide/parity/).
+
+## Not yet in the Svelte package
+
+| Item | State |
+| --- | --- |
+| Callbacks for drag start, blocked moves, layout ready and columns changed | Not implemented. The examples use the callbacks that exist. |
+| A keyboard way to move an item to another grid, and to drop from outside | Open. Cross-grid drag and outside drop are pointer drag and drop. A keyboard equivalent needs a design decision first. |
+
+## Release
+
+The package has not been published yet, so the [changelog](/svelte/guide/changelog/) has no entries. Publishing is done by hand, not by CI; see [Releasing](/svelte/guide/releasing/).
+
+## How items get on this page
+
+A gap is listed here when it is confirmed against the Vue package, not guessed. Anything that is done moves to the parity table with the test and example that prove it.

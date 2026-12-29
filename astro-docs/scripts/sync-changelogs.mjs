@@ -114,6 +114,21 @@ for what's been independently re-confirmed versus what still needs a
 fresh check.`,
     seedFile: null,
   },
+  svelte: {
+    description: 'Release history for Keystone Dashboard Layout for Svelte.',
+    intro: `Synced directly from [\`packages/svelte/CHANGELOG.md\`](https://github.com/gwinnem/keystone-dashboard-layout/blob/main/packages/svelte/CHANGELOG.md)
+by this site's own build process (see \`scripts/sync-changelogs.mjs\`) —
+not hand-maintained on this page.`,
+    noReleasesYet: `This package was built from scratch inside this monorepo as
+\`keystone-dashboard-layout-svelte\`, so it has no prior history to carry
+forward. There is no changelog entry yet because there has been no release
+yet; this section will list real entries automatically once one has.
+
+For what is already implemented as of this snapshot, see
+[Features](/svelte/features/) and [Parity with Vue](/svelte/guide/parity/).
+See the [Roadmap](/svelte/guide/project/roadmap/) for what is still open.`,
+    seedFile: null,
+  },
 };
 
 for (const [pkg, config] of Object.entries(PACKAGES)) {
@@ -146,4 +161,4 @@ ${sections.join('\n')}
   fs.writeFileSync(outputPath, content, 'utf8');
 }
 
-console.log('[sync-changelogs] synced Vue/React/Angular changelog pages from their real packages/*/CHANGELOG.md');
+console.log('[sync-changelogs] synced Vue/React/Angular/Svelte changelog pages from their real packages/*/CHANGELOG.md');

@@ -1,3 +1,6 @@
+/**
+ * Unit tests for a GridItem rendered with no wrapper markup of its own (the bare item path).
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/svelte';
 import type { TLayout } from 'keystone-dashboard-layout-core';

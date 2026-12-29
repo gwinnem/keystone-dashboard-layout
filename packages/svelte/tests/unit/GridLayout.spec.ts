@@ -1,3 +1,6 @@
+/**
+ * Unit tests for GridLayout rendering, props, context and validation errors.
+ */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/svelte';
 import { tick } from 'svelte';

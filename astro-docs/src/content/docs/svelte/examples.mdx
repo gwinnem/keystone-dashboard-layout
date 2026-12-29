@@ -1,0 +1,92 @@
+---
+title: Examples
+description: All 58 live, interactive examples of the Svelte grid, grouped by category.
+---
+
+Every page below shows the live example of the standalone examples app in a frame, next to its real source. The same 58 examples run in the
+[examples app](https://kdl.winnem.tech/svelte-examples/). They are grouped the way [Features](/svelte/features/) groups its categories.
+
+## Drag & resize
+
+- **[Basic drag and resize](/svelte/examples/basic-drag-resize/)** — the simplest possible setup.
+- **[Bounded drag](/svelte/examples/bounded-drag/)** — keep items inside the grid's own edges.
+- **[Drag allow and ignore elements](/svelte/examples/drag-allow-ignore-elements/)** — restrict dragging to a handle, or exclude elements.
+- **[Static items](/svelte/examples/static-items/)** — lock an item in place as a fixed obstacle.
+- **[Drag handle and close button](/svelte/examples/handle-and-close/)** — `DragHandle` and `CloseButton` in place of the defaults.
+- **[Per-item auto height](/svelte/examples/per-item-auto-height/)** — a height driven by the item's own content.
+- **[Size constraints and aspect ratio](/svelte/examples/size-constraints-aspect-ratio/)** — clamp resize bounds, lock the ratio.
+- **[Auto-scroll while dragging](/svelte/examples/auto-scroll/)** — scroll a container near its edge during a drag.
+- **[Drag activation distance](/svelte/examples/drag-activation-distance/)** — minimum movement before a drag starts.
+- **[Restrict resize handles](/svelte/examples/restrict-resize-handles/)** — resize only from the edges you choose.
+- **[Resize direction toggles](/svelte/examples/resize-direction-toggles/)** — toggle the eight resize edges live.
+- **[Per-item z-index](/svelte/examples/per-item-z-index/)** — pin one item above every other.
+
+## Layout & collision
+
+- **[Compaction and collisions](/svelte/examples/compaction/)** — how the grid packs items.
+- **[Prevent collision](/svelte/examples/prevent-collision/)** — block a move instead of pushing other items.
+- **[Add and remove items](/svelte/examples/add-remove-items/)** — the grid re-compacts automatically.
+- **[Horizontal shift](/svelte/examples/horizontal-shift/)** — push colliding items sideways instead of down.
+- **[Save, load and presets](/svelte/examples/save-load/)** — the layout is a plain, JSON-serializable array.
+- **[Asynchronous persistence](/svelte/examples/async-persistence/)** — save to a server, IndexedDB or any promise-based store.
+- **[Auto-size the grid](/svelte/examples/auto-size-grid/)** — the container's height follows the items.
+- **[Guides and snapping](/svelte/examples/guides-snapping/)** — alignment guides and snapping while dragging.
+- **[Export as SVG](/svelte/examples/svg-export/)** — a dependency-free SVG snapshot.
+- **[Compact now, rearrange and duplicate](/svelte/examples/compact-now-rearrange-duplicate-item/)** — on-demand tidying and duplication.
+- **[Blocked move feedback](/svelte/examples/blocked-move-feedback/)** — feedback the moment `preventCollision` blocks a move.
+- **[Snap to other items](/svelte/examples/snap-to-grid/)** — magnetic snapping.
+- **[Maximize and restore](/svelte/examples/maximize/)** — expand one item to fill the grid.
+- **[Named presets](/svelte/examples/named-presets/)** — switch between several named arrangements.
+- **[Layout bounds and rendering options](/svelte/examples/layout-bounds-rendering-options/)** — `maxRows`, `distributeEvenly`, `useCssTransforms`.
+- **[Pluggable compaction](/svelte/examples/pluggable-compaction/)** — built-in strategies or a custom compactor.
+- **[Undo and redo](/svelte/examples/undo-redo/)** — opt-in history at committed-change granularity.
+- **[Spacing indicators](/svelte/examples/spacing-indicators/)** — a distance badge in the gap to the nearest neighbor.
+- **[Height modes](/svelte/examples/height-modes/)** — the modern replacement for `autoSize`.
+- **[Grid lines](/svelte/examples/grid-lines/)** — visible guide lines behind the items.
+
+## Multi-select & group operations
+
+- **[Multi-select, align and distribute](/svelte/examples/multi-select/)** — select several items, move them together, align and distribute.
+
+## Responsive
+
+- **[Responsive breakpoints](/svelte/examples/responsive/)** — a layout per breakpoint, generated for you.
+- **[Responsive predefined layouts](/svelte/examples/responsive-predefined-layouts/)** — full control over each breakpoint.
+
+## Internationalization
+
+- **[Mirrored (right to left)](/svelte/examples/mirrored-rtl/)** — flip the whole grid for right-to-left locales.
+
+## Accessibility
+
+- **[scrollToItem and focusItem](/svelte/examples/scroll-to-item-focus-item/)** — scroll an item into view or move focus to it.
+- **[Localised ARIA labels](/svelte/examples/aria-labels/)** — override every user-facing string.
+
+## Cross-grid & external drag-and-drop
+
+- **[Multiple grids](/svelte/examples/multiple-grids/)** — independent grids on one page.
+- **[Drop from outside](/svelte/examples/outside-drop/)** — native HTML5 drag and drop into the grid.
+- **[Drag between grids](/svelte/examples/cross-grid/)** — drag an item between two independent grids.
+- **[Cross-grid drop restrictions](/svelte/examples/cross-grid-drop-restrictions/)** — reject an incoming drop.
+- **[Drop from outside onto several grids](/svelte/examples/outside-drag-drop-multiple-grids/)** — each grid decides whether to accept.
+- **[Accept an outside drop](/svelte/examples/outside-drop-accept-payload/)** — reject incompatible drags, read a typed payload.
+
+## Styling & customization
+
+- **[Styling](/svelte/examples/styling/)** — CSS variables and classes.
+- **[Close button](/svelte/examples/close-button/)** — a built-in per-item close affordance.
+- **[Border radius](/svelte/examples/border-radius/)** — cascades from the grid to every item.
+- **[Edit mode toggle](/svelte/examples/edit-mode-toggle/)** — a master switch for a view-only mode.
+- **[Transition duration and easing](/svelte/examples/transition-duration-easing/)** — the CSS transition of position and size changes.
+- **[Custom drag placeholder](/svelte/examples/custom-drag-placeholder/)** — custom content while dragging.
+- **[Resize hint appearance](/svelte/examples/resize-hint-appearance/)** — a visible resize handle.
+- **[Grid dimensions](/svelte/examples/grid-dimensions/)** — `rowHeight`, `colNum` and `margin`, live.
+- **[Custom header](/svelte/examples/custom-header-slot/)** — a header region above an item's content.
+- **[Swap on drag](/svelte/examples/swap-on-drag/)** — drop onto another item and trade places.
+- **[Pluggable positioning](/svelte/examples/pluggable-positioning/)** — transforms, top and left, or your own strategy.
+
+## Developer experience
+
+- **[Events](/svelte/examples/events/)** — the callbacks of `GridLayout` and `GridItem`.
+- **[Layout lifecycle events](/svelte/examples/layout-lifecycle-events/)** — the layout callbacks in the order they fire.
+- **[Switching layouts and remounting](/svelte/examples/switching-layouts-remount/)** — reassignment versus a keyed remount.

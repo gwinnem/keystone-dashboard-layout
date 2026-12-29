@@ -1,0 +1,74 @@
+---
+title: Migrating from the Vue package
+description: A mapping from keystone-dashboard-layout-vue to the Svelte package — props, events, slots and helpers.
+---
+
+The Svelte package keeps the Vue package's prop names, defaults, class names and saved layout format. A layout saved by the Vue package loads in the Svelte package, and the other way round. What changes is the shape of the API, because Svelte 5 has callback props, snippets and runes where Vue has events, slots and refs.
+
+```sh
+npm install keystone-dashboard-layout-svelte
+```
+
+## Binding the layout
+
+```vue
+<!-- Vue -->
+<GridLayout v-model:layout="layout" />
+```
+
+```svelte
+<!-- Svelte -->
+<GridLayout bind:layout />
+```
+
+`layouts`, `selectedItems` and `maximizedItem` are bindable in the same way (`bind:layouts` and so on).
+
+## Events become callback props
+
+| Vue event | Svelte callback |
+| --- | --- |
+| `layout-updated` | `onLayoutUpdated(layout)` |
+| `item-move`, `item-moved` | `onItemMove(i, x, y)`, `onItemMoved(i, x, y)` |
+| `item-resize`, `item-resized` | `onItemResize(i, h, w, hPx, wPx)`, `onItemResized(...)` |
+| `breakpoint-changed` | `onBreakpointChanged(breakpoint, layout)` |
+| `selection-changed` | `onSelectionChanged(ids)` |
+| `maximized-item-update` | `onMaximizedItemUpdate(id)` |
+| `cross-grid-item-dropped` | `onCrossGridItemDropped({ item, sourceLayoutId })` |
+| `cross-grid-drop-rejected` | `onCrossGridDropRejected({ itemId, sourceLayoutId })` |
+| `item-dropped-from-outside` | `onItemDroppedFromOutside(item, drop)` |
+
+The payloads are the same, passed as positional arguments. The eventbus has no Svelte counterpart: callbacks and the grid context cover it. [Callback events](/svelte/api/callback-events/) maps every callback to its core event, and [Parity with Vue](/svelte/guide/parity/) lists the events that have no callback yet.
+
+## Slots become snippets
+
+| Vue | Svelte |
+| --- | --- |
+| Default slot of `GridItem` | `children` snippet |
+| Header slot | `header` snippet |
+| Placeholder slot | `placeholder` snippet of `GridLayout` |
+| `CustomDragElement` | `DragHandle` |
+| `CustomCloseButton` | `CloseButton` |
+
+See [Snippets](/svelte/components/snippets/).
+
+## Methods
+
+Bind the component and call the methods on it, as with a template ref in Vue:
+
+```svelte
+<GridLayout bind:this={grid} />
+<button onclick={() => grid?.compactNow()}>Tidy up</button>
+```
+
+`compactNow()` returns the new layout, where the Vue method returns nothing. With `enableUndoRedo` the Svelte grid also answers the Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z shortcuts. See [callbacks and methods](/svelte/components/grid-layout/callbacks-methods/).
+
+## Composables become helpers
+
+`useLayoutStorage`, `useLayoutPresets` and `useAsyncLayoutStorage` keep their names. They take a `{ get, set }` accessor where the Vue composables take a ref, and are called while a component initialises. See [Layout persistence](/svelte/api/layout-persistence/).
+
+## Things to know
+
+- Key the `{#each}` block of items by the layout id.
+- Import `keystone-dashboard-layout-svelte/style.css` once.
+- Layout types, `ECompactType` and the other shared types come from `keystone-dashboard-layout-core`.
+- The grid never adds a dropped outside item or removes a closed item itself: you decide, as in the Vue package.

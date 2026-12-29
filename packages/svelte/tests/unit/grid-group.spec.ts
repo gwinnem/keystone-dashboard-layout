@@ -1,3 +1,4 @@
+/** Moving and resizing a group of selected items: the starts that are captured, how the passengers follow the lead item, and which items stay out (static, fixed, limited). */
 import { describe, expect, it } from 'vitest';
 import type { TLayout } from 'keystone-dashboard-layout-core';
 import { captureStartPositions, captureStartSizes, groupMovePassengers, groupResizePassengers } from '../../src/components/Grid/grid-group';

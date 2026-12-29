@@ -1,0 +1,70 @@
+---
+title: Troubleshooting & FAQ
+description: Fixes for the most common problems when integrating the Svelte grid — missing styles, items that do not move, breakpoints that do not switch, server rendering and layout validation errors.
+---
+
+## The grid renders, but looks unstyled
+
+The stylesheet is not part of the components. Import it once, application-wide:
+
+```ts
+import 'keystone-dashboard-layout-svelte/style.css';
+```
+
+Without it the items have no positioning rules, transitions or resize handles. In SvelteKit, put the import in the root layout; see [Server rendering and SvelteKit](/svelte/guide/server-rendering/).
+
+## An import fails, or the components do not compile
+
+The package ships Svelte source, so your bundler needs the Svelte plugin (SvelteKit and `@sveltejs/vite-plugin-svelte` both have it), and `svelte` ^5.0.0 has to be installed as a peer. See [Installation](/svelte/guide/installation/).
+
+## An item does not appear, or the wrong item moves
+
+An item registers with the grid under the `i` it was created with. Key the `{#each}` block by the layout id and keep every `i` unique and stable:
+
+```svelte
+{#each layout as entry (entry.i)}
+  <GridItem i={entry.i}>
+    {#snippet children(item)}Item {item.i}{/snippet}
+  </GridItem>
+{/each}
+```
+
+Every layout entry needs a `GridItem` with the same `i`, and the other way round. Duplicate ids make the layout invalid.
+
+## Dragging does not start on some, or all, items
+
+Check, in order:
+
+1. Is `enableEditMode` `false`? It is the master switch and turns dragging and resizing off grid-wide.
+2. Is the grid-wide `isDraggable` `false`?
+3. Is `isDraggable` `false` on this item, overriding the grid-wide default?
+4. Is the item static (`isStatic`)? Static items never move.
+5. Does the item set `dragAllowFrom`? A pointer down that does not land on an element matching it is rejected, and `dragIgnoreFrom` is not even consulted. A selector that matches nothing (a typo, or markup that changed) silently disables dragging for the whole item.
+6. Is `dragActivationDistance` large enough that a short pointer movement never becomes a drag?
+
+See the [drag allow and ignore example](/svelte/examples/drag-allow-ignore-elements/) and the [drag activation distance example](/svelte/examples/drag-activation-distance/).
+
+## Responsive breakpoints do not switch when I expect
+
+The breakpoint follows the **container's own width**, not the width of the window. A grid in a sidebar or an iframe switches when that container crosses a threshold. Breakpoints only apply with `responsive` on. See the [responsive breakpoints example](/svelte/examples/responsive/).
+
+## Server rendering
+
+The grid renders to markup on the server, placed from a seed width, with `data-kdl-settling` keeping item transitions off until the browser has measured the real width. Read a saved layout in an effect or an event handler, not during server rendering: the server has no `localStorage`, and a layout read there would not match the server's markup. See [Server rendering and SvelteKit](/svelte/guide/server-rendering/).
+
+## An item moves although the layout bound with `bind:layout` was not changed by me
+
+The grid writes the compacted layout back through `bind:layout`. That is by design: compaction runs on mount and after a move or resize, so the array you bound can differ from the one you passed in. Use `onLayoutUpdated` to react to settled changes.
+
+## `Invalid parameter ...` and `Layout is not valid` errors
+
+These come from the core validators rejecting malformed input before it reaches the placement logic. The message names the problem; a few to know:
+
+- **`Layout is not valid`** / **`Invalid parameter layoutItem id passed`** — every item needs a unique, stable `i`.
+- **`Invalid parameter cols passed`** / **`Parameter cols must be greater than 0`** — `colNum`, or the column count of a breakpoint, resolved to `0` or a non-number.
+- **`Invalid parameter marginPx passed`** — `margin` is a `[horizontal, vertical]` pixel tuple, not a CSS string such as `"8px"`.
+- **`Invalid parameter values passed`** — a move was asked to place an item at a negative `x` or `y`.
+
+## Where else to look
+
+[Parity with Vue](/svelte/guide/parity/) lists what the Svelte package does differently, and [Accessibility](/svelte/guide/accessibility/) covers keyboard and screen reader use.

@@ -1,4 +1,5 @@
 // @vitest-environment node
+// Server-side rendering tests: the grid must render complete markup on the server without touching the DOM.
 import { describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import type { TLayout } from 'keystone-dashboard-layout-core';

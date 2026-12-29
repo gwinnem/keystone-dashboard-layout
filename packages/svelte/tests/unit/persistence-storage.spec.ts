@@ -1,3 +1,6 @@
+/**
+ * Unit tests for the layout storage helpers: createLayoutStorage, resolveStorage and withStorage.
+ */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { TLayout } from 'keystone-dashboard-layout-core';
 import { createLayoutStorage, resolveStorage, withStorage } from '../../src/persistence/layout-storage';

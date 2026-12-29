@@ -1,0 +1,20 @@
+---
+title: GridLayout CSS
+description: The class names and attributes on the root element of the Svelte GridLayout.
+---
+
+| Class or attribute | When |
+| --- | --- |
+| `kdl-grid-layout` | Always: the grid's root element. Your own `class` prop is added to it. |
+| `kdl-grid-layout--active-drag` | While an item is dragged or resized. |
+| `kdl-grid-layout--maximized` | While an item is maximized. |
+| `kdl-grid-layout--grid-lines` | With `showGridLines`. |
+| `data-kdl-settling` | While the grid has not yet measured its width. It turns item transitions off, so items do not animate in from their first position. |
+
+```css
+.kdl-grid-layout--active-drag {
+  user-select: none;
+}
+```
+
+The custom properties the grid sets on its root are in [CSS variables](/svelte/components/styling/css-variables/). See the [styling example](/svelte/examples/styling/).

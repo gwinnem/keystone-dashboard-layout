@@ -1,3 +1,7 @@
+/**
+ * The standalone `DragHandle` and `CloseButton` controls (alone and inside a grid, where they read its ARIA labels) and the imperative
+ * methods of the grid: `exportLayoutAsSvg`, `compactNow`, `duplicateItem`, `scrollToItem` and `focusItem`, before mount and after destroy too.
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/svelte';
 import { tick } from 'svelte';

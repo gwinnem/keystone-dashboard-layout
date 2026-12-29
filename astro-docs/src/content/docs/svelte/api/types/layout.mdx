@@ -1,0 +1,42 @@
+---
+title: Layout types
+description: TLayout, the responsive layout map, TBreakpoint and TBreakpoints.
+---
+
+The layout types come from `keystone-dashboard-layout-core`.
+
+```ts
+type TLayout<TMeta = unknown> = ILayoutItem<TMeta>[];
+```
+
+The layout of a `GridLayout`: one `ILayoutItem` per `GridItem`. See [Layout interface](/svelte/api/interfaces/layout/) for what `TMeta` is for.
+
+## Responsive layouts
+
+The Svelte `GridLayout` takes the layout of each breakpoint through its bindable `layouts` prop, a record from breakpoint name to `TLayout`:
+
+```ts
+layouts?: Record<string, TLayout>;
+```
+
+A breakpoint without an entry gets an auto-generated layout the first time it is entered, and the grid stores a breakpoint's layout when it is left (`bind:layouts`). The breakpoint-resolution logic only resolves to the seven standard names `xxl`, `xl`, `lg`, `md`, `sm`, `xs` and `xxs`; an entry under another key type-checks but is never looked up. See the [responsive predefined layouts example](/svelte/examples/responsive-predefined-layouts/).
+
+```ts
+type TBreakpoint = string;
+```
+
+A breakpoint name such as `'lg'`, `'md'` or `'xs'`.
+
+```ts
+type TBreakpoints = {
+  xxl?: number;
+  xl?: number;
+  lg?: number;
+  md?: number;
+  sm?: number;
+  xs?: number;
+  xxs?: number;
+};
+```
+
+Container-width thresholds, in pixels, per breakpoint name. The `breakpoints` prop of `GridLayout` takes the structurally identical `IBreakpoints`, and `cols` takes `IColumns`; see [GridLayout props](/svelte/components/grid-layout/props/) for the defaults.

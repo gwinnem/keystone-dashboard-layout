@@ -1,3 +1,6 @@
+/**
+ * Unit tests for the imperative GridLayout API methods.
+ */
 import { describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/svelte';
 import { tick } from 'svelte';

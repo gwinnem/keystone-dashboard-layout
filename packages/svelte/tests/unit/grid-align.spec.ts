@@ -1,3 +1,4 @@
+/** Aligning and distributing the selected items (`alignSelection`, `distributeSelection`): every edge and axis, and the cases that change nothing. */
 import { describe, expect, it, vi } from 'vitest';
 import { ECompactType } from 'keystone-dashboard-layout-core';
 import type { ICompactor, TLayout } from 'keystone-dashboard-layout-core';

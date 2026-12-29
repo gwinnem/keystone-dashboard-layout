@@ -1,3 +1,6 @@
+/**
+ * Unit tests for the advanced GridLayout features: cross-grid drag, outside drop, maximize and guides.
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/svelte';
 import { tick } from 'svelte';

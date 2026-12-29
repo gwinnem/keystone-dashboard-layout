@@ -1,3 +1,6 @@
+/**
+ * Unit tests for GridItem drag behaviour when the grid keeps items inside its bounds.
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tick } from 'svelte';
 import { render } from '@testing-library/svelte';

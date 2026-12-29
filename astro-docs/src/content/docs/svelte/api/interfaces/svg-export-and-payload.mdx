@@ -1,0 +1,52 @@
+---
+title: SVG export & outside-drop payload
+description: exportLayoutAsSvg and readOutsideDropPayload — two standalone functions.
+---
+
+## `exportLayoutAsSvg`
+
+`exportLayoutAsSvg` is exported by `keystone-dashboard-layout-svelte`, re-exported from the core package.
+
+```ts
+function exportLayoutAsSvg(layout: TLayout, options?: IExportLayoutAsSvgOptions): string;
+
+interface IExportLayoutAsSvgOptions {
+  colNum?: number;                  // default 12
+  rowHeight?: number;               // default 150
+  margin?: [number, number];        // default [10, 10]
+  containerWidth?: number;          // default 1200
+  itemFill?: string;                // default '#eef2ff'
+  itemStroke?: string;              // default '#c7d2fe'
+  labelColor?: string;              // default '#3730a3'
+  backgroundColor?: string | null;  // default null (transparent)
+}
+```
+
+It renders a layout as a standalone SVG string, each item as a labelled rectangle drawn from the layout data alone. It is a structural thumbnail, not a snapshot of the content inside each item. It never throws: an empty layout gives a valid, empty SVG. Pass `containerWidth` yourself, since there is no element to measure.
+
+### On a mounted grid
+
+```ts
+grid.exportLayoutAsSvg(options?: IExportLayoutAsSvgOptions): string;
+```
+
+The same function is a method of the bound `GridLayout`. It reads the layout, `colNum`, `rowHeight`, `margin` and the measured width from the live grid; an option you pass still overrides the grid's value. Before the first width measurement it falls back to `containerWidth: 1200`. See the [export as SVG example](/svelte/examples/svg-export/).
+
+## `readOutsideDropPayload`
+
+`readOutsideDropPayload` comes from `keystone-dashboard-layout-core`.
+
+```ts
+function readOutsideDropPayload<T>(
+  dataTransfer: DataTransfer | null | undefined,
+  mimeType?: string, // default 'text/plain'
+): T | null;
+```
+
+It reads and JSON-parses a `DataTransfer` payload by MIME type. It never throws: a missing MIME type or malformed JSON gives `null`, and it does no shape validation against `T`.
+
+:::caution[A gotcha with native drag and drop]
+`dataTransfer.getData()` only returns real values during the `drop` event, not during `dragenter` or `dragover`.
+:::
+
+See the [accept an outside drop example](/svelte/examples/outside-drop-accept-payload/).

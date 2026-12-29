@@ -1,3 +1,6 @@
+/**
+ * Unit tests for the drop placeholder rendered by GridLayout during a drag.
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tick } from 'svelte';
 import { render } from '@testing-library/svelte';

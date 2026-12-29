@@ -1,3 +1,7 @@
+/**
+ * The options of a move that the core decides: `horizontalShift` and the `restoreOnDrag` floor (`minPositions`), what `applyMove` hands to
+ * the core move and compaction, and how the grid compacts while a drag with a floor runs.
+ */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ECompactType } from 'keystone-dashboard-layout-core';
 import type { ICompactor, ILayoutItem, TLayout } from 'keystone-dashboard-layout-core';
@@ -11,7 +15,7 @@ vi.mock('keystone-dashboard-layout-core', async (importOriginal) => {
   return { ...actual, moveElement: spies.moveElement };
 });
 
-import { applyMove, applyResize } from '../../src/components/Grid/grid-layout-state';
+import { applyMove, applyResize, compactToLayout } from '../../src/components/Grid/grid-layout-state';
 import type { IGridOperationSettings } from '../../src/components/Grid/grid-layout-state';
 
 const layoutOf = (): TLayout => [
@@ -93,6 +97,82 @@ describe('applyMove: a static entry moved through an isStatic: false override', 
     layout[0].isStatic = true;
     const result = applyMove(layout, 'a', 4, 0, settingsOf(), { isStatic: false });
     expect(result?.item).toMatchObject({ x: 4, y: 0, isStatic: true });
+  });
+});
+
+describe('compactToLayout: the drag floor', () => {
+  /** `a` dragged away to column 6, `b` still on row 2 where it began: without a floor the compaction lifts `b` into the gap. */
+  const stack = (): TLayout => [
+    { i: 'a', x: 6, y: 0, w: 2, h: 2 },
+    { i: 'b', x: 0, y: 2, w: 2, h: 2 },
+  ];
+  const floor = { minPositions: { a: { x: 0, y: 0 }, b: { x: 0, y: 2 } }, anchorId: 'a' };
+  const yOf = (layout: TLayout, id: string): number | undefined => layout.find(entry => entry.i === id)?.y;
+
+  it('lifts an item into a gap without a floor', () => {
+    expect(yOf(compactToLayout(stack(), 12, ECompactType.VERTICAL, null), 'b')).toBe(0);
+  });
+
+  it('does not lift an item above where it began with a floor', () => {
+    expect(yOf(compactToLayout(stack(), 12, ECompactType.VERTICAL, null, floor), 'b')).toBe(2);
+  });
+
+  it('holds the dragged item where it is, so it is not pulled up either', () => {
+    const dropped: TLayout = [
+      { i: 'a', x: 6, y: 3, w: 2, h: 2 },
+      { i: 'b', x: 0, y: 2, w: 2, h: 2 },
+    ];
+    expect(yOf(compactToLayout(dropped, 12, ECompactType.VERTICAL, null), 'a')).toBe(0);
+    expect(yOf(compactToLayout(dropped, 12, ECompactType.VERTICAL, null, floor), 'a')).toBe(3);
+  });
+
+  it('leaves no isStatic key on a dragged item that never had one', () => {
+    const result = compactToLayout(stack(), 12, ECompactType.VERTICAL, null, floor);
+    expect(Object.hasOwn(result.find(entry => entry.i === 'a') as ILayoutItem, 'isStatic')).toBe(false);
+    expect(result.some(entry => Object.hasOwn(entry, 'isStatic'))).toBe(false);
+  });
+
+  it('gives the dragged item back the isStatic value it had', () => {
+    const layout = stack();
+    layout[0].isStatic = false;
+    expect(compactToLayout(layout, 12, ECompactType.VERTICAL, null, floor).find(entry => entry.i === 'a')?.isStatic).toBe(false);
+  });
+
+  it('gives the compactor the starting positions and a marked dragged item', () => {
+    let seenA: boolean | undefined;
+    const compactor = recordingCompactor();
+    compactor.compact.mockImplementation((layout: TLayout) => {
+      seenA = layout.find(entry => entry.i === 'a')?.isStatic;
+      return layout;
+    });
+    compactToLayout(stack(), 12, ECompactType.VERTICAL, compactor, floor);
+    expect(compactor.compact.mock.calls[0][2].minPositions).toEqual(floor.minPositions);
+    expect(seenA).toBe(true);
+  });
+
+  it('gives the compactor no starting positions and no mark without a floor', () => {
+    let seenA: boolean | undefined = true;
+    const compactor = recordingCompactor();
+    compactor.compact.mockImplementation((layout: TLayout) => {
+      seenA = layout.find(entry => entry.i === 'a')?.isStatic;
+      return layout;
+    });
+    compactToLayout(stack(), 12, ECompactType.VERTICAL, compactor);
+    expect(compactor.compact.mock.calls[0][2].minPositions).toBeUndefined();
+    expect(seenA).toBeUndefined();
+  });
+
+  it('does not change the input layout', () => {
+    const layout = stack();
+    const snapshot = JSON.stringify(layout);
+    compactToLayout(layout, 12, ECompactType.VERTICAL, null, floor);
+    expect(JSON.stringify(layout)).toBe(snapshot);
+  });
+
+  it('copes with a floor for an item the layout does not have', () => {
+    const result = compactToLayout(stack(), 12, ECompactType.VERTICAL, null, { ...floor, anchorId: 'missing' });
+    expect(result).toHaveLength(2);
+    expect(yOf(result, 'b')).toBe(2);
   });
 });
 

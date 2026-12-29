@@ -1,3 +1,6 @@
+/**
+ * Unit tests for pointer drag and resize interaction on GridItem, including limits and handles.
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tick } from 'svelte';
 import { render } from '@testing-library/svelte';

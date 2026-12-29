@@ -1,3 +1,6 @@
+/**
+ * Unit tests for the GridLayout props added for parity with the Vue package.
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tick } from 'svelte';
 import { render } from '@testing-library/svelte';
@@ -116,6 +119,22 @@ describe('restoreOnDrag', () => {
     await dragTo(item(container), 5 * COL_STEP, 0);
     const withFloor = compactor.compact.mock.calls.find(call => call[2]?.minPositions !== undefined);
     expect(withFloor?.[2].minPositions).toEqual({ a: { x: 0, y: 0 }, b: { x: 4, y: 3 } });
+  });
+
+  it('keeps the other items where they stood while the dragged item is away, in the grid itself', async () => {
+    const stack = (): TLayout => [
+      { i: 'a', x: 0, y: 0, w: 2, h: 2 },
+      { i: 'b', x: 0, y: 2, w: 2, h: 2 },
+    ];
+    // `b` starts on row 2, which is 330px down (two row steps of 160px, plus the 10px margin).
+    const held = render(TestGrid, { props: { layout: stack(), restoreOnDrag: true } });
+    await dragTo(item(held.container, 'a'), 5 * COL_STEP, 0);
+    expect(position(item(held.container, 'b')).y).toBe(330);
+    held.unmount();
+    // Without the prop the compaction lifts it into the gap.
+    const free = render(TestGrid, { props: { layout: stack() } });
+    await dragTo(item(free.container, 'a'), 5 * COL_STEP, 0);
+    expect(position(item(free.container, 'b')).y).toBe(10);
   });
 
   it('forgets the starting positions once the drag has ended', async () => {

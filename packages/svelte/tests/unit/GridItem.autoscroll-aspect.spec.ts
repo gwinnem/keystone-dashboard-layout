@@ -1,3 +1,6 @@
+/**
+ * Unit tests for GridItem auto-scroll while dragging and for the aspect-ratio constraint while resizing.
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tick } from 'svelte';
 import { render } from '@testing-library/svelte';

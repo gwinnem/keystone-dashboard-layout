@@ -1,3 +1,4 @@
+/** The position, size, classes, style and ARIA state of an item: the pixel box, fitting to the grid, the live rectangle and `resolveItemState`. */
 import { describe, expect, it } from 'vitest';
 import { topLeftStrategy, transformStrategy } from 'keystone-dashboard-layout-core';
 import type { ILayoutItem } from 'keystone-dashboard-layout-core';

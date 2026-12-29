@@ -1,3 +1,4 @@
+/** Dropping from outside the grid: accepting a drag, the preview cell, the dropped item, and attaching and detaching the listeners. */
 import { describe, expect, it, vi } from 'vitest';
 import {
   OUTSIDE_DROP_PLACEHOLDER_ID,

@@ -1,3 +1,4 @@
+/** Static items that overlap: finding the pairs, and the warning that names them. */
 import { describe, expect, it } from 'vitest';
 import type { TLayout } from 'keystone-dashboard-layout-core';
 import { findStaticConflicts, staticConflictMessage } from '../../src/components/Grid/grid-static-conflicts';

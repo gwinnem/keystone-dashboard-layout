@@ -1,3 +1,4 @@
+/** `applyMove` and `applyResize` with the collision options: pushing, swapping, `preventCollision`, size limits, static items and the row limit. */
 import { describe, expect, it } from 'vitest';
 import { ECompactType, createSwapDragState } from 'keystone-dashboard-layout-core';
 import type { TLayout } from 'keystone-dashboard-layout-core';

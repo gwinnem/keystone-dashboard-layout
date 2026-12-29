@@ -1,0 +1,26 @@
+---
+title: GridItem CSS
+description: The class names of an item, its modifiers, and the elements inside it.
+---
+
+| Class | Where |
+| --- | --- |
+| `kdl-grid-item` | An item. |
+| `kdl-grid-item--selected` | The item is selected (`multiSelect`). |
+| `kdl-grid-item--dragging` | The item is being dragged. |
+| `kdl-grid-item--resizing` | The item is being resized. |
+| `kdl-grid-item--maximized` | The item is maximized. |
+| `kdl-grid-item--rtl` | The item is in a mirrored grid. |
+| `kdl-grid-item--has-header` | The item has a header snippet. |
+| `kdl-resize-hint` | A resize handle's hit zone. |
+| `kdl-btn-maximize` | The maximize button. |
+| `kdl-drag-element-text`, `kdl-draggable-handle` | `DragHandle`. |
+| `kdl-custom-close-button`, `kdl-custom-close-button-icon` | `CloseButton`. |
+
+```css
+.kdl-grid-item--selected {
+  outline: 2px solid #3b82f6;
+}
+```
+
+See [DragHandle](/svelte/components/drag-handle/), [CloseButton](/svelte/components/close-button/) and the [styling example](/svelte/examples/styling/). The classes of the grid's root are in [GridLayout CSS](/svelte/components/styling/css-grid-layout/).

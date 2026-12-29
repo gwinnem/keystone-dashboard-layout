@@ -1,3 +1,6 @@
+/**
+ * Unit tests for the useLayoutStorage and useAsyncLayoutStorage helpers.
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/svelte';
 import { flushSync, tick } from 'svelte';

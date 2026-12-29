@@ -47,6 +47,20 @@ export interface IKeyboardOutcome {
   step: TKeyboardStep | null;
 }
 
+/** The modifier keys a click carries to the grid's selection; a key press that selects passes its own along, so it reads like the click. */
+export interface ISelectionKeyModifiers {
+  ctrlKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+}
+
+/** The parts of a keyboard event that decide whether the Escape key clears the selection. */
+export interface IEscapeKeyEvent {
+  key: string;
+  defaultPrevented: boolean;
+  target: EventTarget | null;
+}
+
 /** One grid unit per key press, in either axis. */
 const STEP = 1;
 
@@ -60,6 +74,33 @@ const DELTAS: Record<string, [number, number]> = {
 /** The value kept between a lower and an upper bound; the lower bound wins when they cross. */
 function bound(value: number, lower: number, upper: number): number {
   return Math.max(Math.min(value, upper), lower);
+}
+
+/**
+ * Whether a key press selects the item, and with which modifiers. Space and Enter on the item itself do what a click does: a plain press
+ * selects only this item, Shift extends a range, Ctrl or Cmd toggles it, so everything the pointer can do to the selection can be done
+ * from the keyboard. Only with `multiSelect` on; a press that lands on something inside the item (its buttons, a field) is that
+ * element's own, and Alt is left to the browser and the system.
+ *
+ * @param event The key press.
+ * @param multiSelect Whether the grid selects at all.
+ * @param item The item's own element; a press whose target is anything else is not a selection press.
+ * @returns The modifiers to report as the click, or `null` when the key does not select.
+ */
+export function resolveSelectionKey(event: IItemKeyEvent, multiSelect: boolean, item: EventTarget | null): ISelectionKeyModifiers | null {
+  if(!multiSelect || event.altKey || event.target !== item || (event.key !== ' ' && event.key !== 'Enter')) {
+    return null;
+  }
+  return { ctrlKey: event.ctrlKey, metaKey: event.metaKey, shiftKey: event.shiftKey };
+}
+
+/**
+ * Whether the Escape key clears the selection: the keyboard equivalent of a click on the grid's background. Only with `multiSelect` on
+ * and something selected, when nobody has handled the key already (a maximized item that Escape restores keeps the selection), and
+ * never from a text field, where Escape belongs to the field.
+ */
+export function shouldClearSelection(event: IEscapeKeyEvent, multiSelect: boolean, hasSelection: boolean): boolean {
+  return event.key === 'Escape' && multiSelect && hasSelection && !event.defaultPrevented && !isEditableTarget(event.target);
 }
 
 /**

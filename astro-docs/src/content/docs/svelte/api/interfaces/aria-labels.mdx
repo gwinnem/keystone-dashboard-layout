@@ -1,0 +1,46 @@
+---
+title: ARIA labels (IGridAriaLabels)
+description: The interface backing localisable ARIA strings, plus the built-in English defaults.
+---
+
+```ts
+import type { IGridAriaLabels } from 'keystone-dashboard-layout-core';
+
+interface IGridAriaLabels {
+  closeButton?: string;
+  itemRoleDescription?: string;
+  maximizeButton?: string;
+  moveInstruction?: string;
+  resizeInstruction?: string;
+  restoreButton?: string;
+}
+```
+
+| Field | Default | Description |
+|---|---|---|
+| `closeButton` | `'Close'` | Visually hidden label of the close button, read by screen readers. |
+| `itemRoleDescription` | `'Draggable, resizable item'` | `aria-roledescription` of an item that is draggable or resizable. |
+| `maximizeButton` | `'Maximize'` | Label and tooltip of the maximize button while the item is not maximized. |
+| `restoreButton` | `'Restore'` | The same button's label while the item is maximized. |
+| `moveInstruction` | `'Press arrow keys to move.'` | Keyboard instruction for moving a draggable item, read through `aria-describedby`. |
+| `resizeInstruction` | `'Press shift plus arrow keys to resize.'` | Keyboard instruction for resizing a resizable item. |
+
+## `DEFAULT_ARIA_LABELS`
+
+`DEFAULT_ARIA_LABELS` is the English text as an importable constant from `keystone-dashboard-layout-core`, so overriding one key can spread the rest from it:
+
+```svelte
+<script lang="ts">
+  import { GridLayout } from 'keystone-dashboard-layout-svelte';
+  import { DEFAULT_ARIA_LABELS, type IGridAriaLabels } from 'keystone-dashboard-layout-core';
+
+  const ariaLabels: IGridAriaLabels = {
+    ...DEFAULT_ARIA_LABELS,
+    closeButton: 'Supprimer cet élément',
+  };
+</script>
+
+<GridLayout bind:layout {ariaLabels} />
+```
+
+Three layers merge at runtime, each overriding only the keys it sets: the defaults, then the `ariaLabels` prop of `GridLayout` (grid-wide), then the `ariaLabels` of a single item. See the [localised ARIA labels example](/svelte/examples/aria-labels/) and the [accessibility guide](/svelte/guide/accessibility/).

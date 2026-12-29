@@ -94,6 +94,50 @@ test.describe('keyboard', () => {
     await expect.poll(() => leftOf(page, 'b')).toBe(b + 100);
   });
 
+  test('Space and Enter select the focused item, and Ctrl with them adds to the selection', async ({ page }) => {
+    await page.goto('/?compact=none&multi=1');
+    await item(page, 'a').focus();
+    await page.keyboard.press('Space');
+    await expect(log(page).filter({ hasText: /^selected a$/ })).toHaveCount(1);
+    await item(page, 'b').focus();
+    await page.keyboard.press('Control+Space');
+    await expect(log(page).filter({ hasText: /^selected a,b$/ })).toHaveCount(1);
+    await item(page, 'b').focus();
+    await page.keyboard.press('Enter');
+    await expect(log(page).filter({ hasText: /^selected b$/ })).toHaveCount(1);
+  });
+
+  test('Escape clears the selection', async ({ page }) => {
+    await page.goto('/?compact=none&multi=1');
+    await item(page, 'a').focus();
+    await page.keyboard.press('Space');
+    await item(page, 'b').focus();
+    await page.keyboard.press('Control+Space');
+    await page.keyboard.press('Escape');
+    await expect(log(page).filter({ hasText: /^selected\s*$/ })).toHaveCount(1);
+  });
+
+  test('a keyboard selection moves together with the arrows, with no pointer used at all', async ({ page }) => {
+    await page.goto('/?compact=none&multi=1');
+    const a = await leftOf(page, 'a');
+    const b = await leftOf(page, 'b');
+    await item(page, 'a').focus();
+    await page.keyboard.press('Space');
+    await item(page, 'b').focus();
+    await page.keyboard.press('Control+Space');
+    await item(page, 'a').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => leftOf(page, 'a')).toBe(a + 100);
+    await expect.poll(() => leftOf(page, 'b')).toBe(b + 100);
+  });
+
+  test('Space does nothing to the selection while multi-select is off', async ({ page }) => {
+    await page.goto('/?compact=none');
+    await item(page, 'a').focus();
+    await page.keyboard.press('Space');
+    await expect(log(page).filter({ hasText: /^selected/ })).toHaveCount(0);
+  });
+
   test('undoes a keyboard move', async ({ page }) => {
     await page.goto('/?compact=none&undo=1');
     const before = await leftOf(page, 'b');

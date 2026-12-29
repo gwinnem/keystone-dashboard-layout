@@ -1,3 +1,4 @@
+/** Alignment and spacing guides and snapping: where the lines and badges are drawn (also mirrored), what they say, and how a move snaps to the other items. */
 import { describe, expect, it } from 'vitest';
 import type { TLayout } from 'keystone-dashboard-layout-core';
 import { NO_GUIDES, alignmentGuideStyle, computeGuides, snapPosition, spacingIndicatorView, spacingLabel } from '../../src/components/Grid/grid-guides';

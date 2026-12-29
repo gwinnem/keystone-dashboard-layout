@@ -21,6 +21,7 @@
   import type { TStartPositions, TStartSizes } from './grid-group';
   import { DEFAULT_UNDO_HISTORY_LIMIT, EMPTY_HISTORY, canRedo as historyCanRedo, canUndo as historyCanUndo, redoStep, trackLayoutChange, undoStep } from './grid-history';
   import type { IHistoryStep, ITrackedHistory } from './grid-history';
+  import { shouldClearSelection } from './grid-keyboard';
   import { effectiveMaximized, nextMaximized, resolveKeyboardAction } from './grid-maximize';
   import { OUTSIDE_DROP_PLACEHOLDER_ID, buildOutsideDropItem, createOutsideDropController } from './grid-outside-drop';
   import type { IOutsideDropBox } from './grid-outside-drop';
@@ -56,7 +57,7 @@
     forceCompact,
     layoutsEqual,
   } from './grid-layout-state';
-  import type { IGridOperationSettings, TPositionsBeforeDrag } from './grid-layout-state';
+  import type { IDragFloor, IGridOperationSettings, TPositionsBeforeDrag } from './grid-layout-state';
 
   let {
     layout = $bindable([]),
@@ -183,7 +184,7 @@
     return layout;
   });
   /** The working layout every item reads: bounds-corrected and compacted, never mutating the bound one. */
-  const workingLayout = $derived(compactToLayout(validLayout, effectiveCols, compactType, compactor));
+  const workingLayout = $derived(compactToLayout(validLayout, effectiveCols, compactType, compactor, dragFloor()));
   const containerHeight = $derived(calcContainerHeight(workingLayout, rowHeight, margin));
   const strategy = $derived(positionStrategy ?? getPositionStrategy(useCssTransforms));
   /** The pitch of the grid lines; `undefined` while `showGridLines` is off, so the custom properties are only set when used. */
@@ -259,6 +260,17 @@
   let groupResizeStarts: TStartSizes | undefined;
   /** Where every item stood when a drag began, kept only while `restoreOnDrag` is on; `undefined` outside a drag. */
   let positionsBeforeDrag: TPositionsBeforeDrag | undefined;
+  /** The item being dragged while `positionsBeforeDrag` is kept; the compaction holds it where it is. */
+  let draggedBeforeDrop: string | number | undefined;
+
+  /**
+   * The floor the compaction of the working layout keeps while a `restoreOnDrag` drag runs, or `undefined` outside one. Read when the
+   * working layout is worked out again, which every move of the drag causes by writing a new layout, so a layout the drag wrote is
+   * not compacted without it.
+   */
+  function dragFloor(): IDragFloor | undefined {
+    return positionsBeforeDrag !== undefined && draggedBeforeDrop !== undefined ? { minPositions: positionsBeforeDrag, anchorId: draggedBeforeDrop } : undefined;
+  }
 
   // ---- Selection -----------------------------------------------------------------------------------------------------------
 
@@ -360,6 +372,7 @@
     groupMoveStarts = undefined;
     groupResizeStarts = undefined;
     positionsBeforeDrag = undefined;
+    draggedBeforeDrop = undefined;
     clearGuides();
   }
 
@@ -381,6 +394,7 @@
     groupMoveStarts = grouped && kind === 'drag' ? captureStartPositions(workingLayout, selection.ids) : undefined;
     groupResizeStarts = grouped && kind === 'resize' ? captureStartSizes(workingLayout, selection.ids) : undefined;
     positionsBeforeDrag = restoreOnDrag && kind === 'drag' ? Object.fromEntries(workingLayout.map(entry => [entry.i, { x: entry.x, y: entry.y }])) : undefined;
+    draggedBeforeDrop = positionsBeforeDrag === undefined ? undefined : id;
   }
 
   /** Ends a gesture that never changed anything; see {@link IGridContext.endGesture}. Another item's gesture is left alone. */
@@ -571,12 +585,19 @@
 
   // ---- Keyboard ------------------------------------------------------------------------------------------------------------
 
-  /** Ctrl/Cmd+Z undoes, Ctrl/Cmd+Shift+Z and Ctrl+Y redo, Escape restores a maximized item. */
+  /**
+   * Ctrl/Cmd+Z undoes, Ctrl/Cmd+Shift+Z and Ctrl+Y redo, Escape restores a maximized item. Escape with nothing to restore clears the
+   * selection, the keyboard equivalent of a click on the grid's background.
+   */
   function onRootKeydown(event: KeyboardEvent): void {
     const action = resolveKeyboardAction(event, enableUndoRedo, maximized !== null);
     if(action === 'restore') {
       restore();
-    } else if(action !== null) {
+    } else if(action === null) {
+      if(shouldClearSelection(event, multiSelect, selection.ids.length > 0)) {
+        commitSelection(clearSelectionState(selection));
+      }
+    } else {
       // The browser's own undo would otherwise act on whatever has focus.
       event.preventDefault();
       if(action === 'undo') {
@@ -789,6 +810,7 @@
     get containerWidth() { return containerWidth; },
     get isDraggable() { return isDraggable; },
     get isResizable() { return isResizable; },
+    get multiSelect() { return multiSelect; },
     get isBounded() { return isBounded; },
     get autoScroll() { return autoScroll; },
     get transformScale() { return transformScale; },

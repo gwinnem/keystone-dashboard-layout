@@ -1,5 +1,8 @@
+/**
+ * Unit tests for the keyboard helpers: move and resize steps, selection keys and clearing selection.
+ */
 import { describe, expect, it } from 'vitest';
-import { resolveKeyboardStep } from '../../src/components/Grid/grid-keyboard';
+import { resolveKeyboardStep, resolveSelectionKey, shouldClearSelection } from '../../src/components/Grid/grid-keyboard';
 import type { IItemKeyEvent, IKeyboardItemBox, IKeyboardSettings } from '../../src/components/Grid/grid-keyboard';
 
 const box = (overrides: Partial<IKeyboardItemBox> = {}): IKeyboardItemBox => ({ x: 2, y: 1, w: 3, h: 2, ...overrides });
@@ -108,5 +111,64 @@ describe('resolveKeyboardStep: keys that are not for the item', () => {
 
   it('takes arrows from a non-editable element inside the item', () => {
     expect(resolveKeyboardStep(key('ArrowRight', { target: document.createElement('div') }), box(), settings()).handled).toBe(true);
+  });
+});
+
+describe('resolveSelectionKey', () => {
+  const element = document.createElement('div');
+  const onItem = (name: string, overrides: Partial<IItemKeyEvent> = {}): IItemKeyEvent => key(name, { target: element, ...overrides });
+
+  it.each([[' '], ['Enter']])('selects with %j pressed on the item, passing the modifiers along as a click would', name => {
+    expect(resolveSelectionKey(onItem(name), true, element)).toEqual({ ctrlKey: false, metaKey: false, shiftKey: false });
+    expect(resolveSelectionKey(onItem(name, { shiftKey: true }), true, element)).toEqual({ ctrlKey: false, metaKey: false, shiftKey: true });
+    expect(resolveSelectionKey(onItem(name, { ctrlKey: true }), true, element)).toEqual({ ctrlKey: true, metaKey: false, shiftKey: false });
+    expect(resolveSelectionKey(onItem(name, { metaKey: true }), true, element)).toEqual({ ctrlKey: false, metaKey: true, shiftKey: false });
+  });
+
+  it('does nothing while multiSelect is off', () => {
+    expect(resolveSelectionKey(onItem(' '), false, element)).toBeNull();
+    expect(resolveSelectionKey(onItem('Enter'), false, element)).toBeNull();
+  });
+
+  it('leaves Alt to the browser and the system', () => {
+    expect(resolveSelectionKey(onItem(' ', { altKey: true }), true, element)).toBeNull();
+  });
+
+  it('leaves a press that landed inside the item, or on null, to that element', () => {
+    expect(resolveSelectionKey(key(' ', { target: document.createElement('button') }), true, element)).toBeNull();
+    expect(resolveSelectionKey(key(' ', { target: document.createElement('input') }), true, element)).toBeNull();
+    expect(resolveSelectionKey(key(' ', { target: null }), true, element)).toBeNull();
+  });
+
+  it('ignores other keys, including a space typed as a word', () => {
+    expect(resolveSelectionKey(onItem('a'), true, element)).toBeNull();
+    expect(resolveSelectionKey(onItem('Escape'), true, element)).toBeNull();
+    expect(resolveSelectionKey(onItem('ArrowRight'), true, element)).toBeNull();
+    expect(resolveSelectionKey(onItem('Spacebar'), true, element)).toBeNull();
+  });
+});
+
+describe('shouldClearSelection', () => {
+  const escape = (overrides: Partial<{ key: string; defaultPrevented: boolean; target: EventTarget | null }> = {}): { key: string; defaultPrevented: boolean; target: EventTarget | null } => ({
+    key: 'Escape',
+    defaultPrevented: false,
+    target: null,
+    ...overrides,
+  });
+
+  it('clears on Escape when something is selected', () => {
+    expect(shouldClearSelection(escape(), true, true)).toBe(true);
+    expect(shouldClearSelection(escape({ target: document.createElement('div') }), true, true)).toBe(true);
+  });
+
+  it('does nothing without multiSelect, without a selection, or for another key', () => {
+    expect(shouldClearSelection(escape(), false, true)).toBe(false);
+    expect(shouldClearSelection(escape(), true, false)).toBe(false);
+    expect(shouldClearSelection(escape({ key: 'Enter' }), true, true)).toBe(false);
+  });
+
+  it('leaves a key somebody already handled, and a text field, alone', () => {
+    expect(shouldClearSelection(escape({ defaultPrevented: true }), true, true)).toBe(false);
+    expect(shouldClearSelection(escape({ target: document.createElement('input') }), true, true)).toBe(false);
   });
 });

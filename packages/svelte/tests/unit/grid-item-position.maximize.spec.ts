@@ -1,3 +1,4 @@
+/** How an item is resolved while another one (or itself) is maximized: it fills the grid, or is hidden, and keeps its own state. */
 import { describe, expect, it } from 'vitest';
 import { topLeftStrategy } from 'keystone-dashboard-layout-core';
 import type { ILayoutItem } from 'keystone-dashboard-layout-core';

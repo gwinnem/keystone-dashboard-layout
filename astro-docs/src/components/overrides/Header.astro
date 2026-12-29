@@ -67,12 +67,14 @@ const ANGULAR_NAV_LINKS: { label: string; href: string }[] = [
 	{ label: `API`, href: `/angular/api/` },
 	{ label: `Examples`, href: ANGULAR_EXAMPLES_APP_URL },
 ];
-// Svelte's own examples live in a standalone app (svelte-examples-app); until it is deployed, Examples is left out of the top nav.
+// Svelte's examples have their own pages here (the live example of the standalone svelte-examples-app in a frame, plus its source).
 const SVELTE_NAV_LINKS: { label: string; href: string }[] = [
 	{ label: `Guide`, href: `/svelte/guide/introduction/` },
 	{ label: `Features`, href: `/svelte/features/` },
 	{ label: `Components`, href: `/svelte/components/` },
 	{ label: `API`, href: `/svelte/api/` },
+	{ label: `Examples`, href: `/svelte/examples/` },
+	{ label: `Changelog`, href: `/svelte/guide/changelog/` },
 ];
 // Core deliberately has its own, much shorter list — it's the shared
 // framework-agnostic engine, not a UI component library, so it has no

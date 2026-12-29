@@ -1,3 +1,6 @@
+/**
+ * Unit tests for the GridItem close button and the item removal callback.
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/svelte';
 import type { TLayout } from 'keystone-dashboard-layout-core';

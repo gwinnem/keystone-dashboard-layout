@@ -1,3 +1,4 @@
+/** The grid's own calculations: layout validation, container height and style, grid lines, compaction, duplicating, and a plain move and resize. */
 import { describe, expect, it, vi } from 'vitest';
 import { ECompactType, EErrorMessage } from 'keystone-dashboard-layout-core';
 import type { ICompactor, TLayout } from 'keystone-dashboard-layout-core';

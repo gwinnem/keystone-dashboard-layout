@@ -239,3 +239,124 @@ describe('GridItem: resizing with the keyboard', () => {
     expect(last(onLayoutUpdated)[0].x).toBe(0);
   });
 });
+
+describe('GridItem: selecting with the keyboard', () => {
+  const layout: TLayout = [{ i: 'a', x: 0, y: 0, w: 2, h: 2 }, { i: 'b', x: 2, y: 0, w: 2, h: 2 }, { i: 'c', x: 4, y: 0, w: 2, h: 2 }];
+  const lastIds = (spy: ReturnType<typeof vi.fn>): string[] => spy.mock.calls.at(-1)?.[0] as string[];
+
+  it.each([[' '], ['Enter']])('%j selects only the focused item, like a plain click, and takes the key', async name => {
+    const onSelectionChanged = vi.fn();
+    const { container } = render(TestGrid, { props: { layout, multiSelect: true, onSelectionChanged } });
+    expect(await press(item(container, 'a'), name)).toBe(true);
+    expect(lastIds(onSelectionChanged)).toEqual(['a']);
+    expect(container.querySelector('[data-testid="content-a"]')?.getAttribute('data-selected')).toBe('true');
+    await press(item(container, 'b'), name);
+    expect(lastIds(onSelectionChanged)).toEqual(['b']);
+    expect(container.querySelector('[data-testid="content-a"]')?.getAttribute('data-selected')).toBe('false');
+  });
+
+  it('adds to the selection with Ctrl or Cmd, and removes an item that is already in it', async () => {
+    const onSelectionChanged = vi.fn();
+    const { container } = render(TestGrid, { props: { layout, multiSelect: true, onSelectionChanged } });
+    await press(item(container, 'a'), ' ');
+    await press(item(container, 'b'), ' ', { ctrlKey: true });
+    expect(lastIds(onSelectionChanged)).toEqual(['a', 'b']);
+    await press(item(container, 'c'), 'Enter', { metaKey: true });
+    expect(lastIds(onSelectionChanged)).toEqual(['a', 'b', 'c']);
+    await press(item(container, 'b'), ' ', { ctrlKey: true });
+    expect(lastIds(onSelectionChanged)).toEqual(['a', 'c']);
+  });
+
+  it('selects the range from the anchor with Shift', async () => {
+    const onSelectionChanged = vi.fn();
+    const { container } = render(TestGrid, { props: { layout, multiSelect: true, onSelectionChanged } });
+    await press(item(container, 'a'), ' ');
+    await press(item(container, 'c'), ' ', { shiftKey: true });
+    expect(lastIds(onSelectionChanged)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('lets the selected items move together after a keyboard selection', async () => {
+    const onLayoutUpdated = vi.fn();
+    const { container } = render(TestGrid, { props: { layout, multiSelect: true, onLayoutUpdated } });
+    await press(item(container, 'a'), ' ');
+    await press(item(container, 'b'), ' ', { ctrlKey: true });
+    await press(item(container, 'a'), 'ArrowRight');
+    const result = last(onLayoutUpdated);
+    expect(result.find(entry => entry.i === 'a')).toMatchObject({ x: 1 });
+    expect(result.find(entry => entry.i === 'b')).toMatchObject({ x: 3 });
+  });
+
+  it('does nothing, and leaves the key to the browser, while multiSelect is off', async () => {
+    const onSelectionChanged = vi.fn();
+    const { container } = render(TestGrid, { props: { layout, onSelectionChanged } });
+    expect(await press(item(container, 'a'), ' ')).toBe(false);
+    expect(await press(item(container, 'a'), 'Enter')).toBe(false);
+    expect(onSelectionChanged).not.toHaveBeenCalled();
+  });
+
+  it('leaves Alt+Space to the system', async () => {
+    const onSelectionChanged = vi.fn();
+    const { container } = render(TestGrid, { props: { layout, multiSelect: true, onSelectionChanged } });
+    expect(await press(item(container, 'a'), ' ', { altKey: true })).toBe(false);
+    expect(onSelectionChanged).not.toHaveBeenCalled();
+  });
+
+  it('leaves a key pressed on a control inside the item to that control', async () => {
+    const onSelectionChanged = vi.fn();
+    const { container } = render(TestGrid, { props: { layout, multiSelect: true, onSelectionChanged } });
+    const button = document.createElement('button');
+    item(container, 'a').appendChild(button);
+    expect(await press(button, ' ')).toBe(false);
+    expect(await press(button, 'Enter')).toBe(false);
+    expect(onSelectionChanged).not.toHaveBeenCalled();
+  });
+
+  it('selects an item that cannot be moved or resized by the keyboard, since it can still be clicked', async () => {
+    const onSelectionChanged = vi.fn();
+    const { container } = render(TestGrid, { props: { layout: [{ i: 'a', x: 0, y: 0, w: 2, h: 2, isStatic: true }], multiSelect: true, onSelectionChanged } });
+    // A static item is out of the tab order, but a key event that reaches it (a script, a screen reader) selects it like a click.
+    expect(await press(item(container, 'a'), ' ')).toBe(true);
+    expect(lastIds(onSelectionChanged)).toEqual(['a']);
+  });
+
+  it('clears the selection with Escape', async () => {
+    const onSelectionChanged = vi.fn();
+    const { container } = render(TestGrid, { props: { layout, multiSelect: true, onSelectionChanged } });
+    await press(item(container, 'a'), ' ');
+    await press(item(container, 'b'), ' ', { ctrlKey: true });
+    await press(item(container, 'b'), 'Escape');
+    expect(lastIds(onSelectionChanged)).toEqual([]);
+    expect(container.querySelector('[data-testid="content-a"]')?.getAttribute('data-selected')).toBe('false');
+  });
+
+  it('reports nothing for Escape while nothing is selected, or without multiSelect', async () => {
+    const onSelectionChanged = vi.fn();
+    const nothing = render(TestGrid, { props: { layout, multiSelect: true, onSelectionChanged } });
+    await press(item(nothing.container, 'a'), 'Escape');
+    expect(onSelectionChanged).not.toHaveBeenCalled();
+    nothing.unmount();
+    const off = render(TestGrid, { props: { layout, onSelectionChanged } });
+    await press(item(off.container, 'a'), 'Escape');
+    expect(onSelectionChanged).not.toHaveBeenCalled();
+  });
+
+  it('keeps the selection when Escape is pressed in a field inside the item', async () => {
+    const onSelectionChanged = vi.fn();
+    const { container } = render(TestGrid, { props: { layout, multiSelect: true, onSelectionChanged } });
+    await press(item(container, 'a'), ' ');
+    const input = document.createElement('input');
+    item(container, 'a').appendChild(input);
+    await press(input, 'Escape');
+    expect(lastIds(onSelectionChanged)).toEqual(['a']);
+  });
+
+  it('restores a maximized item with Escape and keeps the selection', async () => {
+    const onSelectionChanged = vi.fn();
+    const onMaximizedItemUpdate = vi.fn();
+    const { container } = render(TestGrid, { props: { layout, multiSelect: true, maximizedItem: 'a', onSelectionChanged, onMaximizedItemUpdate } });
+    await press(item(container, 'a'), ' ');
+    await press(item(container, 'a'), 'Escape');
+    expect(onMaximizedItemUpdate).toHaveBeenLastCalledWith(null);
+    expect(lastIds(onSelectionChanged)).toEqual(['a']);
+  });
+});

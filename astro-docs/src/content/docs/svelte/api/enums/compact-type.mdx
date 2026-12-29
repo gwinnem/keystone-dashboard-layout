@@ -1,0 +1,41 @@
+---
+title: ECompactType
+description: Selects the built-in compaction strategy GridLayout uses via its compactType prop.
+---
+
+`ECompactType` is a real (value) export of `keystone-dashboard-layout-core`, the package the Svelte package builds on. Import it from there to type `compactType` and to compare against it at runtime.
+
+```ts
+import { ECompactType } from 'keystone-dashboard-layout-core';
+```
+
+```ts
+enum ECompactType {
+  NONE = 'none',
+  HORIZONTAL = 'horizontal',
+  HORIZONTAL_OVERLAP = 'horizontal-overlap',
+  VERTICAL = 'vertical',
+  VERTICAL_OVERLAP = 'vertical-overlap',
+}
+```
+
+| Value | Behavior |
+|---|---|
+| `NONE` | No compaction — items stay exactly where placed, gaps included. Colliding items are still pushed out of the way. |
+| `HORIZONTAL` | Items compact leftward, floating to the smallest available `x` without colliding with anything already placed. |
+| `HORIZONTAL_OVERLAP` | Horizontal compaction in which every non-static item moves straight to `x: 0`, ignoring collisions. Items may overlap. |
+| `VERTICAL` (default) | Items compact upward, floating to the smallest available `y` without colliding with anything already placed. |
+| `VERTICAL_OVERLAP` | Vertical compaction in which every non-static item moves straight to `y: 0`, ignoring collisions. Items may overlap. |
+
+```svelte
+<script lang="ts">
+  import { GridLayout } from 'keystone-dashboard-layout-svelte';
+  import { ECompactType } from 'keystone-dashboard-layout-core';
+</script>
+
+<GridLayout bind:layout compactType={ECompactType.HORIZONTAL}>
+  <!-- GridItem components -->
+</GridLayout>
+```
+
+See [Pluggable compaction](/svelte/api/interfaces/compactor/) for the `compactor` prop that replaces the algorithm entirely, and the [pluggable compaction example](/svelte/examples/pluggable-compaction/) and [compaction example](/svelte/examples/compaction/) for live demos.

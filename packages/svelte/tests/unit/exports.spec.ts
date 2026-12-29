@@ -1,3 +1,7 @@
+/**
+ * The public surface of the package: the named exports are exactly the expected ones, the re-exports from the core are the core's own
+ * values, and the types a consumer needs can be imported.
+ */
 import { describe, expect, it } from 'vitest';
 import * as core from 'keystone-dashboard-layout-core';
 import { EGridItemEvent, EGridLayoutEvent } from 'keystone-dashboard-layout-core';

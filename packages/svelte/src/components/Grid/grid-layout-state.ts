@@ -110,12 +110,35 @@ export function resolveCompactor(compactType: ECompactType, compactor: ICompacto
   return compactor ?? getCompactor(compactType);
 }
 
+/** The drag floor `restoreOnDrag` keeps while a drag runs: where every item began, and the dragged item that is held where it is. */
+export interface IDragFloor {
+  /** Where every item stood when the drag began. */
+  minPositions: TPositionsBeforeDrag;
+  /** The id of the dragged item, which the compaction leaves where it is. */
+  anchorId: string | number;
+}
+
 /**
  * Returns a new, bounds-corrected and compacted copy of a layout. The input and its items are never mutated.
+ *
+ * With a `floor` (the grid's `restoreOnDrag` while a drag runs) the compaction does not lift an item above where it began and holds
+ * the dragged item where it is, the same rules {@link applyMove} applies, so a layout written by a move is not compacted differently
+ * when the grid reads it back. The anchor mark is only for the compaction: the dragged entry gets its own `isStatic` back.
  */
-export function compactToLayout(layout: TLayout, cols: number, compactType: ECompactType, compactor: ICompactor | null | undefined): TLayout {
+export function compactToLayout(layout: TLayout, cols: number, compactType: ECompactType, compactor: ICompactor | null | undefined, floor?: IDragFloor): TLayout {
   const copy = correctBounds(cloneLayout(layout), { cols }, false);
-  return resolveCompactor(compactType, compactor).compact(copy, cols, { compactType });
+  const strategy = resolveCompactor(compactType, compactor);
+  if(!floor) {
+    return strategy.compact(copy, cols, { compactType });
+  }
+  const ownStatic = getLayoutItem(copy, floor.anchorId)?.isStatic;
+  const anchored = copy.map(entry => (entry.i === floor.anchorId ? { ...entry, isStatic: true } : entry));
+  const compacted = strategy.compact(anchored, cols, { compactType, minPositions: floor.minPositions });
+  const dragged = getLayoutItem(compacted, floor.anchorId);
+  if(dragged) {
+    restoreStaticValue(dragged, ownStatic);
+  }
+  return compacted;
 }
 
 /** Whether two layouts place every item identically (same order, ids, positions and sizes). */

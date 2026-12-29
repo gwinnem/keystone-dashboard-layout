@@ -1,3 +1,6 @@
+/**
+ * Unit tests for the grid lines overlay: sizes, root class and style, and rendering.
+ */
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/svelte';
 import { calcColWidth } from 'keystone-dashboard-layout-core';

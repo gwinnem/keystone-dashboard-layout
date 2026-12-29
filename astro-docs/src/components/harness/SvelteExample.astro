@@ -1,0 +1,117 @@
+---
+// Shows one Svelte example on a docs page: the live example of the standalone svelte-examples-app in a frame, and the real source of
+// the example, read from svelte-examples-app/src/examples at build time. There is no Svelte integration in this site (an island here
+// would need @astrojs/svelte next to the Vue and React ones), so the live part is the deployed examples app, the same one the sidebar
+// links to; the source is never copied into the docs, so it cannot drift from the example.
+import { Code } from 'astro:components';
+import fs from 'node:fs';
+import path from 'node:path';
+
+interface Props {
+  /** The file name of the example component in svelte-examples-app/src/examples, e.g. "BasicDragResize.svelte". */
+  file: string;
+  /** The route of the example in the examples app (see svelte-examples-app/src/examples.ts), e.g. "basic-drag-resize". */
+  slug: string;
+  /** The height of the frame in pixels. Defaults to 520. */
+  height?: number;
+}
+
+const { file, slug, height = 520 } = Astro.props as Props;
+
+// The docs site is always built from its own directory (`pnpm --dir astro-docs build`), so the sibling app is one level up.
+const sourcePath = path.resolve(process.cwd(), '..', 'svelte-examples-app', 'src', 'examples', file);
+if (!fs.existsSync(sourcePath)) {
+  throw new Error(`SvelteExample: ${sourcePath} does not exist. Check the "file" prop.`);
+}
+const code = fs.readFileSync(sourcePath, 'utf8');
+
+const productionUrl = `https://kdl.winnem.tech/svelte-examples/#/${slug}`;
+const frameUrl = process.env.NODE_ENV === 'production' ? productionUrl : `http://localhost:4300/#/${slug}`;
+---
+
+<div class="svelte-example not-content">
+  <div class="svelte-example__card">
+    <div class="svelte-example__toolbar">
+      <span class="svelte-example__filename">{file}</span>
+      <a
+        class="svelte-example__open"
+        href={productionUrl}
+        rel="noopener"
+        target="_blank">Open the live example ↗</a>
+    </div>
+    <iframe
+      class="svelte-example__frame"
+      loading="lazy"
+      src={frameUrl}
+      style={`height: ${height}px`}
+      title={`Live example: ${slug}`}></iframe>
+    <details class="svelte-example__source">
+      <summary>Source</summary>
+      <Code
+        code={code}
+        lang="svelte"
+        theme="github-dark"
+        wrap />
+    </details>
+  </div>
+</div>
+
+<style>
+  .svelte-example {
+    margin: 24px 0;
+  }
+
+  .svelte-example__card {
+    background: var(--kg-paper-2);
+    border: 1px solid var(--kg-line-light);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .svelte-example__toolbar {
+    align-items: center;
+    background: var(--kg-paper-3);
+    border-bottom: 1px solid var(--kg-line-light);
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 16px;
+  }
+
+  .svelte-example__filename {
+    color: var(--kg-blueprint-deep);
+    font-family: var(--kg-font-mono);
+    font-size: 13px;
+  }
+
+  .svelte-example__open {
+    color: var(--kg-blueprint-deep);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .svelte-example__frame {
+    background: var(--kg-paper-2);
+    border: 0;
+    display: block;
+    width: 100%;
+  }
+
+  .svelte-example__source {
+    border-top: 1px solid var(--kg-line-light);
+  }
+
+  .svelte-example__source summary {
+    color: var(--kg-text-lo-light);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 12px 16px;
+  }
+
+  .svelte-example__source :global(pre) {
+    margin: 0;
+    max-height: 480px;
+    overflow: auto;
+    padding: 20px;
+  }
+</style>

@@ -1,3 +1,6 @@
+/**
+ * Unit tests for the guard paths of GridItem: gestures that must be ignored or cancelled.
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tick } from 'svelte';
 import { render } from '@testing-library/svelte';

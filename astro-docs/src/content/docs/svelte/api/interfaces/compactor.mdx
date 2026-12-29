@@ -1,0 +1,69 @@
+---
+title: Pluggable compaction (ICompactor)
+description: The interface behind the compactor prop, its context object, and the built-in strategies.
+---
+
+The `compactor` prop of `GridLayout` takes an `ICompactor` and wins over `compactType`. The interface and the built-in compactors come from `keystone-dashboard-layout-core`.
+
+```ts
+interface ICompactor {
+  readonly type: string;
+  compact(layout: TLayout, cols: number, context: ICompactorContext): TLayout;
+}
+```
+
+| Member | Description |
+|---|---|
+| `type` | A short name for the strategy. Informational only; the grid never reads it. |
+| `compact(layout, cols, context)` | Compacts a layout and **returns a new array**. It must not mutate the input layout or its items. |
+
+## `ICompactorContext`
+
+```ts
+interface ICompactorContext {
+  compactType: ECompactType;
+  minPositions?: Record<string | number, { x?: number; y?: number }>;
+}
+```
+
+| Field | Description |
+|---|---|
+| `compactType` | The built-in strategy that currently applies, read from the `compactType` prop when compaction runs. A custom compactor decides whether to use it. |
+| `minPositions` | Present only during a `restoreOnDrag` compaction at the end of a drag: the position each item must not rise or shift past. Absent for every other trigger. |
+
+## The built-in strategies
+
+```ts
+import {
+  verticalCompactor,
+  horizontalCompactor,
+  noCompactor,
+  verticalOverlapCompactor,
+  horizontalOverlapCompactor,
+  verticalFastCompactor,
+  getCompactor,
+} from 'keystone-dashboard-layout-core';
+```
+
+| Export | Backs |
+|---|---|
+| `verticalCompactor` | `ECompactType.VERTICAL` (the default) |
+| `horizontalCompactor` | `ECompactType.HORIZONTAL` |
+| `noCompactor` | `ECompactType.NONE` |
+| `verticalOverlapCompactor` | `ECompactType.VERTICAL_OVERLAP` |
+| `horizontalOverlapCompactor` | `ECompactType.HORIZONTAL_OVERLAP` |
+| `verticalFastCompactor` | The same result as `verticalCompactor`, found with binary searches over the occupied rows. It only matters from a few hundred items. |
+| `getCompactor(compactType)` | The built-in `ICompactor` for an `ECompactType`. |
+
+They are a starting point for a custom compactor that delegates part of a layout back to standard compaction.
+
+```svelte
+<script lang="ts">
+  import { GridLayout } from 'keystone-dashboard-layout-svelte';
+  import { verticalFastCompactor } from 'keystone-dashboard-layout-core';
+</script>
+
+<GridLayout bind:layout compactor={verticalFastCompactor} />
+```
+
+See the [pluggable compaction example](/svelte/examples/pluggable-compaction/) and [ECompactType](/svelte/api/enums/compact-type/).

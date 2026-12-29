@@ -1,3 +1,4 @@
+/** The pixel geometry of a drag and a resize: the free rectangle, bounding, grid cells from pixels, handle edges, aspect ratio and the right to left cases. */
 import { describe, expect, it } from 'vitest';
 import {
   boundRect,

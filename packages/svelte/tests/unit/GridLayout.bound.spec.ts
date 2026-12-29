@@ -1,3 +1,6 @@
+/**
+ * Unit tests for two-way binding of the GridLayout layout prop.
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/svelte';
 import { tick } from 'svelte';

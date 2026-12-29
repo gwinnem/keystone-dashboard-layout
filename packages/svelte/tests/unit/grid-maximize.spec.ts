@@ -1,3 +1,6 @@
+/**
+ * Unit tests for the maximize state helpers and the grid keyboard shortcuts.
+ */
 import { describe, expect, it } from 'vitest';
 import type { TLayout } from 'keystone-dashboard-layout-core';
 import { effectiveMaximized, isEditableTarget, nextMaximized, resolveKeyboardAction } from '../../src/components/Grid/grid-maximize';

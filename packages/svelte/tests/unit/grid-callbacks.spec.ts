@@ -1,3 +1,4 @@
+/** The callback props: each one maps to the core event with the same meaning, and a move or resize is reported to the grid's and the item's own callback. */
 import { describe, expect, it, vi } from 'vitest';
 import { EGridItemEvent, EGridLayoutEvent } from 'keystone-dashboard-layout-core';
 import {

@@ -1,0 +1,37 @@
+---
+title: "Comparison: alternatives"
+description: How Keystone Dashboard Layout for Svelte relates to the other dashboard grid-layout options for Svelte.
+---
+
+## Scope
+
+This looks at projects in the same category as this library: **draggable and resizable dashboard layout engines** for Svelte. It does not cover data grids and data tables, which solve a different problem. It does not rate other projects feature by feature either; a table of claims about someone else's project goes stale, so the comparison stays at the level of how the options are built and maintained, as of when this page was written.
+
+## The field
+
+- **`svelte-grid`** — the original Svelte grid layout. Its repository describes itself as not maintained.
+- **`svelte-grid-extended`** — an extended version of `svelte-grid`. Its README says the package is in alpha and may change, and the last push to its repository was in November 2024.
+- **Wrappers around `gridstack.js`** — for example `svelte-gridstack` and `gridstack.svelte`, which describe themselves as Svelte 5 wrappers around the framework-agnostic `gridstack.js`.
+
+## Where this package differs
+
+| | This package |
+|---|---|
+| Built for | Svelte 5: runes, snippets and callback props |
+| Engine | The framework-agnostic `keystone-dashboard-layout-core`, shared with the Vue, React and Angular packages; the layout JSON is the same in all of them |
+| Server rendering | Renders to markup from a seed width; see [Server rendering and SvelteKit](/svelte/guide/server-rendering/) |
+| Accessibility | Keyboard move, resize and selection, localisable ARIA strings; see [Accessibility](/svelte/guide/accessibility/) |
+| Verification | Unit tests with coverage, mutation testing of the logic modules, and Playwright with axe checks over every example; see [Testing](/svelte/guide/testing/) |
+| Features | Multi-select, undo and redo, alignment guides, snapping, maximize, cross-grid drag, outside drop and more; see [Features](/svelte/features/) |
+
+## Where this package is behind
+
+- **A newer project.** It has not been released yet and has no production track record; see the [Roadmap](/svelte/guide/project/roadmap/).
+- **Fewer callbacks than Vue has events.** The callbacks for drag start, blocked moves, layout ready and columns changed are not in the Svelte package yet; see [Parity with Vue](/svelte/guide/parity/).
+- **No nesting.** Cross-grid drag moves items between sibling grids; it is not a system of grids inside grids.
+
+## Bottom line
+
+If you build with Svelte 5 and want a layout engine that is maintained, server-renderable, keyboard accessible and shared with the other Keystone packages, this is the package to evaluate. If you already depend on `gridstack.js` across several frameworks, a wrapper around it keeps one engine in your stack, at the price of an imperative engine behind a Svelte component.
+
+Coming from the Vue package? See [Migrating from the Vue package](/svelte/guide/migrating-from-vue/).

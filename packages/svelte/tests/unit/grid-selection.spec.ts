@@ -1,3 +1,4 @@
+/** The selection state: selecting, deselecting, toggling and clearing, ranges from an anchor, what a click does, and pruning items that left. */
 import { describe, expect, it } from 'vitest';
 import type { TLayout } from 'keystone-dashboard-layout-core';
 import {

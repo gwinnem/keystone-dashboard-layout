@@ -1,3 +1,4 @@
+/** The helpers of dragging between grids: routing a drop to the grid under the pointer, placing the dropped item, removing the one that left, and layout ids. */
 import { describe, expect, it, vi } from 'vitest';
 import { ECompactType } from 'keystone-dashboard-layout-core';
 import type { ICrossGridZone, ILayoutItem, TLayout } from 'keystone-dashboard-layout-core';

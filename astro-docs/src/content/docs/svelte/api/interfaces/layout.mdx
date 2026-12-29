@@ -1,0 +1,80 @@
+---
+title: Layout interface (ILayoutItem)
+description: One entry in a GridLayout's layout array — every field a layout item can carry.
+---
+
+One entry in the `layout` array of a `GridLayout`. `ILayoutItem` comes from `keystone-dashboard-layout-core`, so it is the same shape in every framework package.
+
+```ts
+import type { ILayoutItem, TLayout } from 'keystone-dashboard-layout-core';
+```
+
+```ts
+interface ILayoutItemRequired {
+  i: string | number;
+  h: number;
+  w: number;
+  x: number;
+  y: number;
+}
+
+interface ILayoutItem<TMeta = unknown> extends ILayoutItemRequired {
+  // ...optional fields below
+}
+```
+
+`ILayoutItemRequired` is exported separately, in case you need to type just the required fields.
+
+## Required fields
+
+| Field | Type | Description |
+|---|---|---|
+| `i` | `string \| number` | Unique identifier, matched against a `GridItem`'s `i` prop. A non-empty string or a finite number. |
+| `h` | `number` | Height, in grid row units. |
+| `w` | `number` | Width, in grid column units. |
+| `x` | `number` | Horizontal position, in grid column units. |
+| `y` | `number` | Vertical position, in grid row units. |
+
+## Optional fields
+
+| Field | Type | Description |
+|---|---|---|
+| `isDraggable` | `boolean` | Per-item drag override. |
+| `isResizable` | `boolean` | Per-item resize override. |
+| `isStatic` | `boolean` | Excludes the item from dragging, resizing and collision cascades. |
+| `maxH` / `maxW` / `minH` / `minW` | `number` | Per-item size constraints. |
+| `zIndex` | `number \| null` | CSS `z-index` override. |
+| `showCloseButton` | `boolean` | Per-item override; `undefined` defers to the grid-wide default. |
+| `autoScroll` | `boolean` | Per-item override of auto-scroll near a container edge. |
+| `preserveAspectRatio` | `boolean` | Per-item override of locking the width to height ratio while resizing. |
+| `ariaLabels` | `IGridAriaLabels` | Per-item override, merged over the grid-wide `ariaLabels` and the built-in English defaults. |
+| `dragAllowFrom` / `dragIgnoreFrom` | `string \| null` | CSS selectors restricting where a drag can or cannot start. |
+| `resizeIgnoreFrom` | `string \| null` | CSS selector for elements that must not start a resize. |
+| `dragActivationDistance` | `TDragActivationDistance \| null` | Minimum pointer movement, in pixels, before a pointer down counts as a drag. |
+| `isBounded` | `boolean \| null` | Per-item override of keeping the drag inside the container. |
+| `resizeHandles` | `TResizeHandle[] \| null` | Restricts which of the eight resize handles the item has. An empty array means no handle-driven resize, which is distinct from `isResizable: false`. |
+| `isMirrored` | `boolean` | Whether the item takes part in the grid's right-to-left mirroring. |
+| `enableEditMode` | `boolean` | Per-item override of the master interactivity switch. |
+| `borderRadiusPx` / `useBorderRadius` | `number` / `boolean` | Per-item border radius override. |
+| `showResizeHandles` / `resizeHandleColor` | `boolean` / `string` | Per-item override of the visible resize handles. |
+| `autoHeight` | `boolean` | Re-measures the item whenever its rendered content changes size. |
+| `moved` | `boolean` | Set internally by the compaction and collision helpers; not for consumers. |
+| `data` | `TMeta` | A consumer-defined payload, never read or written by the library. It round-trips through serialize and deserialize as long as it is JSON-serializable. |
+
+The Svelte `GridItem` takes most of these as props; see [GridItem props](/svelte/components/grid-item/props/) for which, and [Parity with Vue](/svelte/guide/parity/) for what is wired.
+
+## `TMeta` — typed data on a layout item
+
+```ts
+import type { TLayout } from 'keystone-dashboard-layout-core';
+
+interface IWidgetConfig {
+  chartType: 'bar' | 'line';
+}
+
+let layout = $state<TLayout<IWidgetConfig>>([
+  { h: 2, i: '0', w: 2, x: 0, y: 0, data: { chartType: 'bar' } },
+]);
+```
+
+Attach what an item needs directly to its layout entry, instead of keeping a parallel array keyed by `i`. Code that uses `ILayoutItem` or `TLayout` without a type argument keeps working: the default (`unknown`) only matters when you read `.data` and want it typed.

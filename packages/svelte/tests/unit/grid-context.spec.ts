@@ -1,3 +1,6 @@
+/**
+ * Unit tests for the grid context a GridLayout provides to its items.
+ */
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/svelte';
 import type { IGridContext } from '../../src/index';

@@ -1,3 +1,4 @@
+/** Responsive layouts: the breakpoint for a width, the columns in use, and the layout switched to when a breakpoint changes. */
 import { describe, expect, it } from 'vitest';
 import { ECompactType, EErrorMessage } from 'keystone-dashboard-layout-core';
 import type { IBreakpoints, IColumns, TLayout } from 'keystone-dashboard-layout-core';

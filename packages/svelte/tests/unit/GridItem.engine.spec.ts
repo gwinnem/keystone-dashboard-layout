@@ -1,3 +1,6 @@
+/**
+ * Unit tests for how GridItem drives the shared drag and resize engine.
+ */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/svelte';
 import type { TLayout } from 'keystone-dashboard-layout-core';

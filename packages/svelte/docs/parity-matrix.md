@@ -18,9 +18,9 @@ feature in `svelte-examples-app` (by its slug, the address is `#/<slug>`).
 | Maximize | `maximizedItem`, `showMaximizeButton`, methods | same | `grid-maximize.spec.ts`, `grid-item-position.maximize.spec.ts` | `maximize` |
 | Cross-grid drag | `allowCrossGridDrag`, `layoutId`, `disableExternalDrop` | same | `grid-cross-grid.spec.ts`, e2e `advanced.spec.ts` | `cross-grid` |
 | Outside drop | `allowOutsideDrop` and its props | same | `grid-outside-drop.spec.ts`, e2e `advanced.spec.ts` | `outside-drop` |
-| Keyboard | arrow keys, Shift resize | same | `grid-keyboard.spec.ts`, `GridItem.keyboard.spec.ts`, e2e `keyboard-persistence.spec.ts` | `basic-drag-resize` |
+| Keyboard | arrow keys, Shift resize | same, plus Space or Enter to select and Escape to clear the selection with `multiSelect` | `grid-keyboard.spec.ts`, `GridItem.keyboard.spec.ts`, e2e `keyboard-persistence.spec.ts` | `basic-drag-resize` |
 | Drag handle, close button | `CustomDragElement`, `CustomCloseButton` | `DragHandle`, `CloseButton` | `common-controls.spec.ts` | `handle-and-close` |
-| Persistence | `useLayoutStorage`, `useLayoutPresets`, `useAsyncLayoutStorage` | same names | `persistence-storage.spec.ts`, `use-layout-storage.spec.ts`, e2e `keyboard-persistence.spec.ts` | `save-load` |
+| Persistence | `useLayoutStorage`, `useLayoutPresets`, `useAsyncLayoutStorage` | same names; saved text is read by every framework package and the reverse | `layout-interchange.spec.ts`, `persistence-storage.spec.ts`, `use-layout-storage.spec.ts`, e2e `keyboard-persistence.spec.ts` | `save-load` |
 | SVG export | `exportLayoutAsSvg()` | same | `common-controls.spec.ts`, e2e `keyboard-persistence.spec.ts` | `svg-export` |
 | ARIA labels | `ariaLabels` three-layer merge | same, through core `resolveAriaLabels` | `GridItem.spec.ts`, `common-controls.spec.ts` | `aria-labels` |
 | RTL | `isMirrored` | same | `styles.spec.ts`, `GridItem.keyboard.spec.ts`, e2e `keyboard-persistence.spec.ts` (mirrored keyboard), `grid.spec.ts` | `mirrored-rtl` |
@@ -35,6 +35,8 @@ feature in `svelte-examples-app` (by its slug, the address is `#/<slug>`).
 | Horizontal shift, restore on drag | `horizontalShift`, `restoreOnDrag` | same | `grid-layout-state.move-options.spec.ts`, `GridLayout.parity-props.spec.ts` | `horizontal-shift`, `compaction` |
 | Scaled parents | `transformScale` | same | `GridLayout.parity-props.spec.ts` | `grid-dimensions` |
 | Scroll and focus | `scrollToItem`, `focusItem` | same | `GridLayout.parity-props.spec.ts`, e2e `parity-props.spec.ts` | `scroll-to-item-focus-item` |
+| Core behaviour | `moveElement` and the compactors of core | same results for move and resize | `grid-layout-state.core-parity.spec.ts` | `compaction` |
+| Features together | every advanced feature off by default | same; switched on together they do not interfere | `GridLayout.combined.spec.ts` | `multi-select` |
 | Public surface | package exports | `EXPECTED_NAMED_EXPORTS` | `exports.spec.ts`, `check:package-install` | none: not a feature |
 | Accessibility | n/a | axe in every fixture state | e2e `a11y.spec.ts` | `aria-labels` |
 
@@ -49,6 +51,7 @@ feature in `svelte-examples-app` (by its slug, the address is `#/<slug>`).
 | `compactNow()` returns nothing | Returns the new layout | Harmless addition |
 | No undo shortcut | Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y with `enableUndoRedo` | Keyboard users need a way to undo a keyboard move |
 | Outside drop adds the item | Callback only, the consumer adds the item | Same as Vue; the payload must carry an `i` |
+| Cross-grid drag and outside drop are pointer drag and drop | Same, no keyboard equivalent | Open: needs a decision on a keyboard way to move an item to another grid |
 | Events for drag start, blocked move, layout ready and columns changed | No callbacks | Not wired yet; the examples use the callbacks that exist |
 
 A row that is not covered by a test, or a deviation missing from this table, is a defect in the matrix and should be fixed with it.

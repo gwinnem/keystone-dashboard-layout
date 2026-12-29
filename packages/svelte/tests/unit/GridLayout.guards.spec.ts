@@ -1,3 +1,6 @@
+/**
+ * Unit tests for the guard paths of GridLayout: events and states that must be ignored.
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tick } from 'svelte';
 import { render } from '@testing-library/svelte';

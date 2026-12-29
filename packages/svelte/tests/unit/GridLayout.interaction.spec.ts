@@ -1,3 +1,6 @@
+/**
+ * Unit tests for drag and resize through GridLayout, including callbacks and compaction.
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRawSnippet, tick } from 'svelte';
 import { render } from '@testing-library/svelte';

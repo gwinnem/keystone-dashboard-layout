@@ -25,7 +25,7 @@
     rowsForContentHeight,
   } from './grid-interaction';
   import type { IAnchoredRect, IGridPosition, IGridSize, IGridUnitSettings } from './grid-interaction';
-  import { resolveKeyboardStep } from './grid-keyboard';
+  import { resolveKeyboardStep, resolveSelectionKey } from './grid-keyboard';
   import { findLayoutItem, instructionsId, resolveItemState, unknownItemMessage } from './grid-item-position';
   import type { IItemGridBox } from './grid-item-position';
   import type { IGridItemProps, IGridItemSnippetState } from './grid-item-props.interface';
@@ -196,10 +196,17 @@
   /**
    * Moves or resizes the item by one cell for an arrow key, as one complete gesture: the same path a pointer drag takes, so
    * collisions, compaction, the group (`multiSelect`), undo and the callbacks behave identically. Focus stays on this element,
-   * which the grid keeps in the DOM (it is keyed by id).
+   * which the grid keeps in the DOM (it is keyed by id). Space and Enter select the item like a click does (with `multiSelect` on).
    */
   function handleKeydown(event: KeyboardEvent): void {
     if(!view || !item || otherGestureActive()) {
+      return;
+    }
+    const selecting = resolveSelectionKey(event, grid.multiSelect, element);
+    if(selecting) {
+      // Space would scroll the page, and Enter does nothing useful on a group; both mean "select" here.
+      event.preventDefault();
+      grid.itemClicked(i, selecting);
       return;
     }
     const outcome = resolveKeyboardStep(

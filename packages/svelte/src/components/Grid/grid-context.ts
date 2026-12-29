@@ -21,6 +21,8 @@ export interface IGridContext extends IItemGridSettings {
   readonly layout: TLayout;
   /** The gesture in progress, or `null`. Set by `beginGesture` or a non-final `moveItem`/`resizeItem`, cleared by the final one or `endGesture`. */
   readonly activeGesture: IActiveGesture | null;
+  /** Whether the grid selects items (`multiSelect`); an item only takes Space and Enter as a selection key while it is on. */
+  readonly multiSelect: boolean;
   /** The grid-wide default for keeping a dragged item inside the grid's edges. */
   readonly isBounded: boolean;
   /** The grid-wide default for scrolling the nearest scrollable ancestor while an item is dragged or resized. */

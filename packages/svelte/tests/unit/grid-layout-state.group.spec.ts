@@ -1,3 +1,4 @@
+/** `applyMove` and `applyResize` with a group: the selected items move and resize together with the lead item, and the result is compacted as a whole. */
 import { describe, expect, it } from 'vitest';
 import { ECompactType } from 'keystone-dashboard-layout-core';
 import type { TLayout } from 'keystone-dashboard-layout-core';

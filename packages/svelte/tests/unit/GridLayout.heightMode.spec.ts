@@ -1,3 +1,6 @@
+/**
+ * Unit tests for the GridLayout height modes and the root style they produce.
+ */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/svelte';
 import type { TLayout } from 'keystone-dashboard-layout-core';

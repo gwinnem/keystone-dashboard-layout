@@ -1,0 +1,43 @@
+---
+title: Callback events
+description: GRID_LAYOUT_CALLBACK_EVENTS and GRID_ITEM_CALLBACK_EVENTS, the maps from each Svelte callback prop to its core event.
+---
+
+The Vue package emits events by name. The Svelte package takes callback props instead, one for one, and exports two maps that tie each callback to the core event it stands for. They are what the parity tests check, and they let code written against the core event names find the matching Svelte callback.
+
+```ts
+import { GRID_LAYOUT_CALLBACK_EVENTS, GRID_ITEM_CALLBACK_EVENTS } from 'keystone-dashboard-layout-svelte';
+```
+
+## `GRID_LAYOUT_CALLBACK_EVENTS`
+
+| Callback prop | Core event |
+|---|---|
+| `onLayoutUpdated` | `EGridLayoutEvent.LAYOUT_UPDATED` |
+| `onItemMove` | `EGridItemEvent.MOVE` |
+| `onItemMoved` | `EGridItemEvent.MOVED` |
+| `onItemResize` | `EGridItemEvent.RESIZE` |
+| `onItemResized` | `EGridItemEvent.RESIZED` |
+| `onBreakpointChanged` | `EGridLayoutEvent.BREAKPOINT_CHANGED` |
+| `onSelectionChanged` | `EGridLayoutEvent.SELECTION_CHANGED` |
+| `onMaximizedItemUpdate` | `EGridLayoutEvent.MAXIMIZED_ITEM_UPDATE` |
+| `onCrossGridItemDropped` | `EGridLayoutEvent.CROSS_GRID_ITEM_DROPPED` |
+| `onCrossGridDropRejected` | `EGridLayoutEvent.CROSS_GRID_DROP_REJECTED` |
+| `onItemDroppedFromOutside` | `EGridLayoutEvent.ITEM_DROPPED_FROM_OUTSIDE` |
+
+## `GRID_ITEM_CALLBACK_EVENTS`
+
+| Callback prop | Core event |
+|---|---|
+| `onMove` | `EGridItemEvent.MOVE` |
+| `onMoved` | `EGridItemEvent.MOVED` |
+| `onResize` | `EGridItemEvent.RESIZE` |
+| `onResized` | `EGridItemEvent.RESIZED` |
+
+Both maps are `as const` objects, so the keys and values are typed literally.
+
+## Order of the move and resize callbacks
+
+The move and resize callbacks of the grid and of the item fire together. `onItemMove` and `onMove` fire for every report of a gesture; `onItemMoved` and `onMoved` additionally fire once, when the gesture ends. Resize works the same way with `onItemResize`, `onResize`, `onItemResized` and `onResized`. A callback that is not set is skipped, and a callback prop that changes at runtime is honoured.
+
+The Vue events that have no Svelte callback are listed in [Parity with Vue](/svelte/guide/parity/). The arguments of each grid callback are in [callbacks and methods](/svelte/components/grid-layout/callbacks-methods/); try them in the [events example](/svelte/examples/events/) and the [layout lifecycle example](/svelte/examples/layout-lifecycle-events/).
