@@ -67,11 +67,12 @@ export interface IExample {
 
 /**
  * Every example, in the order of the navigation. The slugs are what the documentation pages link to. The slugs that also exist in the
- * Vue examples have the same name there, except for the eight that cover one Vue example each under a shorter name: `compaction`
- * (compact-now-rearrange-duplicate-item and the collision examples), `multi-select` (multi-select-group-move-resize and
- * align-distribute-selected), `guides-snapping` (alignment-guides), `save-load` (save-load-layout), `cross-grid`
- * (cross-grid-drag-drop), `outside-drop` (outside-drag-drop), `handle-and-close` (custom-drag-handle-close-button) and `responsive`
- * (responsive-breakpoints).
+ * Vue examples have the same name there, except for seven that stand in for Vue examples under a shorter name: `multi-select`
+ * (multi-select-group-move-resize and align-distribute-selected), `guides-snapping` (alignment-guides), `save-load`
+ * (save-load-layout), `cross-grid` (cross-grid-drag-drop), `outside-drop` (outside-drag-drop), `handle-and-close`
+ * (custom-drag-handle-close-button) and `responsive` (responsive-breakpoints). `compaction` has no Vue counterpart of that name; it
+ * is the overview of compaction and collisions, and the Vue examples on those topics have their own slugs. `styling` has no Vue
+ * example page either.
  */
 export const examples: IExample[] = [
   { slug: 'basic-drag-resize', title: 'Basic drag and resize', component: BasicDragResize },

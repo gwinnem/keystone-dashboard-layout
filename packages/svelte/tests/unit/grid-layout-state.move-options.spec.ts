@@ -65,6 +65,37 @@ describe('applyMove: horizontalShift', () => {
   });
 });
 
+describe('applyMove: a static entry moved through an isStatic: false override', () => {
+  /** What the compactor was given for `a`, which is the only entry marked static in the layout the test passes. */
+  const staticAWhenCompacted = (extra: Partial<IGridOperationSettings> = {}): boolean | undefined => {
+    let seen: boolean | undefined;
+    const compactor = recordingCompactor();
+    compactor.compact.mockImplementation((layout: TLayout) => {
+      seen = layout.find(entry => entry.i === 'a')?.isStatic;
+      return layout;
+    });
+    const layout = layoutOf();
+    layout[0].isStatic = true;
+    applyMove(layout, 'a', 4, 0, settingsOf({ compactor, ...extra }), { isStatic: false });
+    return seen;
+  };
+
+  it('is static again when the compaction runs, so it stays an anchor there', () => {
+    expect(staticAWhenCompacted()).toBe(true);
+  });
+
+  it('is static when the compaction runs with starting positions as well', () => {
+    expect(staticAWhenCompacted({ minPositions: { a: { x: 0, y: 0 } } })).toBe(true);
+  });
+
+  it('is still marked static in the layout that comes back', () => {
+    const layout = layoutOf();
+    layout[0].isStatic = true;
+    const result = applyMove(layout, 'a', 4, 0, settingsOf(), { isStatic: false });
+    expect(result?.item).toMatchObject({ x: 4, y: 0, isStatic: true });
+  });
+});
+
 describe('applyMove: restoreOnDrag (minPositions)', () => {
   const starts = { a: { x: 0, y: 0 }, b: { x: 2, y: 0 }, c: { x: 0, y: 2 } };
 
@@ -121,6 +152,56 @@ describe('applyMove: restoreOnDrag (minPositions)', () => {
     const without = applyMove(layoutOf(), 'a', 6, 0, settingsOf());
     expect(without?.layout.find(entry => entry.i === 'c')?.y).toBe(0);
     expect(withFloor?.layout.find(entry => entry.i === 'c')?.y).toBe(2);
+  });
+
+  it('does not anchor the dragged item when there are no starting positions', () => {
+    // Dropped on row 3 with nothing above it, the item is compacted up to row 0. An anchor would leave it on row 3.
+    const result = applyMove(layoutOf(), 'a', 6, 3, settingsOf());
+    expect(result?.item).toMatchObject({ x: 6, y: 0 });
+  });
+
+  it('gives the compactor an unmarked dragged item when there are no starting positions', () => {
+    let draggedWasStatic: boolean | undefined = true;
+    const compactor = recordingCompactor();
+    compactor.compact.mockImplementation((layout: TLayout) => {
+      draggedWasStatic = layout.find(entry => entry.i === 'a')?.isStatic;
+      return layout;
+    });
+    applyMove(layoutOf(), 'a', 6, 3, settingsOf({ compactor }));
+    expect(draggedWasStatic).toBeUndefined();
+  });
+
+  describe('with a compactor that returns copies of the items', () => {
+    /** The copies keep the anchor mark, so the layout that comes back must have its own value put back by `applyMove`. */
+    const copyingCompactor = (): ICompactor => ({ compact: (layout: TLayout) => layout.map(entry => ({ ...entry })) }) as unknown as ICompactor;
+
+    it('leaves no isStatic key on an entry that never had one', () => {
+      const result = applyMove(layoutOf(), 'a', 4, 0, settingsOf({ compactor: copyingCompactor(), minPositions: starts }));
+      expect(Object.hasOwn(result?.item as ILayoutItem, 'isStatic')).toBe(false);
+      expect(result?.layout.some(entry => Object.hasOwn(entry, 'isStatic'))).toBe(false);
+    });
+
+    it('puts back isStatic: false', () => {
+      const layout = layoutOf();
+      layout[0].isStatic = false;
+      const result = applyMove(layout, 'a', 4, 0, settingsOf({ compactor: copyingCompactor(), minPositions: starts }));
+      expect(result?.item.isStatic).toBe(false);
+      expect(result?.layout.find(entry => entry.i === 'a')?.isStatic).toBe(false);
+    });
+
+    it('puts back isStatic: true for a static entry moved through an override', () => {
+      const layout = layoutOf();
+      layout[0].isStatic = true;
+      const result = applyMove(layout, 'a', 4, 0, settingsOf({ compactor: copyingCompactor(), minPositions: starts }), { isStatic: false });
+      expect(result?.item.isStatic).toBe(true);
+    });
+
+    it('writes nothing to the item of the input layout', () => {
+      const layout = layoutOf();
+      const snapshot = JSON.stringify(layout);
+      applyMove(layout, 'a', 4, 0, settingsOf({ compactor: copyingCompactor(), minPositions: starts }));
+      expect(JSON.stringify(layout)).toBe(snapshot);
+    });
   });
 
   it('is ignored by a resize', () => {

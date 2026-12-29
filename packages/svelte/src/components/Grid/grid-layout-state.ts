@@ -222,28 +222,27 @@ export function applyMove(
     item.isStatic = true;
   }
   const minPositions = settings.minPositions;
-  if(minPositions) {
-    // `restoreOnDrag`: the dragged item is an anchor for the compaction (so it is not pulled back up) and the others may not rise
-    // past where they stood when the drag began.
-    item.isStatic = true;
-  }
-  const compacted = resolveCompactor(settings.compactType, settings.compactor).compact(moved, settings.colNum, { compactType: settings.compactType, minPositions });
+  // `restoreOnDrag`: the dragged item is an anchor for the compaction (so it is not pulled back up) and the others may not rise past
+  // where they stood when the drag began. The anchor is a marked copy of the entry, so the compaction sees it and nothing else does.
+  const compactInput = minPositions ? moved.map(entry => (entry.i === id ? { ...entry, isStatic: true } : entry)) : moved;
+  const compacted = resolveCompactor(settings.compactType, settings.compactor).compact(compactInput, settings.colNum, { compactType: settings.compactType, minPositions });
   const result = getLayoutItem(compacted, id) as ILayoutItem;
-  if(minPositions) {
-    // The anchor mark was only for the compaction: put the entry's own value back, or none if it had none.
-    item.isStatic = entryStaticValue;
-    if(result.isStatic !== entryStaticValue) {
-      if(entryStaticValue === undefined) {
-        delete result.isStatic;
-      } else {
-        result.isStatic = entryStaticValue;
-      }
-    }
-    if(entryStaticValue === undefined) {
-      delete item.isStatic;
-    }
-  }
+  // The anchor mark was only for the compaction: put the entry's own value back, or none if it had none. With no anchor this
+  // writes the value the item already has.
+  restoreStaticValue(result, entryStaticValue);
   return { layout: compacted, item: result };
+}
+
+/**
+ * Gives an item back its own `isStatic` value after the compaction held it as an anchor: the value it had, or no `isStatic` key at all
+ * when it had none (so a layout entry that never set the field does not gain one).
+ */
+function restoreStaticValue(item: ILayoutItem, value: boolean | undefined): void {
+  if(value === undefined) {
+    delete item.isStatic;
+  } else {
+    item.isStatic = value;
+  }
 }
 
 /**
