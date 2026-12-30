@@ -18,8 +18,23 @@ const scenarios: { name: string; query: string }[] = [
   { name: 'save and load controls', query: '?persist=1' },
 ];
 
-/** Runs axe on the whole page and fails with a readable list of violations. */
+/**
+ * Waits until the page is still: the grid has left its settling state (item transitions are off until then), the fonts are loaded and
+ * no animation is running. axe reads colours and sizes at the moment it runs, so a page caught half-way through a load or a
+ * transition gives a different answer from run to run; waiting for the page to be still removes the cause, where a retry would only
+ * hide it.
+ */
+async function waitUntilStill(page: Page): Promise<void> {
+  await expect(page.locator('[data-kdl-settling]')).toHaveCount(0);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => undefined)));
+  });
+}
+
+/** Runs axe on the whole page, once it is still, and fails with a readable list of violations. */
 async function expectNoViolations(page: Page, name: string): Promise<void> {
+  await waitUntilStill(page);
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   const report = results.violations.map(violation => `${name}: ${violation.id} (${violation.impact}) on ${violation.nodes.map(node => node.target.join(' ')).join(' | ')}`);
   expect(report, report.join('\n')).toEqual([]);

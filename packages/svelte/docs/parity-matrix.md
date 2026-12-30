@@ -23,7 +23,7 @@ feature in `svelte-examples-app` (by its slug, the address is `#/<slug>`).
 | Persistence | `useLayoutStorage`, `useLayoutPresets`, `useAsyncLayoutStorage` | same names; saved text is read by every framework package and the reverse | `layout-interchange.spec.ts`, `persistence-storage.spec.ts`, `use-layout-storage.spec.ts`, e2e `keyboard-persistence.spec.ts` | `save-load` |
 | SVG export | `exportLayoutAsSvg()` | same | `common-controls.spec.ts`, e2e `keyboard-persistence.spec.ts` | `svg-export` |
 | ARIA labels | `ariaLabels` three-layer merge | same, through core `resolveAriaLabels` | `GridItem.spec.ts`, `common-controls.spec.ts` | `aria-labels` |
-| RTL | `isMirrored` | same | `styles.spec.ts`, `GridItem.keyboard.spec.ts`, e2e `keyboard-persistence.spec.ts` (mirrored keyboard), `grid.spec.ts` | `mirrored-rtl` |
+| RTL | `isMirrored`, off by default | same, off by default (`GridLayout.mirrored.spec.ts`) | `GridLayout.mirrored.spec.ts`, `styles.spec.ts`, `GridItem.keyboard.spec.ts`, e2e `keyboard-persistence.spec.ts` (mirrored keyboard), `grid.spec.ts` | `mirrored-rtl` |
 | Server rendering | n/a | seeded width, settling attribute | `ssr.spec.ts` | none: the SvelteKit consumer build (`check:consumer-sveltekit`) renders and hydrates a grid |
 | Styling hooks | `kdl-` classes, CSS custom properties | same | `styles.spec.ts` | `styling` |
 | Grid lines | `showGridLines` | same | `GridLayout.gridlines.spec.ts`, `ssr.spec.ts`, `styles.spec.ts`, e2e `gridlines.spec.ts` | `grid-lines` |
@@ -51,7 +51,7 @@ feature in `svelte-examples-app` (by its slug, the address is `#/<slug>`).
 | `compactNow()` returns nothing | Returns the new layout | Harmless addition |
 | No undo shortcut | Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y with `enableUndoRedo` | Keyboard users need a way to undo a keyboard move |
 | Outside drop adds the item | Callback only, the consumer adds the item | Same as Vue; the payload must carry an `i` |
-| Cross-grid drag and outside drop are pointer drag and drop | Same, no keyboard equivalent | Open: needs a decision on a keyboard way to move an item to another grid |
+| Cross-grid drag and outside drop are pointer drag and drop, with no keyboard equivalent | Same, no keyboard equivalent | Decided: the same as Vue (the arrow keys move an item inside its own grid) |
 | Events for drag start, blocked move, layout ready and columns changed | No callbacks | Not wired yet; the examples use the callbacks that exist |
 
 A row that is not covered by a test, or a deviation missing from this table, is a defect in the matrix and should be fixed with it.

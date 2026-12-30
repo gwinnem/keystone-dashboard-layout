@@ -12,7 +12,7 @@ const port = Number(process.env.E2E_PORT ?? 5186);
  * Tests run against `./e2e-fixture`, a minimal Vite + Svelte harness that imports the library from `src/`, so tests always exercise
  * current, uncompiled source. Same structure as the React package's own configuration; its own port keeps the dev servers apart.
  *
- * Never more than 4 workers (repo rule). Run with:
+ * Never more than 4 workers (repo rule), and never a retry (a flaky scenario is fixed). Run with:
  *   pnpm exec playwright install        (first time only)
  *   pnpm run test:e2e
  */
@@ -21,12 +21,13 @@ export default defineConfig({
   fullyParallel: true,
   workers: 4,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 1,
+  // No retries: a scenario that fails once is a flaky scenario to fix, not one to retry into passing (backlog criterion of #219).
+  retries: 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     // `127.0.0.1`, not `localhost`: Firefox can resolve `localhost` to `::1` first and get a refused connection on its first page load.
     baseURL: `http://127.0.0.1:${port}`,
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
   webServer: {
